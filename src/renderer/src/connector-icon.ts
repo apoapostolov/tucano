@@ -5,8 +5,10 @@ import { L } from '../../shared/lang'
 
 // A tile is 36 px and a screen can be twice that; this is a mark, never a photograph.
 export const ICON_PX = 96
-// A noisy bitmap can fill 32 000 characters even at 96 px. Try the smaller marks before refusing it.
-const SMALLER_PX = [80, 64, 48, 32, 16]
+// A noisy bitmap can fill 32 000 characters even at 96 px. Try smaller ceilings, in order,
+// before refusing it: a mark stays recognizable at 16 px, and the store never gets an oversized value.
+export const ICON_PX_STEPS = [ICON_PX, 80, 64, 48, 32, 16] as const
+// A picture over this, before shrinking, is not a logo anyone picked on purpose (a photo, a screenshot).
 const MAX_FILE_BYTES = 4 * 1024 * 1024
 // Keep in step with ICON_MAX_CHARS in src/core/connectors.ts, which refuses anything longer.
 const MAX_DATA_CHARS = 32_000
@@ -15,11 +17,17 @@ const SVG_UNSAFE = /<script|javascript:|<foreignObject|on\w+\s*=/i
 
 export const isIconData = (value?: string): boolean => !!value && value.startsWith('data:image/')
 
-// A file, ready to store: a 96 px PNG for a bitmap, the SVG itself for an SVG.
+// A file, ready to store: a 96 px PNG for a bitmap, the SVG itself for an SVG. A bitmap that does
+// not fit at one ceiling is redrawn smaller, so a noisy picture can still be kept.
 export async function iconFromFile(file: File): Promise<string> {
   if (!file.type.startsWith('image/')) throw new Error(L('Escolha um arquivo de imagem.', 'Pick an image file.'))
   if (file.size > MAX_FILE_BYTES) throw new Error(L('Essa imagem tem mais de 4 MB. Escolha uma menor.', 'That image is over 4 MB. Pick a smaller one.'))
-  const data = file.type === 'image/svg+xml' ? await svgIcon(file) : await shrunkIcon(file)
+  if (file.type === 'image/svg+xml') {
+    const data = await svgIcon(file)
+    if (data.length > MAX_DATA_CHARS) throw new Error(L('A imagem ficou grande demais para um ícone. Escolha uma menor.', 'That image is too big for an icon. Pick a smaller one.'))
+    return data
+  }
+  const data = await shrunkIcon(file)
   if (data.length > MAX_DATA_CHARS) throw new Error(L('A imagem ficou grande demais para um ícone. Escolha uma menor.', 'That image is too big for an icon. Pick a smaller one.'))
   return data
 }
@@ -86,7 +94,7 @@ async function shrunkIcon(file: File): Promise<string> {
   }
   try {
     let smallest = ''
-    for (const ceiling of [ICON_PX, ...SMALLER_PX]) {
+    for (const ceiling of ICON_PX_STEPS) {
       smallest = drawBitmap(bitmap, ceiling)
       if (smallest.length <= MAX_DATA_CHARS) return smallest
     }

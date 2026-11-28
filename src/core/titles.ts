@@ -38,6 +38,9 @@ export interface TitlesDeps {
 export class Titles {
   private seen = new Set<string>()
   private named = new Set<string>()
+  // Names given during this run of the app, by reply. The runner keeps its own copy of a working
+  // reply and sends it on without the name; withName puts it back on the way to the window.
+  private names = new Map<string, string>()
   constructor(private deps: TitlesDeps) {}
 
   // A reply just started: the request it works on gets its title (a person's message, or the note that
@@ -83,9 +86,18 @@ export class Titles {
     const name = cleanTitle(text)
     if (!name) return undefined
     db.setRunSessionName(m.id, name)
+    this.names.set(m.id, name)
+    if (this.names.size > 500) this.names.delete(this.names.keys().next().value!)
     const saved = db.message(m.id)
     if (saved) this.deps.emit({ type: 'message', message: saved })
     return name
+  }
+
+  // A reply's own copy can predate the name its session was given: keep the name on what the window
+  // receives, and leave every other message as it was sent.
+  withName(m: Message): Message {
+    const name = m.run && !m.run.sessionName ? this.names.get(m.id) : undefined
+    return name ? { ...m, run: { ...m.run!, sessionName: name } } : m
   }
 
   async title(id: string): Promise<string | undefined> {
