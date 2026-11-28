@@ -5,6 +5,7 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 ## [Unreleased]
 
 > **Em português:**
+> - **Novo:** a **Maritaca** entra nos atalhos do **Endpoint próprio** (Configurações › Modelos), do lado de OpenRouter, Ollama e LM Studio. Um clique preenche o endereço e diz onde pegar a chave (plataforma.maritaca.ai › Chaves de API) e qual modelo usar: **S5** pros agentes, **S5-br-sp** pra tudo rodar no Brasil.
 > - **Mudou:** a **imagem Docker** vem com o **OpenCode 2**. Com o 1.x, um modelo que o OpenCode não alcança (um modelo da OpenCode Go sem o login do Go, por exemplo) só mostrava "Unexpected server error"; agora o motivo aparece em Configurações › Modelos. Os logins feitos no 1.x continuam valendo.
 > - **Corrigido:** em **Configurações**, as abas (Você, Agentes, Modelos…) não respondiam ao clique depois de rolar a página no Mac, só de volta ao topo. Agora funcionam em qualquer ponto da página.
 > - **Novo:** um **documento aberto ganha espaço**: o PDF ocupa a largura toda, sem a faixa de miniaturas, e tem **Tela cheia**. A coluna de detalhes continua aberta, e fecha num botão que o app lembra.
@@ -39,6 +40,7 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- **Maritaca among the endpoint shortcuts.** Settings › Models › Your own endpoint now offers **Maritaca**, the Brazilian provider of the Sabiá and S5 models, beside OpenRouter, Ollama and LM Studio. It fills in `https://chat.maritaca.ai/api` and says where the key comes from (plataforma.maritaca.ai › API keys) and which model to pick: S5 for agents, S5-br-sp to keep everything in Brazil. Maritaca speaks OpenAI's format with tool calls, so agents ran on it before; this saves looking up the address. In a test with 60-odd tools, S5 carried a five-step task through on its own; S5-nano lost its way among that many.
 - **An open document gets the room it needs.** A PDF in Documents fills the width of the page, without the viewer's thumbnail strip, and the chat's file panel opens PDFs the same way. The summary sits under the title, and **Details**, **Full screen** and **Download** are in the top bar. Details shows or hides the column with where the file came from, its versions and who sees it: open by default, and closing it is remembered. **Full screen** puts the file over the whole window, and Escape leaves it. Markdown and text keep their reading column. Thanks to Alan Jones Rios.
 - **Copy a text document from the side panel.** A Markdown, text or CSV file open in the side panel has a copy glyph in its header that puts the whole file on the clipboard. It turns into a check with **Copied** for a moment, and a file that can no longer be read says so. Thanks to Apostol Apostolov.
 - **Session names.** A reply's session can be named in the reply header, in the work drawer above the message field and in the thread header. In Settings › Models, the **Session Names** switch starts off; turning it on reveals the harness, model and thinking-level picker used to name each reply.
