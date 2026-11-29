@@ -5,6 +5,7 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 ## [Unreleased]
 
 > **Em português:**
+> - **Corrigido:** o Markdown no campo de mensagem agora mantém o cursor sobre o texto digitado. Cabeçalhos, cercas de código e tabelas mostram os caracteres de origem no espelho, e o texto normal depois deles aparece na linha certa, inclusive depois de Shift+Enter.
 > - **Novo:** um vídeo anexado aparece na conversa com controles de reprodução, sem começar sozinho. No campo de mensagem, o arquivo ganha um ícone de vídeo e o rótulo "Vídeo". Um link do YouTube vira um cartão com miniatura na mensagem pronta; um clique abre o vídeo no navegador. Links fora do formato esperado continuam como links comuns.
 > - **Novo:** o campo de mensagem mostra Markdown colado enquanto você escreve: negrito, itálico, títulos, tabelas, listas e blocos de código ganham a mesma leitura do texto enviado. O código fica num bloco arredondado, claro ou escuro. Na gaveta de trabalho, títulos, tabelas e blocos viram uma linha, e o negrito e o itálico continuam.
 > - **Novo:** a **Maritaca** entra nos atalhos do **Endpoint próprio** (Configurações › Modelos), do lado de OpenRouter, Ollama e LM Studio. Um clique preenche o endereço e diz onde pegar a chave (plataforma.maritaca.ai › Chaves de API) e qual modelo usar: **S5** pros agentes, **S5-br-sp** pra tudo rodar no Brasil.
@@ -61,6 +62,7 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- **The composer Markdown mirror keeps the caret with the typed text.** Headings, code fences and tables now keep their source characters in the mirror. Normal text after those elements lands on the matching line, including after Shift+Enter.
 - **Settings tabs answer clicks wherever the page is scrolled.** Once the page scrolled, the tabs and subject jumps parked at the very top, under the strip that drags the window, and on a Mac a click there moved the window instead: the tabs only worked back at the top of the page. They now park just below that strip, which takes the page's background on Settings, and a subject jump lands under them as before.
 - **Oversized pictures are resized instead of refused.** A bitmap that fits under the raw 4 MB limit but still exceeds the icon's 32,000-character storage limit is redrawn at smaller sizes until it fits. The workspace and connector pickers both use this path, and a successful resize shows no toast. SVG and files over 4 MB keep their existing rejections.
 - **Each classifier notice sits under its own dropdown.** In Settings › Models, a job's notice and missing-key line now follow that job's dropdown instead of a block after both dropdowns, with no rule between the two lines.
