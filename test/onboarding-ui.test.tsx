@@ -530,20 +530,14 @@ describe('taking items out of the top of the sidebar', () => {
     expect(row('Aprovações').querySelector('.top-row__more')).toBeNull()
   })
 
-  it('says under the top items what was taken out, and puts each back where it was on a click', async () => {
+  it('keeps taken-out top items out without a hidden line, with the dropdown in charge', async () => {
     fake = state({ agents: [lia], conversations: [geral], settings: { onboarding: settled, sidebarHidden: ['board', 'operations'] } })
     await render(<Sidebar />)
-    const toggle = document.querySelector('.tucked__toggle')!
-    expect(toggle.textContent).toBe('2 escondidos')
-    expect(document.querySelectorAll('.tucked__item')).toHaveLength(0)
-    await click(toggle)
-    expect([...document.querySelectorAll('.tucked__item .nav-item__label')].map((x) => x.textContent)).toEqual(['Quadro', 'Operação'])
-    await click(document.querySelectorAll('.tucked__item')[1]!)
-    expect(store.updateSettings).toHaveBeenCalledWith({ sidebarHidden: ['board'] })
-    // Nothing taken out, no line.
-    fake = state({ agents: [lia], conversations: [geral], settings: { onboarding: settled } })
-    await render(<Sidebar />)
     expect(document.querySelector('.tucked')).toBeNull()
+    expect(labels()).not.toContain('Quadro')
+    expect(labels()).not.toContain('Operação')
+    await openMenu()
+    expect(parts()).toEqual(expect.arrayContaining([['Quadro', false], ['Operação', false]]))
   })
 
   it('brings Conhecimento back by itself while a memory suggestion waits in it', async () => {
