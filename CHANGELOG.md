@@ -5,6 +5,8 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 ## [Unreleased]
 
 > **Em português:**
+> - **Ajuste:** a barra lateral não mostra mais a linha "N escondidos" quando uma seção é tirada dali. Para tirar ou recolocar, use o menu do nome do workspace.
+> - **Corrigido:** a imagem do workspace volta a aparecer no quadrado ao lado do nome e continua salva depois de reabrir o app. Imagens já guardadas em perfis antigos voltam a aparecer.
 > - **Corrigido:** o Markdown no campo de mensagem agora mantém o cursor sobre o texto digitado. Cabeçalhos, cercas de código e tabelas mostram os caracteres de origem no espelho, e o texto normal depois deles aparece na linha certa, inclusive depois de Shift+Enter.
 > - **Novo:** um vídeo anexado aparece na conversa com controles de reprodução, sem começar sozinho. No campo de mensagem, o arquivo ganha um ícone de vídeo e o rótulo "Vídeo". Um link do YouTube vira um cartão com miniatura na mensagem pronta; um clique abre o vídeo no navegador. Links fora do formato esperado continuam como links comuns.
 > - **Novo:** o campo de mensagem mostra Markdown colado enquanto você escreve: negrito, itálico, títulos, tabelas, listas e blocos de código ganham a mesma leitura do texto enviado. O código fica num bloco arredondado, claro ou escuro. Na gaveta de trabalho, títulos, tabelas e blocos viram uma linha, e o negrito e o itálico continuam.
@@ -39,6 +41,7 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 
 ### Changed
 
+- **The sidebar no longer shows a hidden-section count.** Taking a section out of the sidebar no longer adds a small hidden line under the top rows. The workspace name menu remains the place to take sections out and put them back.
 - **The Docker image runs OpenCode 2.** npm's `opencode-ai` is still the 1.x line, so the image installed OpenCode 1.19, which answers a model it can't reach (an OpenCode Go model without the Go login, say) with "Unexpected server error. Check server logs for details." The image now takes OpenCode 2.3.2 from its GitHub release, checked against its SHA-256, and Tucano already runs 2.x its own way. The reason now reaches Settings › Models, as in "This OpenCode Go model is hosted outside Europe and the United States". Logins made with 1.x carry over: 2.x reads the old `auth.json` in the volume on its first start.
 
 ### Added
@@ -62,6 +65,7 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- **The workspace picture is shown again and survives relaunch.** The square tile beside the workspace name now reads the saved picture when older profiles have it only in the workspace database. Saving a picture writes it where the workspace list reads it, so the image appears at once and stays after a restart.
 - **The composer Markdown mirror keeps the caret with the typed text.** Headings, code fences and tables now keep their source characters in the mirror. Normal text after those elements lands on the matching line, including after Shift+Enter.
 - **Settings tabs answer clicks wherever the page is scrolled.** Once the page scrolled, the tabs and subject jumps parked at the very top, under the strip that drags the window, and on a Mac a click there moved the window instead: the tabs only worked back at the top of the page. They now park just below that strip, which takes the page's background on Settings, and a subject jump lands under them as before.
 - **Oversized pictures are resized instead of refused.** A bitmap that fits under the raw 4 MB limit but still exceeds the icon's 32,000-character storage limit is redrawn at smaller sizes until it fits. The workspace and connector pickers both use this path, and a successful resize shows no toast. SVG and files over 4 MB keep their existing rejections.
