@@ -235,31 +235,6 @@ function TopRow({ item, back, onMenu, sort, children }: { item: TopItem; back?: 
   )
 }
 
-// Under the top items, what the person took out of them: one quiet line ("2 escondidos") that opens
-// to those items, dimmed, each going back to its place on a click. Where they were, not in a menu.
-function Tucked({ items }: { items: TopItem[] }): ReactNode {
-  const [open, setOpen] = useState(false)
-  const team = useStore(teamMode)
-  const glyph = (i: TopItem): ReactNode =>
-    i === 'tuca' ? <TucaMark size={18} /> : i === 'asks' ? <Icon name="ask" /> : i === 'approvals' ? <Icon name="shield" /> : i === 'board' ? <Icon name="board" /> : <Glyph name={i} />
-  return (
-    <div className={`tucked ${open ? 'is-open' : ''}`}>
-      <button type="button" className="tucked__toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <Icon name="chevron" size={11} />
-        {items.length === 1 ? L('1 escondido', '1 hidden') : L(`${items.length} escondidos`, `${items.length} hidden`)}
-      </button>
-      {open &&
-        items.map((i) => (
-          <button key={i} type="button" className="nav-item tucked__item" title={L('Voltar pra barra', 'Put it back in the sidebar')} onClick={() => setHidden(i, false)}>
-            {glyph(i)}
-            <span className="nav-item__label">{topLabel(i, team)}</span>
-            <span className="tucked__back">{L('voltar', 'put back')}</span>
-          </button>
-        ))}
-    </div>
-  )
-}
-
 // A row being carried dims; the row it would land before shows an orange line above it.
 const sortClass = (sort: HoldReorder, id: string): string => `${sort.picked === id ? ' is-picked' : ''}${sort.over === id && sort.picked !== id ? ' is-over' : ''}`
 // A place that only takes a drop (a list's end): no room at rest, awake while a row of its list is carried.
@@ -329,7 +304,6 @@ export function Sidebar(): ReactNode {
   const shows = (i: TopItem): boolean => available.includes(i) && !hidden.includes(i)
   // Taken out, but something waits on the person in it: back, marked, until nothing does.
   const back = (i: TopItem): boolean => available.includes(i) && hidden.includes(i) && (waitingIn[i] ?? 0) > 0
-  const tucked = available.filter((i) => hidden.includes(i) && !back(i))
   // Below the Tuca, which stays first, the items in the person's order (navOrder). Only those that
   // show are drawn; one taken out keeps its place for when it comes back. Asks sits above Approvals
   // for an order saved before it existed, and can still be moved from there.
@@ -574,7 +548,6 @@ export function Sidebar(): ReactNode {
           </TopRow>
         ))}
         <DropZone sort={navSort} id="end:nav" className="nav-drop" />
-        {tucked.length > 0 && <Tucked items={tucked} />}
 
         <Section
           id="channels"

@@ -85,7 +85,7 @@ let registry: Workspaces
 // `wikiFolder`: the wiki's folder, as that core says (an Obsidian vault, say): the one folder outside the app's own it may open.
 type Runtime = { child: UtilityProcess; browsers: Browsers; ready: Promise<void>; summary: WorkspaceSummary; busy: boolean; wikiFolder: string }
 const cores = new Map<string, Runtime>()
-const workspaceList = (): WorkspaceList => ({ selected: registry.selected().id, workspaces: registry.list().map((w) => ({ ...(cores.get(w.id)?.summary ?? { id: w.id, name: w.name, isDefault: w.isDefault, paused: false, unread: 0, approvals: 0, status: 'starting' as const }), picture: w.picture ?? '' })) })
+const workspaceList = (): WorkspaceList => ({ selected: registry.selected().id, workspaces: registry.list().map((w) => ({ ...(cores.get(w.id)?.summary ?? { id: w.id, name: w.name, isDefault: w.isDefault, paused: false, unread: 0, approvals: 0, status: 'starting' as const }), picture: w.picture || cores.get(w.id)?.summary?.picture || '' })) })
 const publishWorkspaces = (): void => { mainWindow?.webContents.send('workspaces', workspaceList()); tellPlaces() }
 // A server's page in this window lists this computer's workspaces and the servers in its own menu
 // (src/preload/server.ts): told when their names or which is on screen change, it asks again.
@@ -605,6 +605,10 @@ ipcMain.handle('workspaces:picture', async (event, id: unknown, picture: unknown
   if (typeof id !== 'string' || typeof picture !== 'string') throw new Error('Invalid workspace picture request')
   const bad = workspacePictureError(picture)
   if (bad) throw new Error(bad)
+  // The database keeps the picture in that workspace's backups; the registry is where the list reads
+  // it. Validate and write the registry first, so a picture it refuses never reaches the database.
+  registry.setPicture(id, picture)
+  publishWorkspaces()
   const runtime = startCore(registry.get(id))
   await runtime.ready
   await requestWorkspace(runtime, { type: 'workspace-picture', picture }, 'workspace-picture')
