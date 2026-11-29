@@ -25,12 +25,14 @@ const rows = []
 const check = async (name, fn) => {
   try {
     const value = await fn()
-    rows.push({ name, ok: true, value })
+    const result = { name, ok: true, value }
+    rows.push(result)
     console.log(`PASS ${name}: ${JSON.stringify(value)}`)
-    return value
+    return result
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
-    rows.push({ name, ok: false, error: message })
+    const result = { name, ok: false, error: message }
+    rows.push(result)
     console.error(`FAIL ${name}: ${message}`)
     throw error
   }
@@ -286,7 +288,7 @@ export default async function story(t) {
   writeFrames(t.out, frames, {
     head: COMMIT,
     size: info.size,
-    data: { commit: COMMIT, token: 'fake token, never a real account', cli: 'fake executable in temporary data', fakeCliItems: FAKE_ITEM_COUNT, sizes: SIZES.map(({ width, height }) => `${width}x${height}`), states: stateLog },
+    data: { commit: COMMIT, token: 'fake token, never a real account', cli: 'fake executable in temporary data', fakeCliItems: FAKE_ITEM_COUNT, sizes: SIZES.map(({ width, height }) => `${width}x${height}`), states: stateLog, errors },
     errors
   })
   await close(session)
