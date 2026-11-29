@@ -15651,49 +15651,6 @@ button.agent-card__now:hover {
 .top-row:focus-within > .nav-item {
   padding-right: 32px;
 }
-/* Under the top items, what was taken out of them: a quiet line that opens to them, dimmed. */
-.tucked {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-.tucked__toggle {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  align-self: flex-start;
-  padding: 3px 9px;
-  border-radius: 6px;
-  font-size: 11.5px;
-  color: var(--text-3);
-}
-.tucked__toggle:hover {
-  color: var(--text-2);
-  background: var(--hover);
-}
-.tucked__toggle .icon {
-  transition: rotate var(--dur-fast) var(--ease-out);
-}
-.tucked.is-open .tucked__toggle .icon {
-  rotate: 90deg;
-}
-.tucked__item {
-  color: var(--text-3);
-}
-.tucked__item > .icon,
-.tucked__item > svg {
-  opacity: 0.6;
-}
-.tucked__back {
-  font-size: 11px;
-  color: var(--text-3);
-  opacity: 0;
-}
-.tucked__item:hover .tucked__back,
-.tucked__item:focus-visible .tucked__back {
-  opacity: 1;
-  color: var(--accent);
-}
 /* Aprovações taken out, back while something waits: marked, with a line on why it's there. */
 .top-row.is-back > .nav-item {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent);

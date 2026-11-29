@@ -1,7 +1,7 @@
 // The items at the top of the sidebar that a person may take out of it, from the item itself (a right
-// click, or its "•••"), and bring back where they were (the "N escondidos" line under them, the toast's
-// "Desfazer") or from the menu on the workspace's name ("Na barra"). It's only how the sidebar looks to
-// that person: the page is still there, and so is what leads to it.
+// click, or its "•••"), with the toast's "Desfazer" and the menu on the workspace's name ("Na barra")
+// as the ways back. It's only how the sidebar looks to that person: the page is still there, and so
+// is what leads to it.
 // Aprovações (Pra você) and Conhecimento may go too, but come back by themselves while something waits
 // on the person in them (an approval; a memory suggested, a skill proposed).
 // The channels, the agents and the foot (Conectores, Configurações) always stay.
