@@ -13,7 +13,7 @@ export interface VaultKey {
   agents: string[] // the agents that may use it; empty: none yet
   approve: boolean // each use waits for a person's approval
   hint: string // "••••a1b2", or "1Password" for an op:// reference
-  source?: 'proton' // the value comes from Proton Pass on each read, never from this store
+  source?: 'proton' | 'keychain' // proton reads the value on each use; keychain is the plain key
   protonItem?: string // the Proton Pass item title this entry stands for
   note?: string
   createdBy?: string
@@ -21,6 +21,10 @@ export interface VaultKey {
   updatedAt: number
   usedAt?: number
 }
+
+// What the page sends for a Proton-backed key instead of a secret. The core turns this placeholder
+// into the key's hint; no value is kept in the system keychain for a Proton key.
+export const protonPlaceholder = (item: string): string => `Proton Pass: ${item}`
 
 // A key saved or changed from the page. `value` left out keeps the one saved.
 export interface VaultKeyInput {
@@ -31,7 +35,7 @@ export interface VaultKeyInput {
   agents: string[]
   approve: boolean
   note?: string
-  source?: 'proton'
+  source?: 'proton' | 'keychain' // keychain switches a Proton key back to a pasted value
   protonItem?: string
 }
 

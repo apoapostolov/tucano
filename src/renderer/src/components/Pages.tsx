@@ -4543,12 +4543,6 @@ export function SettingsPage(): ReactNode {
         )}
 
         {on('agentes') && admin && (
-          <SectionAnchor id="agents-proton-pass" sections={structure}>
-            <ProtonPassCard />
-          </SectionAnchor>
-        )}
-
-        {on('agentes') && admin && (
           <SectionAnchor id="agents-browser" sections={structure}>
             <BrowserClickCard />
           </SectionAnchor>
@@ -4566,6 +4560,12 @@ export function SettingsPage(): ReactNode {
             >
               <AgentAddOns />
             </Card>
+          </SectionAnchor>
+        )}
+
+        {on('agentes') && admin && (
+          <SectionAnchor id="agents-proton-pass" sections={structure}>
+            <ProtonPassCard />
           </SectionAnchor>
         )}
 

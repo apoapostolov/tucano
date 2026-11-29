@@ -150,11 +150,11 @@ describe('Proton Pass as a live read-only Vault source', () => {
 })
 
 describe('the Proton Pass settings card', () => {
-  it('sits above Browser Extensions when the feature is available', () => {
-    const access = { admin: true, owner: true, team: true, servers: true, protonPass: true } as never
+  it('sits last under Agents, after Browser Extensions, when both features are available', () => {
+    const access = { admin: true, owner: true, team: true, servers: true, protonPass: true, extensions: true } as never
     const ids = settingsTabStructure('agentes', settingsStructure(access)).map((s) => s.id)
-    expect(ids).toContain('agents-proton-pass')
-    expect(ids.indexOf('agents-proton-pass')).toBeLessThan(ids.indexOf('agents-addons'))
+    expect(ids.slice(-3)).toEqual(['agents-browser', 'agents-addons', 'agents-proton-pass'])
+    expect(ids.indexOf('agents-proton-pass')).toBeGreaterThan(ids.indexOf('agents-addons'))
   })
 })
 

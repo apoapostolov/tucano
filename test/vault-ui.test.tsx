@@ -24,6 +24,7 @@ vi.mock('../src/renderer/src/store', () => ({
   agentById: (s: typeof fake, id: string) => s.agents.find((a) => a.id === id),
   personById: () => undefined,
   navigate: vi.fn(),
+  protonPassItems: async () => ['DB password', 'API key'],
   vaultKeys: async () => keys,
   vaultUses: async () => [],
   saveVaultKey: (k: unknown) => saved(k),
@@ -65,6 +66,10 @@ const type = async (input: Element, value: string): Promise<void> => {
   })
 }
 const button = (text: string) => [...document.querySelectorAll('button')].find((b) => b.textContent?.includes(text))!
+const choose = async (select: Element, value: string): Promise<void> => {
+  Object.defineProperty(select, 'value', { value, writable: true, configurable: true })
+  await act(async () => { select.dispatchEvent(new window.Event('change', { bubbles: true })) })
+}
 const text = (): string => document.body.textContent ?? ''
 
 beforeEach(() => {
@@ -198,4 +203,20 @@ it('a browser’s CSV: the chosen file is read, every row shown, and only the co
     ],
     false
   )
+})
+
+it('a Proton key picks an item the token can read and saves a placeholder, not a secret', async () => {
+  await render()
+  await click(button('Nova chave'))
+  await choose(document.querySelector('[role="dialog"] select[aria-label="Origem da chave"]')!, 'proton')
+  await act(async () => {})
+  expect(text()).toContain('DB password')
+  expect(text()).not.toContain('Valor')
+  const selects = [...document.querySelectorAll('[role="dialog"] select')]
+  expect(selects.length).toBe(2)
+  await choose(selects[1]!, 'API key')
+  await type(document.querySelector('[role="dialog"] input')!, 'API_TOKEN')
+  expect(button('Guardar no Cofre').disabled).toBe(false)
+  await act(async () => { document.querySelector('[role="dialog"] form')!.dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })) })
+  expect(saved).toHaveBeenCalledWith(expect.objectContaining({ name: 'API_TOKEN', source: 'proton', protonItem: 'API key', value: 'Proton Pass: API key' }))
 })

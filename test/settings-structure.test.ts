@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { basename, join, resolve, sep } from 'node:path'
 import { tmpdir } from 'node:os'
+import { setLang } from '../src/shared/lang'
 import { PERSONAL_SETTINGS } from '../src/core/policy-people'
 import { searchSettings, settingsStructure, settingsTabAliases, settingsTabStructure } from '../src/renderer/src/settings-structure'
 import { inspectSettingsPlacement } from '../scripts/lib/settings-placement.mjs'
@@ -148,5 +149,17 @@ describe('the browser extensions card', () => {
       expect(searchSettings(settingsStructure({ ...access, extensions: false }), term), term).toEqual([])
     }
     expect(searchSettings(settingsStructure({ ...access, extensions: true }), 'uBlock').map(hit => hit.section.id)).toEqual(['agents-addons'])
+  })
+})
+
+describe('the Proton Pass section after Browser Extensions', () => {
+  it('finds Browser Extensions and Proton Pass in the Agents order, with both cards visible', () => {
+    setLang('en')
+    const both = settingsStructure({ ...all, protonPass: true, extensions: true })
+    const visible = settingsTabStructure('agentes', both).filter(section => section.visible).map(section => section.id)
+    expect(visible.slice(-3)).toEqual(['agents-browser', 'agents-addons', 'agents-proton-pass'])
+    expect([...new Set(searchSettings(both, 'Browser').map(hit => hit.section.id))]).toEqual(['agents-browser', 'agents-addons'])
+    expect(searchSettings(both, 'uBlock').map(hit => hit.section.id)).toEqual(['agents-addons'])
+    expect([...new Set(searchSettings(both, 'Proton Pass').map(hit => hit.section.id))]).toEqual(['agents-proton-pass'])
   })
 })
