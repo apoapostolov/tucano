@@ -723,6 +723,7 @@ export interface Settings {
   channelLayout?: ChannelLayout // the person's order and groups in the sidebar
   orgLayout?: Record<string, { x: number; y: number }> // the organogram's cards placed by hand (an agent's id, or 'me'); unset: laid out on its own
   browserJev?: boolean // Jev finds what agents click in their browsers (each click sends the page to TypeSafe)
+  protonPass?: boolean // the Proton Pass Vault source is on (Settings › Agents); its token stays in the secret store
   // The extensions the agents' browser carries (core/chrome-addons.ts), one switch each: what is on is
   // downloaded and loaded into the next session's browser, what is off leaves the disk.
   browserAddOns?: BrowserAddOns

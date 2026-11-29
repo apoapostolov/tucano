@@ -7,6 +7,7 @@ export interface SettingsAccess {
   team: boolean
   servers: boolean
   extensions?: boolean // this install's browser can carry extensions: not a server, until tested there
+  protonPass?: boolean // this build carries the Proton Pass Vault source
 }
 
 type Scope = 'personal' | 'workspace' | 'computer' | 'mixed'
@@ -30,7 +31,7 @@ type Section = {
 // Every subject of the page, once: the group it sits in, its name and tile, the settings keys it
 // owns, its scope and who sees it. A card declares the subject it holds, so moving a control means
 // moving its keys with it. Labels are read again after locale changes.
-export function settingsStructure({ admin, owner, team, servers, extensions = false }: SettingsAccess) {
+export function settingsStructure({ admin, owner, team, servers, extensions = false, protonPass = false }: SettingsAccess) {
   return [
     { id: 'workspace-context', page: 'geral', label: L('Geral', 'General'), icon: 'gear', color: 'var(--c-graphite)', keys: ['workspaceLabel', 'workspaceName', 'context', 'onboarding'], scope: 'workspace', visible: admin },
     { id: 'app-sidebar', page: 'geral', label: L('Barra lateral', 'Sidebar'), icon: 'layers', color: 'var(--c-teal)', keys: ['hideEmptyAsks', 'hideEmptyApprovals'], scope: 'personal', visible: true },
@@ -43,6 +44,7 @@ export function settingsStructure({ admin, owner, team, servers, extensions = fa
     { id: 'agents-limits', page: 'agentes', label: L('Limites', 'Limits'), icon: 'gauge', color: 'var(--c-amber)', keys: ['defaultLimit', 'runBudgetPct', 'runStallMinutes', 'approvalTtlHours', 'autoContinue'], scope: 'workspace', visible: admin },
     { id: 'agents-routines', page: 'agentes', label: L('Rotinas', 'Routines'), icon: 'clock', color: 'var(--c-violet)', keys: ['openAtLogin', 'quietHours'], scope: 'mixed', visible: admin },
     { id: 'agents-tuca', page: 'agentes', label: L('Tuca', 'Tuca'), icon: 'spark', color: 'var(--accent)', keys: ['tucaApplyNow'], scope: 'workspace', visible: admin },
+    { id: 'agents-proton-pass', page: 'agentes', label: 'Proton Pass', icon: 'key', color: 'var(--c-green)', keys: ['protonPass'], scope: 'workspace', visible: admin && protonPass },
     { id: 'agents-browser', page: 'agentes', label: L('Navegador', 'Browser'), icon: 'globe', color: 'var(--c-teal)', keys: ['browserJev'], scope: 'workspace', visible: admin },
     { id: 'agents-addons', page: 'agentes', label: L('Extensões do navegador', 'Browser Extensions'), icon: 'shield', color: 'var(--c-green)', keys: ['browserAddOns', 'browserAccessibility'], scope: 'workspace', visible: admin && extensions, nav: false },
     { id: 'models-agents', page: 'modelos', label: L('Modelos dos agentes', 'Agent models'), icon: 'layers', color: 'var(--c-indigo)', keys: [], scope: 'workspace', visible: admin },
@@ -78,7 +80,7 @@ export type SettingsPageId = SettingsSection['page']
 // what most people change first, what can't be undone last.
 const tabSections: Readonly<Record<string, readonly SettingsSectionId[]>> = {
   geral: ['workspace-context', 'app-sidebar', 'app-appearance', 'app-notifications', 'app-dictation', 'app-conversation'],
-  agentes: ['agents-permissions', 'agents-replies', 'agents-limits', 'agents-routines', 'agents-tuca', 'agents-browser', 'agents-addons'],
+  agentes: ['agents-permissions', 'agents-replies', 'agents-limits', 'agents-routines', 'agents-tuca', 'agents-browser', 'agents-proton-pass', 'agents-addons'],
   modelos: ['models-agents', 'models-runtimes', 'models-reserve', 'models-accounts', 'models-classifiers', 'knowledge-memory', 'models-session-names'],
   conexoes: ['connections-phone', 'connections-servers', 'connections-traces', 'harnesses-keys'],
   workspace: ['workspace-people', 'workspace-activity', 'workspace-team', 'workspace-backups', 'app-updates', 'workspace-danger']
@@ -124,6 +126,7 @@ function settingsTerms(): Readonly<Record<SettingsSectionId, readonly string[]>>
     'agents-limits': [L('Limite por agente', 'Limit per agent'), L('Limite por resposta', 'Limit per reply'), L('Tokens por mês', 'Tokens per month'), L('Considerar travado', 'Treat as stuck'), L('Expiração das aprovações', 'Approvals expire'), L('Continuar sozinho', 'Keep going on its own')],
     'agents-routines': [L('Abrir ao ligar o computador', 'Open when the computer starts'), L('Horário de silêncio', 'Quiet hours')],
     'agents-tuca': [L('Aplicar mudanças do Tuca na hora', 'Apply Tuca’s changes right away'), L('Desfazer', 'Undo')],
+    'agents-proton-pass': ['Proton Pass', L('Token de acesso de IA', 'AI access token'), L('Cofre', 'Vault')],
     'agents-browser': [L('Navegador dos agentes', 'Agents’ browser'), 'Jev', 'TypeSafe'],
     'agents-addons': [L('Bloqueador de anúncios', 'Ad blocker'), L('Avisos de cookies', 'Cookie notices'), L('Consentimento', 'Consent'), 'uBlock Origin Lite', 'Consent-O-Matic'],
     'models-agents': [L('Modelo de cada agente', 'Each agent’s model'), L('Trocar o modelo de vários agentes', 'Change models for several agents')],
