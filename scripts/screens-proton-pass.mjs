@@ -90,8 +90,18 @@ const open = async (data, mode, sizeName = '1280x820') => {
 
 const state = async (session) => session.win.evaluate(() => {
   const proton = document.querySelector('[data-settings-section="agents-proton-pass"]')
-  const addons = document.querySelector('[data-settings-section="agents-addons"]') || document.querySelector('[data-settings-section="agents-browser"]')
+  const addons = document.querySelector('[data-settings-section="agents-addons"]')
+  const browser = document.querySelector('[data-settings-section="agents-browser"]')
   const top = (el) => el ? Math.round(el.getBoundingClientRect().top) : null
+  const sectionTops = {
+    'agents-browser': top(browser),
+    'agents-addons': top(addons),
+    'agents-proton-pass': top(proton)
+  }
+  const jumpIds = [...document.querySelectorAll('.settings-jumps a[href^="#settings-agents-"]')].map((a) => a.getAttribute('href').slice('#settings-'.length))
+  const sectionIds = [...document.querySelectorAll('[data-settings-section]')].map((el) => el.getAttribute('data-settings-section'))
+  const sectionHeadings = [...document.querySelectorAll('[data-settings-section] h2')].map((el) => (el.textContent ?? '').trim())
+  const switchOn = proton?.querySelector('[role="switch"]')?.getAttribute('aria-checked') ?? null
   const labels = proton ? [...proton.querySelectorAll('h2,h3,strong,label,button,a,p')].map((el) => (el.textContent ?? '').trim()).filter(Boolean) : []
   const cardText = proton?.textContent ?? ''
   const forbiddenLabels = labels.filter((t) => /Items in this vault|Itens neste cofre|Itens disponíveis para o Cofre|Listed by pass-cli|Listados pelo pass-cli|No items listed by pass-cli|Nenhum item listado pelo pass-cli|Separate titles with commas|Separe os títulos por vírgula/i.test(t))
@@ -100,8 +110,13 @@ const state = async (session) => session.win.evaluate(() => {
   const listElements = proton ? proton.querySelectorAll('ul').length : 0
   return {
     protonTop: top(proton),
-    nextTop: top(addons),
-    nextId: addons?.getAttribute('data-settings-section') ?? null,
+    nextTop: top(addons ?? browser),
+    nextId: (addons ?? browser)?.getAttribute('data-settings-section') ?? null,
+    sectionTops,
+    sectionIds,
+    sectionHeadings,
+    jumpIds,
+    switchOn,
     labels,
     forbiddenLabels,
     visibleTitles,
@@ -124,8 +139,8 @@ const capture = async (session, name, note) => {
   const s = await state(session)
   assert.equal(s.secretVisible, false, `${name}: fake secret visible in the frame`)
   assert.ok(s.protonTop !== null, `${name}: Proton Pass card missing`)
-  if (s.nextTop !== null) assert.ok(s.protonTop < s.nextTop, `${name}: card is not above Browser Extensions`)
-  return { selector: '[data-settings-section="agents-proton-pass"]', frame: file, props: { labels: s.labels, forbiddenLabels: s.forbiddenLabels, visibleTitles: s.visibleTitles, approvedInput: s.approvedInput, listElements: s.listElements }, box: box[0]?.box ?? null, data: { note, commit: COMMIT, viewport: `${viewport.width}x${viewport.height}`, cardTop: s.protonTop, cardHeight: box[0]?.box?.h ?? null, nextId: s.nextId, nextTop: s.nextTop, labels: s.labels, forbiddenLabels: s.forbiddenLabels, visibleTitles: s.visibleTitles, approvedInput: s.approvedInput, listElements: s.listElements, text: s.text.slice(0, 500), secretVisible: s.secretVisible, overflow: s.overflow, installLink: s.installLink, active: s.active, errors: [...session.errors], fakeCli: 'fake executable in temporary data', fakeToken: 'fake token, never a real account', fakeCliItems: FAKE_ITEM_COUNT }, note }
+  if (s.nextTop !== null) assert.ok(s.protonTop > s.nextTop, `${name}: card is not below Browser Extensions`)
+  return { selector: '[data-settings-section="agents-proton-pass"]', frame: file, props: { labels: s.labels, forbiddenLabels: s.forbiddenLabels, visibleTitles: s.visibleTitles, approvedInput: s.approvedInput, listElements: s.listElements }, box: box[0]?.box ?? null, data: { note, commit: COMMIT, viewport: `${viewport.width}x${viewport.height}`, cardTop: s.protonTop, cardHeight: box[0]?.box?.h ?? null, nextId: s.nextId, nextTop: s.nextTop, sectionTops: s.sectionTops, sectionIds: s.sectionIds, sectionHeadings: s.sectionHeadings, jumpIds: s.jumpIds, switchOn: s.switchOn, labels: s.labels, forbiddenLabels: s.forbiddenLabels, visibleTitles: s.visibleTitles, approvedInput: s.approvedInput, listElements: s.listElements, text: s.text.slice(0, 500), secretVisible: s.secretVisible, overflow: s.overflow, installLink: s.installLink, active: s.active, errors: [...session.errors], fakeCli: 'fake executable in temporary data', fakeToken: 'fake token, never a real account', fakeCliItems: FAKE_ITEM_COUNT }, note }
 }
 
 export default async function story(t) {
@@ -157,6 +172,14 @@ export default async function story(t) {
   // 2. Fake CLI in place: turn the switch on, save a fake token and check the connection.
   await close(session)
   session = await open(data, 'fake')
+  stateLog.push(await check('agents-heading-list-order', async () => {
+    const s = await state(session)
+    assert.deepEqual(s.sectionIds.slice(-3), ['agents-browser', 'agents-addons', 'agents-proton-pass'], `Agents sections ended with ${JSON.stringify(s.sectionIds.slice(-3))}`)
+    assert.deepEqual(s.sectionHeadings.slice(-3), ['Browser', 'Browser Extensions', 'Proton Pass'], `Agents headings ended with ${JSON.stringify(s.sectionHeadings.slice(-3))}`)
+    assert.deepEqual(s.jumpIds.slice(-2), ['agents-browser', 'agents-proton-pass'])
+    assert.ok(s.sectionTops['agents-proton-pass'] > s.sectionTops['agents-addons'], 'Proton Pass heading is not below Browser Extensions')
+    return { sectionIds: s.sectionIds.slice(-6), sectionHeadings: s.sectionHeadings.slice(-6), jumpIds: s.jumpIds.slice(-4), sectionTops: s.sectionTops }
+  }))
   await check('switch-and-token-save', async () => {
     const card = session.win.locator('[data-settings-section="agents-proton-pass"]')
     const toggle = card.getByRole('switch').first()
@@ -193,6 +216,15 @@ export default async function story(t) {
     return { state: 'connected', argv: observed.argv, reason: observed.reason, fakeCliItems: FAKE_ITEM_COUNT, visibleTitles: s2.visibleTitles }
   })
   frames.push(await capture(session, '02-connected-1280x820', 'Connected with a fake token and fake CLI, masked token after save'))
+  stateLog.push(await check('switch-and-card-state-agree', async () => {
+    const s = await state(session)
+    assert.equal(s.switchOn, 'true', 'the switch disagrees with the connected core')
+    assert.match(s.text, /Connected/i)
+    return { switchOn: s.switchOn, state: 'connected' }
+  }))
+  await session.win.setViewportSize({ width: 1360, height: 1200 })
+  await settle(session.win, 300)
+  frames.push(await capture(session, '02b-connected-tall-1360x1200', 'Tall frame showing the full Agents heading list and the card order'))
 
   // 3. A unit-loop credential read returned the fake secret to its caller. The frame must not carry it.
   stateLog.push(await check('credential-read-not-in-frame', async () => {
