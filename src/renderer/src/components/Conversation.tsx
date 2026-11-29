@@ -13,6 +13,8 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import { createPortal } from 'react-dom'
 import Markdown, { type ExtraProps } from 'react-markdown'
 import { safeUrl } from '../links'
+import { youtubeIds } from '../../../shared/video-preview'
+import { YouTubePreviewCard } from './VideoPreview'
 import { remarkLocalPaths } from '../../../shared/path-text'
 import { remarkMentions, splitMentions } from '../../../shared/mention-text'
 import { MAX_IMAGES_PER_MESSAGE, saidAt, type Run, type RunRound } from '../../../shared/types'
@@ -628,12 +630,20 @@ export function ThreadHead({ message, replyKey, divider, quote }: { message: Mes
 
 // The words of one reply or one of its Follow rounds, drawn the same way in both places.
 function SaidText({ message, text, components }: { message: Message; text: string; components: ComponentProps<typeof MessageMarkdown>['components'] }): ReactNode {
+  // Only finished messages build cards: a streaming reply would rebuild them several times a second.
+  const streaming = message.author.kind === 'agent' && message.run?.status === 'working'
+  const ids = streaming ? [] : youtubeIds(text)
   return (
     <div className="md msg__text">
       {message.author.kind === 'agent' && message.run?.status !== 'working' ? (
         <MessageMarkdown urlTransform={safeUrl} remarkPlugins={AGENT_PLUGINS} components={components}>{wikiLinks(text)}</MessageMarkdown>
       ) : (
         <MessageMarkdown urlTransform={safeUrl} remarkPlugins={PLAIN_PLUGINS} components={plainMarkdown}>{wikiLinks(text)}</MessageMarkdown>
+      )}
+      {ids.length > 0 && (
+        <div className="yt-cards">
+          {ids.map((id) => <YouTubePreviewCard key={id} id={id} />)}
+        </div>
       )}
     </div>
   )
@@ -3285,7 +3295,11 @@ export function Composer({ conversationId, threadId, members, placeholder, tools
             {images.map((img, i) =>
               isFile(img) ? (
                 <div key={i} className="composer__file" title={img.name}>
-                  <Icon name="clip" size={13} />
+                  {img.mime.startsWith('video/') ? (
+                    <span className="composer__file-glyph" role="img" aria-label={L('Vídeo', 'Video')}><Icon name="play" size={13} /></span>
+                  ) : (
+                    <Icon name="clip" size={13} />
+                  )}
                   <span className="composer__file-name">{img.name}</span>
                   <button className="composer__file-x" title={L('Tirar', 'Remove')} onClick={() => setImages(images.filter((_, j) => j !== i))}>
                     <Icon name="x" size={11} />
