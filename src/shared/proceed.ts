@@ -4,31 +4,33 @@
 import { L } from './lang'
 
 // The visible label is one phrase per message, picked from this list by the message id. It never
-// reshuffles when the window redraws the conversation.
-export const PROCEED_LABELS: readonly string[] = [
-  L('Sim', 'Yes'),
-  L('Claro!', 'Of course!'),
-  L('Vai em frente', 'Go on'),
-  L('Por favor, faça', 'Please do'),
-  L('Absolutamente', 'Absolutely'),
-  L('Faça isso', 'Do it'),
-  L('Vamos lá', "Let's go"),
-  L('Pode seguir', 'Go for it'),
-  L('Com certeza', 'Sure thing'),
-  L('Pode ir', 'Go ahead'),
-  L('Sem dúvida', 'By all means'),
-  L('Pode contar comigo', 'Count on me'),
-  L('Eu aprovo', 'I approve'),
-  L('Combinado', 'Agreed'),
-  L('Já', 'Right away'),
-  L('Faça assim', 'Make it so'),
-  L('Eu topo', "I'm in"),
-  L('Vá na frente', 'Lead the way'),
-  L('Afirmativo', 'Affirmative'),
-  L('Parece bom', 'Sounds good'),
-  L('Vamos fazer', "Let's do it"),
-  L('Aprovado', 'Approved'),
-  L('Sinal verde', 'Green light')
+// reshuffles when the window redraws the conversation. Each phrase is a thunk so L() runs when the
+// label is shown, after the renderer has set the person's language. Translating at module load
+// would freeze every phrase in Portuguese, which is what made an English reply show "Sinal verde".
+export const PROCEED_LABELS: readonly (() => string)[] = [
+  () => L('Sim', 'Yes'),
+  () => L('Claro!', 'Of course!'),
+  () => L('Vai em frente', 'Go on'),
+  () => L('Por favor, faça', 'Please do'),
+  () => L('Absolutamente', 'Absolutely'),
+  () => L('Faça isso', 'Do it'),
+  () => L('Vamos lá', "Let's go"),
+  () => L('Pode seguir', 'Go for it'),
+  () => L('Com certeza', 'Sure thing'),
+  () => L('Pode ir', 'Go ahead'),
+  () => L('Sem dúvida', 'By all means'),
+  () => L('Pode contar comigo', 'Count on me'),
+  () => L('Eu aprovo', 'I approve'),
+  () => L('Combinado', 'Agreed'),
+  () => L('Já', 'Right away'),
+  () => L('Faça assim', 'Make it so'),
+  () => L('Eu topo', "I'm in"),
+  () => L('Vá na frente', 'Lead the way'),
+  () => L('Afirmativo', 'Affirmative'),
+  () => L('Parece bom', 'Sounds good'),
+  () => L('Vamos fazer', "Let's do it"),
+  () => L('Aprovado', 'Approved'),
+  () => L('Sinal verde', 'Green light')
 ]
 
 export function proceedLabel(messageId: string): string {
@@ -37,7 +39,7 @@ export function proceedLabel(messageId: string): string {
     hash ^= messageId.charCodeAt(i)
     hash = Math.imul(hash, 16777619)
   }
-  return PROCEED_LABELS[(hash >>> 0) % PROCEED_LABELS.length]!
+  return PROCEED_LABELS[(hash >>> 0) % PROCEED_LABELS.length]!()
 }
 
 // The family the agent actually writes, in both languages. One match per paragraph and one
