@@ -8,7 +8,7 @@ import { L, setLang } from '../../shared/lang'
 import { setClock } from '../../shared/clock'
 import type { Answer } from '../../shared/questions'
 import type { HermesPreview } from '../../shared/hermes-import'
-import type { CoreEvent, Method, Params } from '../../shared/rpc'
+import type { CoreEvent, Method, ModelRefreshResult, Params } from '../../shared/rpc'
 import type { AppProvider } from '../../shared/connector-catalog'
 import {
   artifactUrl,
@@ -1144,6 +1144,7 @@ export function setViewMode(mode: 'leve' | 'completo'): void {
 }
 
 export const refreshEngines = (): void => void fire(L('Não consegui conferir os modelos.', "I couldn't check the models."), 'refreshEngines')
+export const refreshModels = (): Promise<ModelRefreshResult> => call('refreshModels')
 export const voiceStatus = (): Promise<VoiceStatus> => call('voiceStatus')
 export const voiceDownload = (model: VoiceModelId): Promise<void> => call('voiceDownload', { model })
 export const voiceCancelDownload = (): Promise<void> => call('voiceCancelDownload')
