@@ -94,7 +94,8 @@ describe('a Cofre login and the browser’s extensions', () => {
   const over = (chrome: ChromeBrowsers): Browser =>
     new Browser({
       host: (id, op, args) => chrome.run(id, op, args),
-      db: {} as Db,
+      // One lane, as before anyone was invited: the profile work keeps solo installs on the old folder.
+      db: { teamMode: () => false, addBrowserSite: () => {}, touchBrowserSite: () => {}, removeBrowserSites: () => {} } as unknown as Db,
       dataDir: dir,
       emit: () => {},
       me: () => 'Edu',
