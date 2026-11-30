@@ -25,7 +25,7 @@ export function useWorkspaceList(): { list: WorkspaceList | null; error: string 
 
 // A workspace's mark in the header or switcher: its own picture when it loads, else the name's first
 // letter. The key at the call site remounts the mark when the picture value changes, clearing a failed one.
-function WorkspaceMark({ name, picture, className, decorative = false }: { name: string; picture?: string; className: string; decorative?: boolean }): ReactNode {
+export function WorkspaceMark({ name, picture, className, decorative = false }: { name: string; picture?: string; className: string; decorative?: boolean }): ReactNode {
   const [failed, setFailed] = useState(false)
   return <span className={className} aria-hidden={decorative || undefined}>{picture && !failed ? <img src={picture} alt="" onError={() => setFailed(true)} /> : name.slice(0, 1)}</span>
 }
@@ -87,8 +87,12 @@ export function WorkspaceMenu({ leve }: { leve?: { face: ReactNode; who: ReactNo
   const desktop = window.tucano?.places
   const places = useDesktopPlaces()
   const onServer = windowless()
-  // This picture belongs to this computer's workspace. A server page keeps its initial instead.
+  // This computer's selected workspace picture, from the sorted list the Manage tile uses.
   const picture = !onServer ? workspaces.find((w) => w.id === selectedId)?.picture : undefined
+  // The header wears the selected workspace's own picture; a server's is in its settings (whoever looks
+  // after it picks it in Settings), and without one it keeps the initial.
+  const serverPicture = useStore((s) => s.settings.workspacePicture || undefined)
+  const selectedPicture = onServer ? serverPicture : picture
   useEffect(() => {
     if (!desktop || !places) return
     desktop.own(true)
@@ -123,7 +127,7 @@ export function WorkspaceMenu({ leve }: { leve?: { face: ReactNode; who: ReactNo
   return (
     <div className="workspace-picker ws-menu" ref={root}>
       <button ref={button} className="workspace-picker__button" title={name} aria-label={L(`${name}: workspaces e ajustes`, `${name}: workspaces and settings`)} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <WorkspaceMark key={picture ?? ''} className="workspace__logo" name={name} picture={picture} />
+        <WorkspaceMark key={selectedPicture ?? ''} className="workspace__logo" name={name} picture={selectedPicture} />
         {leve ? (
           <>
             <span className="workspace__face">{leve.face}</span>

@@ -1,5 +1,5 @@
 // Leve: the simple face of the Tucano (settings.viewMode 'leve'). The same agents, conversations,
-// routines and files as Completo, without channels, models or tools: a short sidebar (Início,
+// routines and files as Completo, without channels or tools (each one's model is on its card): a short sidebar (Início,
 // Pedidos ao Tuca, O que foi feito, Meus arquivos, the team, Ajustes) and pages that say things
 // the way a person who isn't technical would.
 import type { ReactNode } from 'react'
@@ -217,9 +217,13 @@ function LeveSidebar(): ReactNode {
         </button>
       ))}
       <div className="lv-side__head">{L('Seu time', 'Your team')}</div>
-      {agents.map((a) => (
-        <TeamRow key={a.id} agent={a} on={(view?.kind === 'agent' && view.id === a.id) || whose === a.id} />
-      ))}
+      {/* Only the team scrolls: with many colleagues the pages above and what is under the list
+          (someone new, Pessoas, Ajustes) stay where they are. */}
+      <div className="lv-side__team">
+        {agents.map((a) => (
+          <TeamRow key={a.id} agent={a} on={(view?.kind === 'agent' && view.id === a.id) || whose === a.id} />
+        ))}
+      </div>
       {team ? (
         <button className={`lv-nav lv-nav--add ${at(['time', 'new-agent']) ? 'is-on' : ''}`} aria-current={at(['time']) ? 'page' : undefined} onClick={() => navigate({ kind: 'time' })}>
           <span className="lv-add lv-add--all" aria-hidden>
