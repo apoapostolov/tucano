@@ -68,6 +68,8 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 
 > - **Adicionado:** em Configurações › Modelos › Modelos dos agentes, o rodapé da alteração em lote ganha um botão **Atualizar modelos**. Um clique confere de novo os harnesses com login e avisa, num aviso por harness e provedor, quais modelos entraram e quais saíram. O nome curto vem depois da barra; aparecem até três e o resto vira `+N mais`. Enquanto a conferência corre, o botão diz **Atualizando…** e fica desativado. Um harness que não responde ganha um aviso com o nome dele; quando nada muda, não aparece aviso.
 
+> - **Corrigido:** no Leve, os horários agora seguem o relógio de 12 ou 24 horas escolhido em Aparência, inclusive as linhas de rotina e a marca do dia. No relógio de 12 horas, `3:05 PM` aparece inteiro numa linha só em **Feito hoje** e **O que foi feito**: a coluna do horário alarga e o texto ao lado quebra, sem rolagem horizontal mesmo em 420 px.
+
 ### Original Changes
 
 #### Added
@@ -142,6 +144,7 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- **Leve times follow the clock setting.** All times in Leve, including routine lines and the day marker, now use the 12 or 24 hour clock chosen in Settings. On a 12 hour clock, `3:05 PM` stays on one line in **Done today** and **What was done**: the time column widens and the text beside it wraps, with no horizontal scroll at 420 px.
 - **The workspace picture is shown again and survives relaunch.** The square tile beside the workspace name now reads the saved picture when older profiles have it only in the workspace database. Saving a picture writes it where the workspace list reads it, so the image appears at once and stays after a restart.
 - **The composer Markdown mirror keeps the caret with the typed text.** Headings, code fences and tables now keep their source characters in the mirror. Normal text after those elements lands on the matching line, including after Shift+Enter.
 - **Settings tabs answer clicks wherever the page is scrolled.** Once the page scrolled, the tabs and subject jumps parked at the very top, under the strip that drags the window, and on a Mac a click there moved the window instead: the tabs only worked back at the top of the page. They now park just below that strip, which takes the page's background on Settings, and a subject jump lands under them as before.
