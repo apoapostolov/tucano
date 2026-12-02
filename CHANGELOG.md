@@ -5,6 +5,10 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 ## [Unreleased]
 
 > **Em português:**
+> - **Novo:** um documento em Markdown aberto no painel do lado tem o botão **`</>`**, que troca entre o texto formatado e o Markdown puro, do jeito que o agente escreveu.
+> - **Corrigido:** numa pergunta de um agente, a resposta escrita em **Outra coisa** era uma linha só: um texto comprido corria pro lado e parecia sumir. Agora o campo cresce com o texto, e Shift+Enter quebra a linha.
+> - **Corrigido:** num Tucano com mais pessoas, quem vê um setor mandava mensagem direta pra um agente desse setor e não recebia resposta (só o chefe do setor respondia). Agora todos os agentes do setor respondem, e quem escreve pra um agente que não pode usar vê uma linha dizendo isso, em vez de silêncio.
+> - O README ganhou uma versão em turco.
 > - **Novo:** em Configurações › Modelos › Contas, dá pra adicionar uma conta do Grok e entrar com um código de dispositivo da xAI. O app mostra a página e o código no painel escuro do login: um clique na página abre o navegador, e um clique no código copia o número. Os dois são botões com nome acessível e funcionam pelo teclado. A conta fica guardada quando a autorização termina, sem abrir outro terminal.
 > - **Novo:** no menu de conversas do Tuca, as conversas antigas ganham um **x**. Um clique avisa, o segundo apaga a conversa; a conversa atual fica sem o **x**.
 > - **Mudou:** em Modelos dos agentes, os menus de programa e de esforço ficaram mais estreitos. Quando o nome do modelo aparece cortado, passar o mouse ou focar o menu mostra o nome inteiro num balão; o mesmo vale para os modelos reserva, de memória e de nomes de sessão.
@@ -77,6 +81,15 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 ### Original Changes
 
 #### Added
+
+- **Markdown source in the side panel.** A Markdown document opened in the side panel has a **`</>`** button that switches between the formatted text and the raw Markdown the agent wrote. Thanks to @apoapostolov (#646).
+- **The README in Turkish** (`README.tr.md`), linked from the language switcher. Thanks to @Burakceliks (#741).
+
+#### Fixed
+
+- **"Something else" grows with the answer.** On an agent's question card, the answer typed under Something else was a single line, so a long one scrolled sideways out of view and looked gone. It is now a box that grows with the text; Enter still sends and Shift+Enter breaks the line (#759).
+- **A member who sees a sector now gets answers from every agent in it.** In a direct conversation with any agent of the sector, not only its head, what a member sees is read from the whole team, wherever they write. Where they write to an agent they can't use, a line says so instead of silence. Thanks to @eialanjones (#758).
+
 - **A connector's account is the team's or each person's.** With more people in the same Tucano, an admin picks whose each connector's account is: the team's (one account, which an admin connects, used for anyone and in channels) or each person's (everyone connects their own). An agent uses the account of whoever asked, and only in that person's own conversation with it. In a channel only the team's count: what depends on your account the agent carries on in its conversation with you, and the channel gets only the word that it is done. Sending, deleting or paying through your account asks for your ok and yours alone, with no “always allow”, and when your account is missing the agent asks for it with a card. At the first invite, mail, calendar and documents become each person's and whoever was alone keeps the account they had; a person who is removed takes their accounts with them. In Leve it is **Ajustes › Suas contas** (and **Serviços ligados**, in two groups, for whoever looks after Tucano); in Completo, **Conectores**.
 - **An agent's browser has a profile per person and one for the team.** With more people in the same Tucano, a reply uses the profile of whoever it is for only in that person's own conversation with the agent; channels and everything else use the team's. Nobody else sees or takes over your profile, the owner and the admins included, and only an admin takes over the team's. A risky click in your own profile asks for your ok and yours alone, at any level of autonomy. Where each profile is signed in is listed, to sign out of one site or of everything: **Cofre › Sessões** in Completo, **Ajustes › Onde você entrou** in Leve (the list starts with this version). The first invite leaves what you had signed in to with you; a team from before keeps the profile it shared as the team's, and each person's starts empty. Removing a person or deleting an agent clears their profiles at once. A Tucano of one person is unchanged.
 
