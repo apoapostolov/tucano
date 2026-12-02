@@ -5,7 +5,7 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 ## [Unreleased]
 
 > **Em português:**
-> - **Novo:** em Configurações › Modelos › Contas, dá pra adicionar uma conta do Grok e entrar com um código de dispositivo da xAI. O app mostra a página e o código, copia o link e guarda a conta quando a autorização termina, sem abrir outro terminal.
+> - **Novo:** em Configurações › Modelos › Contas, dá pra adicionar uma conta do Grok e entrar com um código de dispositivo da xAI. O app mostra a página e o código no painel escuro do login: um clique na página abre o navegador, e um clique no código copia o número. Os dois são botões com nome acessível e funcionam pelo teclado. A conta fica guardada quando a autorização termina, sem abrir outro terminal.
 > - **Novo:** no menu de conversas do Tuca, as conversas antigas ganham um **x**. Um clique avisa, o segundo apaga a conversa; a conversa atual fica sem o **x**.
 > - **Mudou:** em Modelos dos agentes, os menus de programa e de esforço ficaram mais estreitos. Quando o nome do modelo aparece cortado, passar o mouse ou focar o menu mostra o nome inteiro num balão; o mesmo vale para os modelos reserva, de memória e de nomes de sessão.
 > - **Corrigido:** ao escolher **Outro modelo…** em Modelos dos agentes, o campo com o nome exato ficou na mesma altura dos menus ao lado.
@@ -127,7 +127,7 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 
 ### Added
 
-- **Grok device sign-in in Accounts.** Settings › Models › Accounts can add a Grok account and sign in with an xAI device code. The app shows the page and code, copies the link, and saves the account when authorization completes. No terminal login is needed.
+- **Grok device sign-in in Accounts.** Settings › Models › Accounts can add a Grok account and sign in with an xAI device code. The app shows the page and code in the dark sign-in panel: clicking the page opens the browser and clicking the code copies it. Both are keyboard buttons with accessible names. The account is saved when authorization completes, with no terminal login.
 - **Delete old Tuca conversations.** The Conversations menu in Tuca shows an **x** on older chats. One click arms it and a second click deletes the conversation. The current chat has no delete control.
 - **Refresh Models in Agent models.** Settings › Models › Agent models gets a **Refresh Models** button in the footer of the bulk change controls. A press rechecks the harnesses that are signed in and reports which models were added or removed for each harness and provider, with the short name after the slash, three names and `+N more` for the rest. While it works the button reads **Refreshing…** and is disabled. A harness that cannot list its models gets one error toast naming it, and a run with no changes stays quiet.
 - **Proton Pass as a Vault source.** The Vault can now read Proton Pass credentials on demand with an AI access token stored as a secret. Settings › Agents gets a Proton Pass card after Browser and Browser Extensions to switch the source on, save or replace the token, set the vault and see the connection state. pass-cli supplies the available item titles for each read, so Settings stays compact even with 1000-plus items. Each Vault entry still keeps its own agent grants. Each read carries a reason into the Proton Pass audit log; revoking the token there removes access here. With pass-cli missing or the token expired, the card says "Proton Pass not connected" and links to the install docs.
