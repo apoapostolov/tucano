@@ -21,12 +21,12 @@ export interface ViewerFile {
   missing?: string // said when the text can't be read
   fallback?: ReactNode // under "no preview", for a kind that has none (a button to show it in the Finder)
   note?: ReactNode // above the text of a Word or Excel file: it is a reading, not the file itself
-  rawMd?: boolean // the chat side panel's own toggle: show the source instead of the preview
+  raw?: boolean // a markdown file as its source, not rendered
 }
 
 const GONE = (): string => L('(o arquivo não abriu: pode ter sido movido ou apagado. Peça pro agente gerar de novo.)', '(the file didn’t open: it may have been moved or deleted. Ask the agent to make it again.)')
 
-export function FileViewer({ url, kind, name, title, size, loadText, missing, fallback, note, rawMd }: ViewerFile): ReactNode {
+export function FileViewer({ url, kind, name, title, size, loadText, missing, fallback, note, raw }: ViewerFile): ReactNode {
   const [text, setText] = useState<string | null>(null)
   const textual = kind === 'markdown' || kind === 'csv' || kind === 'text' || kind === 'docx' || kind === 'xlsx'
   useEffect(() => {
@@ -72,11 +72,8 @@ export function FileViewer({ url, kind, name, title, size, loadText, missing, fa
       // hide the strip and fit the page to the width. A url that already has a fragment keeps it.
       return <iframe src={url.includes('#') ? url : `${url}#navpanes=0&view=FitH`} title={title} />
     case 'markdown':
-      return rawMd ? (
-        <pre className="side-panel__text">{text}</pre>
-      ) : (
-        <div className="side-panel__doc md">{text !== null && <Markdown urlTransform={safeUrl} remarkPlugins={[remarkGfm]}>{text}</Markdown>}</div>
-      )
+      if (raw) return <pre className="side-panel__text">{text}</pre>
+      return <div className="side-panel__doc md">{text !== null && <Markdown urlTransform={safeUrl} remarkPlugins={[remarkGfm]}>{text}</Markdown>}</div>
     case 'csv':
       return <div className="side-panel__doc">{text !== null && <CsvTable text={text} tab={name.endsWith('.tsv')} />}</div>
     case 'text':

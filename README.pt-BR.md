@@ -15,7 +15,7 @@ Uma alternativa grátis e open source ao Grok Bot: [veja a comparação](https:/
 [![macOS](https://img.shields.io/badge/macOS-chip%20Apple%20%7C%20Intel-141210?logo=apple)](#instalar) [![Linux](https://img.shields.io/badge/Linux-x64%20%7C%20ARM64-141210?logo=linux&logoColor=white)](#instalar) [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-141210)](#instalar)
 [![Roda no](https://img.shields.io/badge/roda%20no-Claude%20Code%20·%20Codex%20·%20Cursor%20·%20Grok%20·%20Cline%20·%20OpenCode%20·%20Pi-E2541B)](#roda-no-que-você-já-tem)
 
-[English](README.md) · **Português** · [tucano.sh](https://tucano.sh) · [@tucanosh](https://x.com/tucanosh) · [Discord](https://discord.gg/uQp4x7wUgT) · [Novidades](CHANGELOG.md)
+[English](README.md) · **Português** · [Türkçe](README.tr.md) · [tucano.sh](https://tucano.sh) · [@tucanosh](https://x.com/tucanosh) · [Discord](https://discord.gg/uQp4x7wUgT) · [Novidades](CHANGELOG.md)
 
 https://github.com/user-attachments/assets/0451d858-2f65-4d72-8913-f11a5d88fbad
 
@@ -154,7 +154,7 @@ Na primeira vez que o Tucano guardar uma senha de conector, o macOS pergunta se 
 
 Use o ícone **Responder** abaixo da mensagem no desktop ou no celular. Para responder a um trecho, selecione o texto e aperte **⌘L** (**Ctrl+L** fora do Mac), ou toque em **Responder ao trecho** abaixo daquela mensagem. Em Configurações › Geral dá pra desligar essa tecla. A resposta fica no mesmo canal ou DM, com uma citação que leva à mensagem original.
 
-No Linux e no Windows, use **Ctrl** no lugar do **⌘**. Fechar a janela deixa o Tucano rodando na bandeja do sistema, perto do relógio (rotinas e gatilhos continuam); pra encerrar, use o ícone da bandeja. No Mac, o tucano na barra de menus mostra e esconde a janela; com o botão direito, os seus servidores e **Mostrar no Dock**, que tira o Tucano do Dock (também em **Configurações › Geral › Só na barra de menus**).
+No Linux e no Windows, use **Ctrl** no lugar do **⌘**. Fechar a janela deixa o Tucano rodando na bandeja do sistema, perto do relógio (rotinas e gatilhos continuam); pra encerrar, use o ícone da bandeja.
 
 - **Conectar uma ferramenta:** **Conectores → Adicionar**, cole o endereço do servidor MCP. Os com OAuth abrem o navegador; os outros pedem um token. Depois, na página de cada agente, escolha o acesso dele a cada conector.
 - **Agentes arquivados** saem da barra lateral e param de responder, mas o histórico e os recibos ficam. Eles aparecem em **Arquivados**, pra reativar.

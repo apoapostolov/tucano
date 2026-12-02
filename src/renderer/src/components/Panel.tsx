@@ -637,8 +637,8 @@ export function SidePanel(): ReactNode {
   const [reload, setReload] = useState(0)
   const [rawMd, setRawMd] = useState(false)
   const wide = useStore((s) => s.panelWide)
-  useEffect(() => setRawMd(false), [artifact?.id])
   const under = useStore((s) => !!s.panelUnder)
+  useEffect(() => setRawMd(false), [artifact?.id])
   if (!panel || panel.kind === 'thread') return null // a thread is drawn by its conversation
 
   const title = artifact?.title ?? service?.name ?? (panel.kind === 'browser' ? L(`Navegador de ${browserName ?? 'agente'}`, `${browserName ?? 'Agent'}'s browser`) : '')
@@ -715,7 +715,7 @@ function ArtifactView({ artifact, rawMd }: { artifact: Artifact; rawMd: boolean 
       name={artifact.name}
       title={artifact.title}
       size={artifact.size}
-      rawMd={rawMd}
+      raw={rawMd}
       missing={L('(o arquivo não abriu: pode ter sido movido ou apagado. Peça pro agente gerar de novo.)', '(the file didn’t open: it may have been moved or deleted. Ask the agent to make it again.)')}
       loadText={() => call('artifactText', { id: artifact.id })}
       fallback={
