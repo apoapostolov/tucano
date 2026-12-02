@@ -1,0 +1,1919 @@
+{
+  "story": "polish-308",
+  "out": "C:\\tmp\\frames\\tucano-polish-308\\driver",
+  "size": "1440x900, 420x900",
+  "data": {
+    "viewports": [
+      "1440x900",
+      "420x900"
+    ],
+    "stubbedOAuth": true,
+    "fakeEngines": true,
+    "heads": {
+      "1440-before": "71acf6e10b2f1f9ef0f36c3d3e533a458c018659",
+      "1440-after": "d8993f3cc1241d925e03f026f6ffc839acb74896",
+      "420-before": "71acf6e10b2f1f9ef0f36c3d3e533a458c018659",
+      "420-after": "d8993f3cc1241d925e03f026f6ffc839acb74896"
+    }
+  },
+  "rows": [
+    {
+      "name": "agent row",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 0,
+      "frame": "agent-row-1440.png",
+      "selector": "#settings-models-agents .agent-models__row",
+      "props": {
+        "width": 1440,
+        "harness": {
+          "selector": "#settings-models-agents .agent-models__row .model-picker__engine .select__trigger",
+          "box": {
+            "x": 534,
+            "y": 878,
+            "w": 129,
+            "h": 36
+          },
+          "props": {
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "flex",
+            "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+            "font-size": "13.5px"
+          },
+          "overflow": {
+            "scrollWidth": 127,
+            "clientWidth": 127,
+            "text": "Claude Code"
+          }
+        },
+        "model": {
+          "selector": "#settings-models-agents .agent-models__row .model-picker .select.grow .select__trigger",
+          "box": {
+            "x": 671,
+            "y": 878,
+            "w": 132,
+            "h": 36
+          },
+          "props": {
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "flex",
+            "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+            "font-size": "13.5px"
+          },
+          "overflow": {
+            "scrollWidth": 131,
+            "clientWidth": 131,
+            "text": "Sonnet \u00c2\u00b7 Good for most things"
+          }
+        },
+        "effort": {
+          "selector": "#settings-models-agents .agent-models__row [aria-label=\"Reasoning effort\"]",
+          "box": {
+            "x": 811,
+            "y": 878,
+            "w": 106,
+            "h": 36
+          },
+          "props": {
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "flex",
+            "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+            "font-size": "13.5px"
+          },
+          "overflow": {
+            "scrollWidth": 105,
+            "clientWidth": 105,
+            "text": "Medium"
+          }
+        }
+      },
+      "box": {
+        "x": 534,
+        "y": 878,
+        "w": 129,
+        "h": 36
+      },
+      "data": {
+        "selector": "#settings-models-agents .agent-models__row .model-picker__engine .select__trigger",
+        "box": {
+          "x": 534,
+          "y": 878,
+          "w": 129,
+          "h": 36
+        },
+        "props": {
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "flex",
+          "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+          "font-size": "13.5px"
+        },
+        "overflow": {
+          "scrollWidth": 127,
+          "clientWidth": 127,
+          "text": "Claude Code"
+        }
+      },
+      "note": null,
+      "tag": "before",
+      "viewport": "1440x900"
+    },
+    {
+      "name": "other model alignment",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 1,
+      "frame": "other-model-1440.png",
+      "selector": ".agent-models__bulk input.model-name.grow",
+      "props": {
+        "width": 1440,
+        "otherSelected": true,
+        "input": {
+          "selector": ".agent-models__bulk input.model-name.grow",
+          "box": {
+            "x": 555,
+            "y": 448,
+            "w": 314,
+            "h": 37
+          },
+          "props": {
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "block",
+            "font-family": "ui-monospace, \"SF Mono\", \"JetBrains Mono\", Menlo, monospace",
+            "font-size": "14px"
+          },
+          "overflow": {
+            "scrollWidth": 436,
+            "clientWidth": 313,
+            "text": ""
+          }
+        },
+        "sibling": {
+          "selector": ".agent-models__bulk .model-picker .select.grow .select__trigger",
+          "box": {
+            "x": 433,
+            "y": 440,
+            "w": 114,
+            "h": 36
+          },
+          "props": {
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "flex",
+            "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+            "font-size": "13.5px"
+          },
+          "overflow": {
+            "scrollWidth": 113,
+            "clientWidth": 113,
+            "text": "Other model\u00e2\u20ac\u00a6"
+          }
+        },
+        "aligned": false
+      },
+      "box": {
+        "x": 555,
+        "y": 448,
+        "w": 314,
+        "h": 37
+      },
+      "data": {
+        "selector": ".agent-models__bulk input.model-name.grow",
+        "box": {
+          "x": 555,
+          "y": 448,
+          "w": 314,
+          "h": 37
+        },
+        "props": {
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "block",
+          "font-family": "ui-monospace, \"SF Mono\", \"JetBrains Mono\", Menlo, monospace",
+          "font-size": "14px"
+        },
+        "overflow": {
+          "scrollWidth": 436,
+          "clientWidth": 313,
+          "text": ""
+        }
+      },
+      "note": null,
+      "tag": "before",
+      "viewport": "1440x900"
+    },
+    {
+      "name": "tooltip individual",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 2,
+      "frame": "tooltip-individual-1440.png",
+      "selector": "#settings-models-agents .agent-models__row .model-picker .select.grow .select__trigger",
+      "props": {
+        "width": 1440,
+        "found": true,
+        "allTips": 0,
+        "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \"><span class=\"select__trigger__value\"><span class=\"select__value\">Sonnet \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></s",
+        "describedBy": null,
+        "role": null,
+        "visible": false,
+        "text": null,
+        "valueEllipsized": true,
+        "scrollWidth": 193,
+        "clientWidth": 87,
+        "tipBox": null,
+        "inViewport": false,
+        "nativeTitle": null
+      },
+      "box": null,
+      "data": {
+        "box": null
+      },
+      "note": null,
+      "tag": "before",
+      "viewport": "1440x900"
+    },
+    {
+      "name": "tooltip reserve",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 3,
+      "frame": "tooltip-reserve-1440.png",
+      "selector": "#settings-models-reserve .model-picker .select.grow .select__trigger",
+      "props": {
+        "width": 1440,
+        "found": true,
+        "allTips": 0,
+        "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \"><span class=\"select__trigger__value\"><span class=\"select__value\">GPT-5.6 Luna \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></pa",
+        "describedBy": null,
+        "role": null,
+        "visible": false,
+        "text": null,
+        "valueEllipsized": false,
+        "scrollWidth": 485,
+        "clientWidth": 485,
+        "tipBox": null,
+        "inViewport": false,
+        "nativeTitle": null
+      },
+      "box": null,
+      "data": {
+        "box": null
+      },
+      "note": null,
+      "tag": "before",
+      "viewport": "1440x900"
+    },
+    {
+      "name": "tooltip memory",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 4,
+      "frame": "tooltip-memory-1440.png",
+      "selector": "#settings-knowledge-memory .model-picker .select.grow .select__trigger",
+      "props": {
+        "width": 1440,
+        "found": true,
+        "allTips": 0,
+        "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \"><span class=\"select__trigger__value\"><span class=\"select__value\">Sonnet \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></s",
+        "describedBy": null,
+        "role": null,
+        "visible": false,
+        "text": null,
+        "valueEllipsized": false,
+        "scrollWidth": 391,
+        "clientWidth": 391,
+        "tipBox": null,
+        "inViewport": false,
+        "nativeTitle": null
+      },
+      "box": null,
+      "data": {
+        "box": null
+      },
+      "note": null,
+      "tag": "before",
+      "viewport": "1440x900"
+    },
+    {
+      "name": "tooltip session",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 5,
+      "frame": "tooltip-session-1440.png",
+      "selector": "#settings-models-session-names .model-picker .select.grow .select__trigger",
+      "props": {
+        "width": 1440,
+        "found": true,
+        "allTips": 0,
+        "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \"><span class=\"select__trigger__value\"><span class=\"select__value\">Sonnet \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></s",
+        "describedBy": null,
+        "role": null,
+        "visible": false,
+        "text": null,
+        "valueEllipsized": false,
+        "scrollWidth": 391,
+        "clientWidth": 391,
+        "tipBox": null,
+        "inViewport": false,
+        "nativeTitle": null
+      },
+      "box": null,
+      "data": {
+        "box": null
+      },
+      "note": null,
+      "tag": "before",
+      "viewport": "1440x900"
+    },
+    {
+      "name": "grok device card",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 6,
+      "frame": "grok-device-card-1440.png",
+      "selector": ".login-term__go",
+      "props": {
+        "width": 1440,
+        "card": null,
+        "code": null,
+        "tooltips": [
+          {
+            "id": "individual",
+            "found": true,
+            "allTips": 0,
+            "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \"><span class=\"select__trigger__value\"><span class=\"select__value\">Sonnet \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></s",
+            "describedBy": null,
+            "role": null,
+            "visible": false,
+            "text": null,
+            "valueEllipsized": true,
+            "scrollWidth": 193,
+            "clientWidth": 87,
+            "tipBox": null,
+            "inViewport": false,
+            "nativeTitle": null,
+            "frame": "C:\\tmp\\frames\\tucano-polish-308\\driver\\tooltip-individual-1440.png"
+          },
+          {
+            "id": "reserve",
+            "found": true,
+            "allTips": 0,
+            "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \"><span class=\"select__trigger__value\"><span class=\"select__value\">GPT-5.6 Luna \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></pa",
+            "describedBy": null,
+            "role": null,
+            "visible": false,
+            "text": null,
+            "valueEllipsized": false,
+            "scrollWidth": 485,
+            "clientWidth": 485,
+            "tipBox": null,
+            "inViewport": false,
+            "nativeTitle": null,
+            "frame": "C:\\tmp\\frames\\tucano-polish-308\\driver\\tooltip-reserve-1440.png"
+          },
+          {
+            "id": "memory",
+            "found": true,
+            "allTips": 0,
+            "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \"><span class=\"select__trigger__value\"><span class=\"select__value\">Sonnet \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></s",
+            "describedBy": null,
+            "role": null,
+            "visible": false,
+            "text": null,
+            "valueEllipsized": false,
+            "scrollWidth": 391,
+            "clientWidth": 391,
+            "tipBox": null,
+            "inViewport": false,
+            "nativeTitle": null,
+            "frame": "C:\\tmp\\frames\\tucano-polish-308\\driver\\tooltip-memory-1440.png"
+          },
+          {
+            "id": "session",
+            "found": true,
+            "allTips": 0,
+            "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \"><span class=\"select__trigger__value\"><span class=\"select__value\">Sonnet \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></s",
+            "describedBy": null,
+            "role": null,
+            "visible": false,
+            "text": null,
+            "valueEllipsized": false,
+            "scrollWidth": 391,
+            "clientWidth": 391,
+            "tipBox": null,
+            "inViewport": false,
+            "nativeTitle": null,
+            "frame": "C:\\tmp\\frames\\tucano-polish-308\\driver\\tooltip-session-1440.png"
+          }
+        ]
+      },
+      "box": null,
+      "data": null,
+      "note": null,
+      "tag": "before",
+      "viewport": "1440x900"
+    },
+    {
+      "name": "tuca delete arm",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 7,
+      "frame": "tuca-armed-1440.png",
+      "selector": ".onb-tc__conv-remove",
+      "props": {
+        "width": 1440,
+        "armedBefore": null,
+        "armedAfter": 0
+      },
+      "box": null,
+      "data": null,
+      "note": null,
+      "tag": "before",
+      "viewport": "1440x900"
+    },
+    {
+      "name": "tuca conversation list",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 8,
+      "frame": "tuca-list-1440.png",
+      "selector": ".onb-tc__conv-pop",
+      "props": {
+        "width": 1440,
+        "remaining": 2
+      },
+      "box": {
+        "x": 386,
+        "y": 132,
+        "w": 328,
+        "h": 36
+      },
+      "data": {
+        "selector": ".onb-tc__conv",
+        "box": {
+          "x": 386,
+          "y": 132,
+          "w": 328,
+          "h": 36
+        },
+        "props": {
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "flex",
+          "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+          "font-size": "13px"
+        },
+        "overflow": {
+          "scrollWidth": 328,
+          "clientWidth": 328,
+          "text": "New conversationjust now"
+        }
+      },
+      "note": null,
+      "tag": "before",
+      "viewport": "1440x900"
+    },
+    {
+      "name": "agent row",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 0,
+      "frame": "agent-row-1440.png",
+      "selector": "#settings-models-agents .agent-models__row",
+      "props": {
+        "width": 1440,
+        "harness": {
+          "selector": "#settings-models-agents .agent-models__row .model-picker__engine .select__trigger",
+          "box": {
+            "x": 534,
+            "y": 878,
+            "w": 77,
+            "h": 36
+          },
+          "props": {
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "flex",
+            "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+            "font-size": "13.5px"
+          },
+          "overflow": {
+            "scrollWidth": 76,
+            "clientWidth": 76,
+            "text": "Claude Code"
+          }
+        },
+        "model": {
+          "selector": "#settings-models-agents .agent-models__row .model-picker .select.grow .select__trigger",
+          "box": {
+            "x": 619,
+            "y": 878,
+            "w": 216,
+            "h": 36
+          },
+          "props": {
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "flex",
+            "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+            "font-size": "13.5px"
+          },
+          "overflow": {
+            "scrollWidth": 214,
+            "clientWidth": 214,
+            "text": "Sonnet \u00c2\u00b7 Good for most things"
+          }
+        },
+        "effort": {
+          "selector": "#settings-models-agents .agent-models__row [aria-label=\"Reasoning effort\"]",
+          "box": {
+            "x": 843,
+            "y": 878,
+            "w": 74,
+            "h": 36
+          },
+          "props": {
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "flex",
+            "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+            "font-size": "13.5px"
+          },
+          "overflow": {
+            "scrollWidth": 73,
+            "clientWidth": 73,
+            "text": "Medium"
+          }
+        }
+      },
+      "box": {
+        "x": 534,
+        "y": 878,
+        "w": 77,
+        "h": 36
+      },
+      "data": {
+        "selector": "#settings-models-agents .agent-models__row .model-picker__engine .select__trigger",
+        "box": {
+          "x": 534,
+          "y": 878,
+          "w": 77,
+          "h": 36
+        },
+        "props": {
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "flex",
+          "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+          "font-size": "13.5px"
+        },
+        "overflow": {
+          "scrollWidth": 76,
+          "clientWidth": 76,
+          "text": "Claude Code"
+        }
+      },
+      "note": null,
+      "tag": "after",
+      "viewport": "1440x900"
+    },
+    {
+      "name": "other model alignment",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 1,
+      "frame": "other-model-1440.png",
+      "selector": ".agent-models__bulk input.model-name.grow",
+      "props": {
+        "width": 1440,
+        "otherSelected": true,
+        "input": {
+          "selector": ".agent-models__bulk input.model-name.grow",
+          "box": {
+            "x": 555,
+            "y": 440,
+            "w": 314,
+            "h": 36
+          },
+          "props": {
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "block",
+            "font-family": "ui-monospace, \"SF Mono\", \"JetBrains Mono\", Menlo, monospace",
+            "font-size": "14px"
+          },
+          "overflow": {
+            "scrollWidth": 436,
+            "clientWidth": 313,
+            "text": ""
+          }
+        },
+        "sibling": {
+          "selector": ".agent-models__bulk .model-picker .select.grow .select__trigger",
+          "box": {
+            "x": 433,
+            "y": 440,
+            "w": 114,
+            "h": 36
+          },
+          "props": {
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "flex",
+            "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+            "font-size": "13.5px"
+          },
+          "overflow": {
+            "scrollWidth": 113,
+            "clientWidth": 113,
+            "text": "Other model\u00e2\u20ac\u00a6"
+          }
+        },
+        "aligned": true
+      },
+      "box": {
+        "x": 555,
+        "y": 440,
+        "w": 314,
+        "h": 36
+      },
+      "data": {
+        "selector": ".agent-models__bulk input.model-name.grow",
+        "box": {
+          "x": 555,
+          "y": 440,
+          "w": 314,
+          "h": 36
+        },
+        "props": {
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "block",
+          "font-family": "ui-monospace, \"SF Mono\", \"JetBrains Mono\", Menlo, monospace",
+          "font-size": "14px"
+        },
+        "overflow": {
+          "scrollWidth": 436,
+          "clientWidth": 313,
+          "text": ""
+        }
+      },
+      "note": null,
+      "tag": "after",
+      "viewport": "1440x900"
+    },
+    {
+      "name": "tooltip individual",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 2,
+      "frame": "tooltip-individual-1440.png",
+      "selector": "#settings-models-agents .agent-models__row .model-picker .select.grow .select__trigger",
+      "props": {
+        "width": 1440,
+        "found": true,
+        "allTips": 4,
+        "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \" aria-describedby=\"select_r_9_-tip\"><span class=\"select__trigger__value\"><span class=\"select__value\">Sonnet \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true",
+        "describedBy": "select_r_9_-tip",
+        "role": "tooltip",
+        "visible": true,
+        "text": "Sonnet \u00c2\u00b7 Good for most things",
+        "valueEllipsized": true,
+        "scrollWidth": 193,
+        "clientWidth": 170,
+        "tipBox": {
+          "x": 619,
+          "y": 817,
+          "w": 194,
+          "h": 31
+        },
+        "inViewport": true,
+        "nativeTitle": null
+      },
+      "box": {
+        "x": 619,
+        "y": 817,
+        "w": 194,
+        "h": 31
+      },
+      "data": {
+        "box": {
+          "x": 619,
+          "y": 817,
+          "w": 194,
+          "h": 31
+        }
+      },
+      "note": null,
+      "tag": "after",
+      "viewport": "1440x900"
+    },
+    {
+      "name": "tooltip reserve",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 3,
+      "frame": "tooltip-reserve-1440.png",
+      "selector": "#settings-models-reserve .model-picker .select.grow .select__trigger",
+      "props": {
+        "width": 1440,
+        "found": true,
+        "allTips": 4,
+        "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \"><span class=\"select__trigger__value\"><span class=\"select__value\">GPT-5.6 Luna \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></pa",
+        "describedBy": null,
+        "role": null,
+        "visible": false,
+        "text": null,
+        "valueEllipsized": false,
+        "scrollWidth": 485,
+        "clientWidth": 485,
+        "tipBox": null,
+        "inViewport": false,
+        "nativeTitle": null
+      },
+      "box": null,
+      "data": {
+        "box": null
+      },
+      "note": null,
+      "tag": "after",
+      "viewport": "1440x900"
+    },
+    {
+      "name": "tooltip memory",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 4,
+      "frame": "tooltip-memory-1440.png",
+      "selector": "#settings-knowledge-memory .model-picker .select.grow .select__trigger",
+      "props": {
+        "width": 1440,
+        "found": true,
+        "allTips": 4,
+        "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \"><span class=\"select__trigger__value\"><span class=\"select__value\">Sonnet \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></s",
+        "describedBy": null,
+        "role": null,
+        "visible": false,
+        "text": null,
+        "valueEllipsized": false,
+        "scrollWidth": 391,
+        "clientWidth": 391,
+        "tipBox": null,
+        "inViewport": false,
+        "nativeTitle": null
+      },
+      "box": null,
+      "data": {
+        "box": null
+      },
+      "note": null,
+      "tag": "after",
+      "viewport": "1440x900"
+    },
+    {
+      "name": "tooltip session",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 5,
+      "frame": "tooltip-session-1440.png",
+      "selector": "#settings-models-session-names .model-picker .select.grow .select__trigger",
+      "props": {
+        "width": 1440,
+        "found": true,
+        "allTips": 4,
+        "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \"><span class=\"select__trigger__value\"><span class=\"select__value\">Sonnet \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></s",
+        "describedBy": null,
+        "role": null,
+        "visible": false,
+        "text": null,
+        "valueEllipsized": false,
+        "scrollWidth": 391,
+        "clientWidth": 391,
+        "tipBox": null,
+        "inViewport": false,
+        "nativeTitle": null
+      },
+      "box": null,
+      "data": {
+        "box": null
+      },
+      "note": null,
+      "tag": "after",
+      "viewport": "1440x900"
+    },
+    {
+      "name": "grok device card",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 6,
+      "frame": "grok-device-card-1440.png",
+      "selector": ".login-term__go",
+      "props": {
+        "width": 1440,
+        "card": null,
+        "code": null,
+        "tooltips": [
+          {
+            "id": "individual",
+            "found": true,
+            "allTips": 4,
+            "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \" aria-describedby=\"select_r_9_-tip\"><span class=\"select__trigger__value\"><span class=\"select__value\">Sonnet \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true",
+            "describedBy": "select_r_9_-tip",
+            "role": "tooltip",
+            "visible": true,
+            "text": "Sonnet \u00c2\u00b7 Good for most things",
+            "valueEllipsized": true,
+            "scrollWidth": 193,
+            "clientWidth": 170,
+            "tipBox": {
+              "x": 619,
+              "y": 817,
+              "w": 194,
+              "h": 31
+            },
+            "inViewport": true,
+            "nativeTitle": null,
+            "frame": "C:\\tmp\\frames\\tucano-polish-308\\driver\\tooltip-individual-1440.png"
+          },
+          {
+            "id": "reserve",
+            "found": true,
+            "allTips": 4,
+            "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \"><span class=\"select__trigger__value\"><span class=\"select__value\">GPT-5.6 Luna \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></pa",
+            "describedBy": null,
+            "role": null,
+            "visible": false,
+            "text": null,
+            "valueEllipsized": false,
+            "scrollWidth": 485,
+            "clientWidth": 485,
+            "tipBox": null,
+            "inViewport": false,
+            "nativeTitle": null,
+            "frame": "C:\\tmp\\frames\\tucano-polish-308\\driver\\tooltip-reserve-1440.png"
+          },
+          {
+            "id": "memory",
+            "found": true,
+            "allTips": 4,
+            "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \"><span class=\"select__trigger__value\"><span class=\"select__value\">Sonnet \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></s",
+            "describedBy": null,
+            "role": null,
+            "visible": false,
+            "text": null,
+            "valueEllipsized": false,
+            "scrollWidth": 391,
+            "clientWidth": 391,
+            "tipBox": null,
+            "inViewport": false,
+            "nativeTitle": null,
+            "frame": "C:\\tmp\\frames\\tucano-polish-308\\driver\\tooltip-memory-1440.png"
+          },
+          {
+            "id": "session",
+            "found": true,
+            "allTips": 4,
+            "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \"><span class=\"select__trigger__value\"><span class=\"select__value\">Sonnet \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></s",
+            "describedBy": null,
+            "role": null,
+            "visible": false,
+            "text": null,
+            "valueEllipsized": false,
+            "scrollWidth": 391,
+            "clientWidth": 391,
+            "tipBox": null,
+            "inViewport": false,
+            "nativeTitle": null,
+            "frame": "C:\\tmp\\frames\\tucano-polish-308\\driver\\tooltip-session-1440.png"
+          }
+        ]
+      },
+      "box": null,
+      "data": null,
+      "note": null,
+      "tag": "after",
+      "viewport": "1440x900"
+    },
+    {
+      "name": "tuca delete arm",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 7,
+      "frame": "tuca-armed-1440.png",
+      "selector": ".onb-tc__conv-remove",
+      "props": {
+        "width": 1440,
+        "armedBefore": "icon-btn icon-btn--sm onb-tc__conv-remove ",
+        "armedAfter": 1
+      },
+      "box": {
+        "x": 688,
+        "y": 178,
+        "w": 20,
+        "h": 20
+      },
+      "data": {
+        "selector": ".onb-tc__conv-remove",
+        "box": {
+          "x": 688,
+          "y": 178,
+          "w": 20,
+          "h": 20
+        },
+        "props": {
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "grid",
+          "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+          "font-size": "13px"
+        },
+        "overflow": {
+          "scrollWidth": 20,
+          "clientWidth": 20,
+          "text": ""
+        }
+      },
+      "note": null,
+      "tag": "after",
+      "viewport": "1440x900"
+    },
+    {
+      "name": "tuca conversation list",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 8,
+      "frame": "tuca-list-1440.png",
+      "selector": ".onb-tc__conv-pop",
+      "props": {
+        "width": 1440,
+        "remaining": 0
+      },
+      "box": null,
+      "data": null,
+      "note": null,
+      "tag": "after",
+      "viewport": "1440x900"
+    },
+    {
+      "name": "agent row",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 0,
+      "frame": "agent-row-420.png",
+      "selector": "#settings-models-agents .agent-models__row",
+      "props": {
+        "width": 420,
+        "harness": {
+          "selector": "#settings-models-agents .agent-models__row .model-picker__engine .select__trigger",
+          "box": {
+            "x": 33,
+            "y": 1162,
+            "w": 129,
+            "h": 36
+          },
+          "props": {
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "flex",
+            "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+            "font-size": "13.5px"
+          },
+          "overflow": {
+            "scrollWidth": 127,
+            "clientWidth": 127,
+            "text": "Claude Code"
+          }
+        },
+        "model": {
+          "selector": "#settings-models-agents .agent-models__row .model-picker .select.grow .select__trigger",
+          "box": {
+            "x": 169,
+            "y": 1162,
+            "w": 94,
+            "h": 36
+          },
+          "props": {
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "flex",
+            "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+            "font-size": "13.5px"
+          },
+          "overflow": {
+            "scrollWidth": 93,
+            "clientWidth": 93,
+            "text": "Sonnet \u00c2\u00b7 Good for most things"
+          }
+        },
+        "effort": {
+          "selector": "#settings-models-agents .agent-models__row [aria-label=\"Reasoning effort\"]",
+          "box": {
+            "x": 271,
+            "y": 1162,
+            "w": 106,
+            "h": 36
+          },
+          "props": {
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "flex",
+            "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+            "font-size": "13.5px"
+          },
+          "overflow": {
+            "scrollWidth": 105,
+            "clientWidth": 105,
+            "text": "Medium"
+          }
+        }
+      },
+      "box": {
+        "x": 33,
+        "y": 1162,
+        "w": 129,
+        "h": 36
+      },
+      "data": {
+        "selector": "#settings-models-agents .agent-models__row .model-picker__engine .select__trigger",
+        "box": {
+          "x": 33,
+          "y": 1162,
+          "w": 129,
+          "h": 36
+        },
+        "props": {
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "flex",
+          "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+          "font-size": "13.5px"
+        },
+        "overflow": {
+          "scrollWidth": 127,
+          "clientWidth": 127,
+          "text": "Claude Code"
+        }
+      },
+      "note": null,
+      "tag": "before",
+      "viewport": "420x900"
+    },
+    {
+      "name": "other model alignment",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 1,
+      "frame": "other-model-420.png",
+      "selector": ".agent-models__bulk input.model-name.grow",
+      "props": {
+        "width": 420,
+        "otherSelected": true,
+        "input": {
+          "selector": ".agent-models__bulk input.model-name.grow",
+          "box": {
+            "x": 177,
+            "y": 580,
+            "w": 200,
+            "h": 40
+          },
+          "props": {
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "block",
+            "font-family": "ui-monospace, \"SF Mono\", \"JetBrains Mono\", Menlo, monospace",
+            "font-size": "16px"
+          },
+          "overflow": {
+            "scrollWidth": 495,
+            "clientWidth": 199,
+            "text": ""
+          }
+        },
+        "sibling": {
+          "selector": ".agent-models__bulk .model-picker .select.grow .select__trigger",
+          "box": {
+            "x": 169,
+            "y": 572,
+            "w": 23,
+            "h": 36
+          },
+          "props": {
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "flex",
+            "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+            "font-size": "13.5px"
+          },
+          "overflow": {
+            "scrollWidth": 33,
+            "clientWidth": 22,
+            "text": "Other model\u00e2\u20ac\u00a6"
+          }
+        },
+        "aligned": false
+      },
+      "box": {
+        "x": 177,
+        "y": 580,
+        "w": 200,
+        "h": 40
+      },
+      "data": {
+        "selector": ".agent-models__bulk input.model-name.grow",
+        "box": {
+          "x": 177,
+          "y": 580,
+          "w": 200,
+          "h": 40
+        },
+        "props": {
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "block",
+          "font-family": "ui-monospace, \"SF Mono\", \"JetBrains Mono\", Menlo, monospace",
+          "font-size": "16px"
+        },
+        "overflow": {
+          "scrollWidth": 495,
+          "clientWidth": 199,
+          "text": ""
+        }
+      },
+      "note": null,
+      "tag": "before",
+      "viewport": "420x900"
+    },
+    {
+      "name": "tooltip individual",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 2,
+      "frame": "tooltip-individual-420.png",
+      "selector": "#settings-models-agents .agent-models__row .model-picker .select.grow .select__trigger",
+      "props": {
+        "width": 420,
+        "found": true,
+        "allTips": 0,
+        "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \"><span class=\"select__trigger__value\"><span class=\"select__value\">Sonnet \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></s",
+        "describedBy": null,
+        "role": null,
+        "visible": false,
+        "text": null,
+        "valueEllipsized": true,
+        "scrollWidth": 193,
+        "clientWidth": 49,
+        "tipBox": null,
+        "inViewport": false,
+        "nativeTitle": null
+      },
+      "box": null,
+      "data": {
+        "box": null
+      },
+      "note": null,
+      "tag": "before",
+      "viewport": "420x900"
+    },
+    {
+      "name": "tooltip reserve",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 3,
+      "frame": "tooltip-reserve-420.png",
+      "selector": "#settings-models-reserve .model-picker .select.grow .select__trigger",
+      "props": {
+        "width": 420,
+        "found": true,
+        "allTips": 0,
+        "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \"><span class=\"select__trigger__value\"><span class=\"select__value\">GPT-5.6 Luna \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></pa",
+        "describedBy": null,
+        "role": null,
+        "visible": false,
+        "text": null,
+        "valueEllipsized": true,
+        "scrollWidth": 235,
+        "clientWidth": 143,
+        "tipBox": null,
+        "inViewport": false,
+        "nativeTitle": null
+      },
+      "box": null,
+      "data": {
+        "box": null
+      },
+      "note": null,
+      "tag": "before",
+      "viewport": "420x900"
+    },
+    {
+      "name": "tooltip memory",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 4,
+      "frame": "tooltip-memory-420.png",
+      "selector": "#settings-knowledge-memory .model-picker .select.grow .select__trigger",
+      "props": {
+        "width": 420,
+        "found": true,
+        "allTips": 0,
+        "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \"><span class=\"select__trigger__value\"><span class=\"select__value\">Sonnet \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></s",
+        "describedBy": null,
+        "role": null,
+        "visible": false,
+        "text": null,
+        "valueEllipsized": true,
+        "scrollWidth": 193,
+        "clientWidth": 49,
+        "tipBox": null,
+        "inViewport": false,
+        "nativeTitle": null
+      },
+      "box": null,
+      "data": {
+        "box": null
+      },
+      "note": null,
+      "tag": "before",
+      "viewport": "420x900"
+    },
+    {
+      "name": "tooltip session",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 5,
+      "frame": "tooltip-session-420.png",
+      "selector": "#settings-models-session-names .model-picker .select.grow .select__trigger",
+      "props": {
+        "width": 420,
+        "found": true,
+        "allTips": 0,
+        "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \"><span class=\"select__trigger__value\"><span class=\"select__value\">Sonnet \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></s",
+        "describedBy": null,
+        "role": null,
+        "visible": false,
+        "text": null,
+        "valueEllipsized": true,
+        "scrollWidth": 193,
+        "clientWidth": 49,
+        "tipBox": null,
+        "inViewport": false,
+        "nativeTitle": null
+      },
+      "box": null,
+      "data": {
+        "box": null
+      },
+      "note": null,
+      "tag": "before",
+      "viewport": "420x900"
+    },
+    {
+      "name": "grok device card",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 6,
+      "frame": "grok-device-card-420.png",
+      "selector": ".login-term__go",
+      "props": {
+        "width": 420,
+        "card": null,
+        "code": null,
+        "tooltips": [
+          {
+            "id": "individual",
+            "found": true,
+            "allTips": 0,
+            "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \"><span class=\"select__trigger__value\"><span class=\"select__value\">Sonnet \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></s",
+            "describedBy": null,
+            "role": null,
+            "visible": false,
+            "text": null,
+            "valueEllipsized": true,
+            "scrollWidth": 193,
+            "clientWidth": 49,
+            "tipBox": null,
+            "inViewport": false,
+            "nativeTitle": null,
+            "frame": "C:\\tmp\\frames\\tucano-polish-308\\driver\\tooltip-individual-420.png"
+          },
+          {
+            "id": "reserve",
+            "found": true,
+            "allTips": 0,
+            "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \"><span class=\"select__trigger__value\"><span class=\"select__value\">GPT-5.6 Luna \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></pa",
+            "describedBy": null,
+            "role": null,
+            "visible": false,
+            "text": null,
+            "valueEllipsized": true,
+            "scrollWidth": 235,
+            "clientWidth": 143,
+            "tipBox": null,
+            "inViewport": false,
+            "nativeTitle": null,
+            "frame": "C:\\tmp\\frames\\tucano-polish-308\\driver\\tooltip-reserve-420.png"
+          },
+          {
+            "id": "memory",
+            "found": true,
+            "allTips": 0,
+            "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \"><span class=\"select__trigger__value\"><span class=\"select__value\">Sonnet \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></s",
+            "describedBy": null,
+            "role": null,
+            "visible": false,
+            "text": null,
+            "valueEllipsized": true,
+            "scrollWidth": 193,
+            "clientWidth": 49,
+            "tipBox": null,
+            "inViewport": false,
+            "nativeTitle": null,
+            "frame": "C:\\tmp\\frames\\tucano-polish-308\\driver\\tooltip-memory-420.png"
+          },
+          {
+            "id": "session",
+            "found": true,
+            "allTips": 0,
+            "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \"><span class=\"select__trigger__value\"><span class=\"select__value\">Sonnet \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></s",
+            "describedBy": null,
+            "role": null,
+            "visible": false,
+            "text": null,
+            "valueEllipsized": true,
+            "scrollWidth": 193,
+            "clientWidth": 49,
+            "tipBox": null,
+            "inViewport": false,
+            "nativeTitle": null,
+            "frame": "C:\\tmp\\frames\\tucano-polish-308\\driver\\tooltip-session-420.png"
+          }
+        ]
+      },
+      "box": null,
+      "data": null,
+      "note": null,
+      "tag": "before",
+      "viewport": "420x900"
+    },
+    {
+      "name": "tuca conversation list",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 7,
+      "frame": "tuca-list-420.png",
+      "selector": ".onb-tc",
+      "props": {
+        "width": 420,
+        "absent": true,
+        "composerCount": 0,
+        "newCount": 0,
+        "newDisabled": null
+      },
+      "box": null,
+      "data": null,
+      "note": null,
+      "tag": "before",
+      "viewport": "420x900"
+    },
+    {
+      "name": "agent row",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 0,
+      "frame": "agent-row-420.png",
+      "selector": "#settings-models-agents .agent-models__row",
+      "props": {
+        "width": 420,
+        "harness": {
+          "selector": "#settings-models-agents .agent-models__row .model-picker__engine .select__trigger",
+          "box": {
+            "x": 33,
+            "y": 1162,
+            "w": 77,
+            "h": 36
+          },
+          "props": {
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "flex",
+            "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+            "font-size": "13.5px"
+          },
+          "overflow": {
+            "scrollWidth": 76,
+            "clientWidth": 76,
+            "text": "Claude Code"
+          }
+        },
+        "model": {
+          "selector": "#settings-models-agents .agent-models__row .model-picker .select.grow .select__trigger",
+          "box": {
+            "x": 118,
+            "y": 1162,
+            "w": 178,
+            "h": 36
+          },
+          "props": {
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "flex",
+            "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+            "font-size": "13.5px"
+          },
+          "overflow": {
+            "scrollWidth": 176,
+            "clientWidth": 176,
+            "text": "Sonnet \u00c2\u00b7 Good for most things"
+          }
+        },
+        "effort": {
+          "selector": "#settings-models-agents .agent-models__row [aria-label=\"Reasoning effort\"]",
+          "box": {
+            "x": 303,
+            "y": 1162,
+            "w": 74,
+            "h": 36
+          },
+          "props": {
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "flex",
+            "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+            "font-size": "13.5px"
+          },
+          "overflow": {
+            "scrollWidth": 73,
+            "clientWidth": 73,
+            "text": "Medium"
+          }
+        }
+      },
+      "box": {
+        "x": 33,
+        "y": 1162,
+        "w": 77,
+        "h": 36
+      },
+      "data": {
+        "selector": "#settings-models-agents .agent-models__row .model-picker__engine .select__trigger",
+        "box": {
+          "x": 33,
+          "y": 1162,
+          "w": 77,
+          "h": 36
+        },
+        "props": {
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "flex",
+          "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+          "font-size": "13.5px"
+        },
+        "overflow": {
+          "scrollWidth": 76,
+          "clientWidth": 76,
+          "text": "Claude Code"
+        }
+      },
+      "note": null,
+      "tag": "after",
+      "viewport": "420x900"
+    },
+    {
+      "name": "other model alignment",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 1,
+      "frame": "other-model-420.png",
+      "selector": ".agent-models__bulk input.model-name.grow",
+      "props": {
+        "width": 420,
+        "otherSelected": true,
+        "input": {
+          "selector": ".agent-models__bulk input.model-name.grow",
+          "box": {
+            "x": 177,
+            "y": 572,
+            "w": 200,
+            "h": 36
+          },
+          "props": {
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "block",
+            "font-family": "ui-monospace, \"SF Mono\", \"JetBrains Mono\", Menlo, monospace",
+            "font-size": "16px"
+          },
+          "overflow": {
+            "scrollWidth": 495,
+            "clientWidth": 199,
+            "text": ""
+          }
+        },
+        "sibling": {
+          "selector": ".agent-models__bulk .model-picker .select.grow .select__trigger",
+          "box": {
+            "x": 169,
+            "y": 572,
+            "w": 23,
+            "h": 36
+          },
+          "props": {
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "flex",
+            "font-family": "\"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+            "font-size": "13.5px"
+          },
+          "overflow": {
+            "scrollWidth": 33,
+            "clientWidth": 22,
+            "text": "Other model\u00e2\u20ac\u00a6"
+          }
+        },
+        "aligned": true
+      },
+      "box": {
+        "x": 177,
+        "y": 572,
+        "w": 200,
+        "h": 36
+      },
+      "data": {
+        "selector": ".agent-models__bulk input.model-name.grow",
+        "box": {
+          "x": 177,
+          "y": 572,
+          "w": 200,
+          "h": 36
+        },
+        "props": {
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "block",
+          "font-family": "ui-monospace, \"SF Mono\", \"JetBrains Mono\", Menlo, monospace",
+          "font-size": "16px"
+        },
+        "overflow": {
+          "scrollWidth": 495,
+          "clientWidth": 199,
+          "text": ""
+        }
+      },
+      "note": null,
+      "tag": "after",
+      "viewport": "420x900"
+    },
+    {
+      "name": "tooltip individual",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 2,
+      "frame": "tooltip-individual-420.png",
+      "selector": "#settings-models-agents .agent-models__row .model-picker .select.grow .select__trigger",
+      "props": {
+        "width": 420,
+        "found": true,
+        "allTips": 5,
+        "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \" aria-describedby=\"select_r_9_-tip\"><span class=\"select__trigger__value\"><span class=\"select__value\">Sonnet \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true",
+        "describedBy": "select_r_9_-tip",
+        "role": "tooltip",
+        "visible": true,
+        "text": "Sonnet \u00c2\u00b7 Good for most things",
+        "valueEllipsized": true,
+        "scrollWidth": 193,
+        "clientWidth": 132,
+        "tipBox": {
+          "x": 118,
+          "y": 476,
+          "w": 194,
+          "h": 31
+        },
+        "inViewport": true,
+        "nativeTitle": null
+      },
+      "box": {
+        "x": 118,
+        "y": 476,
+        "w": 194,
+        "h": 31
+      },
+      "data": {
+        "box": {
+          "x": 118,
+          "y": 476,
+          "w": 194,
+          "h": 31
+        }
+      },
+      "note": null,
+      "tag": "after",
+      "viewport": "420x900"
+    },
+    {
+      "name": "tooltip reserve",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 3,
+      "frame": "tooltip-reserve-420.png",
+      "selector": "#settings-models-reserve .model-picker .select.grow .select__trigger",
+      "props": {
+        "width": 420,
+        "found": true,
+        "allTips": 6,
+        "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \" aria-describedby=\"select_r_13_-tip\"><span class=\"select__trigger__value\"><span class=\"select__value\">GPT-5.6 Luna \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidde",
+        "describedBy": "select_r_13_-tip",
+        "role": "tooltip",
+        "visible": true,
+        "text": "GPT-5.6 Luna \u00c2\u00b7 Good for most things",
+        "valueEllipsized": true,
+        "scrollWidth": 235,
+        "clientWidth": 143,
+        "tipBox": {
+          "x": 179,
+          "y": 475,
+          "w": 233,
+          "h": 31
+        },
+        "inViewport": true,
+        "nativeTitle": null
+      },
+      "box": {
+        "x": 179,
+        "y": 475,
+        "w": 233,
+        "h": 31
+      },
+      "data": {
+        "box": {
+          "x": 179,
+          "y": 475,
+          "w": 233,
+          "h": 31
+        }
+      },
+      "note": null,
+      "tag": "after",
+      "viewport": "420x900"
+    },
+    {
+      "name": "tooltip memory",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 4,
+      "frame": "tooltip-memory-420.png",
+      "selector": "#settings-knowledge-memory .model-picker .select.grow .select__trigger",
+      "props": {
+        "width": 420,
+        "found": true,
+        "allTips": 6,
+        "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \" aria-describedby=\"select_r_u_-tip\"><span class=\"select__trigger__value\"><span class=\"select__value\">Sonnet \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true",
+        "describedBy": "select_r_u_-tip",
+        "role": "tooltip",
+        "visible": true,
+        "text": "Sonnet \u00c2\u00b7 Good for most things",
+        "valueEllipsized": true,
+        "scrollWidth": 193,
+        "clientWidth": 49,
+        "tipBox": {
+          "x": 169,
+          "y": 721,
+          "w": 194,
+          "h": 31
+        },
+        "inViewport": true,
+        "nativeTitle": null
+      },
+      "box": {
+        "x": 169,
+        "y": 721,
+        "w": 194,
+        "h": 31
+      },
+      "data": {
+        "box": {
+          "x": 169,
+          "y": 721,
+          "w": 194,
+          "h": 31
+        }
+      },
+      "note": null,
+      "tag": "after",
+      "viewport": "420x900"
+    },
+    {
+      "name": "tooltip session",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 5,
+      "frame": "tooltip-session-420.png",
+      "selector": "#settings-models-session-names .model-picker .select.grow .select__trigger",
+      "props": {
+        "width": 420,
+        "found": true,
+        "allTips": 7,
+        "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \" aria-describedby=\"select_r_16_-tip\"><span class=\"select__trigger__value\"><span class=\"select__value\">Sonnet \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"tru",
+        "describedBy": "select_r_16_-tip",
+        "role": "tooltip",
+        "visible": true,
+        "text": "Sonnet \u00c2\u00b7 Good for most things",
+        "valueEllipsized": true,
+        "scrollWidth": 193,
+        "clientWidth": 49,
+        "tipBox": {
+          "x": 169,
+          "y": 825,
+          "w": 194,
+          "h": 31
+        },
+        "inViewport": true,
+        "nativeTitle": null
+      },
+      "box": {
+        "x": 169,
+        "y": 825,
+        "w": 194,
+        "h": 31
+      },
+      "data": {
+        "box": {
+          "x": 169,
+          "y": 825,
+          "w": 194,
+          "h": 31
+        }
+      },
+      "note": null,
+      "tag": "after",
+      "viewport": "420x900"
+    },
+    {
+      "name": "grok device card",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 6,
+      "frame": "grok-device-card-420.png",
+      "selector": ".login-term__go",
+      "props": {
+        "width": 420,
+        "card": null,
+        "code": null,
+        "tooltips": [
+          {
+            "id": "individual",
+            "found": true,
+            "allTips": 5,
+            "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \" aria-describedby=\"select_r_9_-tip\"><span class=\"select__trigger__value\"><span class=\"select__value\">Sonnet \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true",
+            "describedBy": "select_r_9_-tip",
+            "role": "tooltip",
+            "visible": true,
+            "text": "Sonnet \u00c2\u00b7 Good for most things",
+            "valueEllipsized": true,
+            "scrollWidth": 193,
+            "clientWidth": 132,
+            "tipBox": {
+              "x": 118,
+              "y": 476,
+              "w": 194,
+              "h": 31
+            },
+            "inViewport": true,
+            "nativeTitle": null,
+            "frame": "C:\\tmp\\frames\\tucano-polish-308\\driver\\tooltip-individual-420.png"
+          },
+          {
+            "id": "reserve",
+            "found": true,
+            "allTips": 6,
+            "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \" aria-describedby=\"select_r_13_-tip\"><span class=\"select__trigger__value\"><span class=\"select__value\">GPT-5.6 Luna \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidde",
+            "describedBy": "select_r_13_-tip",
+            "role": "tooltip",
+            "visible": true,
+            "text": "GPT-5.6 Luna \u00c2\u00b7 Good for most things",
+            "valueEllipsized": true,
+            "scrollWidth": 235,
+            "clientWidth": 143,
+            "tipBox": {
+              "x": 179,
+              "y": 475,
+              "w": 233,
+              "h": 31
+            },
+            "inViewport": true,
+            "nativeTitle": null,
+            "frame": "C:\\tmp\\frames\\tucano-polish-308\\driver\\tooltip-reserve-420.png"
+          },
+          {
+            "id": "memory",
+            "found": true,
+            "allTips": 6,
+            "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \" aria-describedby=\"select_r_u_-tip\"><span class=\"select__trigger__value\"><span class=\"select__value\">Sonnet \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true",
+            "describedBy": "select_r_u_-tip",
+            "role": "tooltip",
+            "visible": true,
+            "text": "Sonnet \u00c2\u00b7 Good for most things",
+            "valueEllipsized": true,
+            "scrollWidth": 193,
+            "clientWidth": 49,
+            "tipBox": {
+              "x": 169,
+              "y": 721,
+              "w": 194,
+              "h": 31
+            },
+            "inViewport": true,
+            "nativeTitle": null,
+            "frame": "C:\\tmp\\frames\\tucano-polish-308\\driver\\tooltip-memory-420.png"
+          },
+          {
+            "id": "session",
+            "found": true,
+            "allTips": 7,
+            "triggerHtml": "<button type=\"button\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-required=\"false\" class=\"select__trigger  \" aria-describedby=\"select_r_16_-tip\"><span class=\"select__trigger__value\"><span class=\"select__value\">Sonnet \u00c2\u00b7 Good for most things</span></span><span class=\"select__caret\" aria-hidden=\"true\"><svg class=\"icon\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"tru",
+            "describedBy": "select_r_16_-tip",
+            "role": "tooltip",
+            "visible": true,
+            "text": "Sonnet \u00c2\u00b7 Good for most things",
+            "valueEllipsized": true,
+            "scrollWidth": 193,
+            "clientWidth": 49,
+            "tipBox": {
+              "x": 169,
+              "y": 825,
+              "w": 194,
+              "h": 31
+            },
+            "inViewport": true,
+            "nativeTitle": null,
+            "frame": "C:\\tmp\\frames\\tucano-polish-308\\driver\\tooltip-session-420.png"
+          }
+        ]
+      },
+      "box": null,
+      "data": null,
+      "note": null,
+      "tag": "after",
+      "viewport": "420x900"
+    },
+    {
+      "name": "tuca conversation list",
+      "story": "polish-308",
+      "script": "scripts/screens-polish-308.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 7,
+      "frame": "tuca-list-420.png",
+      "selector": ".onb-tc",
+      "props": {
+        "width": 420,
+        "absent": true,
+        "composerCount": 0,
+        "newCount": 0,
+        "newDisabled": null
+      },
+      "box": null,
+      "data": null,
+      "note": null,
+      "tag": "after",
+      "viewport": "420x900"
+    }
+  ]
+}
