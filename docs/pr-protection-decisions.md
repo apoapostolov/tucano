@@ -24,3 +24,12 @@ Apo decided, record here before triage.
 The standing protect-by-default rule and the settings placement matrix now live in
 `tucano-next-daily-ingest/references/ingest-decision-matrix.md` and are linked from
 `tucano-next-dev/references/settings-placement.md`.
+
+## 2026-12-03: PR #424, chain Standalone (upstream `181531315`)
+
+| # | PR / chain | Conflict surface | Opposing upstream change | Recommendation | Apo's decision | Outcome |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | #424, Standalone | `src/shared/room-access.ts`, `src/shared/types.ts`, `test/room-access.test.ts` | sector-wide `agentsFor(db, person, agents, keep?)` in `src/core/access-policy.ts`, shipped in 0.3.0 and 0.3.1 with `test/agents-for.test.ts` | ACCEPT AND REBASE: upstream is the stronger whole feature; drop the room-members contract and rebase the PR | approved the rebase on 2026-12-03 | upstream `agentsFor` kept; room-access file, three fields and test dropped; PR rebased onto `964d4f88` at `a8cde16c8` and pushed with a pinned lease; open draft, MERGEABLE |
+
+The PR now carries only the room-level design for #423. Its title and body were updated to
+match the diff, and the verification comment is at https://github.com/eduwxyz/tucano/pull/424#issuecomment-7380244608.
