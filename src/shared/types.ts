@@ -60,6 +60,20 @@ export interface EngineStatus {
   checking?: boolean // not checked yet: the app has just opened for the first time
 }
 
+// A reserve model and the login it runs on (one of settings.accounts, of the model's harness; unset: its usual login).
+export interface Reserve {
+  modelId: string
+  accountId?: string
+}
+export const MAX_RESERVES = 4 // the first one and three more
+
+// An agent's reserves in the order they're tried: the first (fallbackModelId), then the others.
+export function reservesOf(agent: Pick<Agent, 'fallbackModelId' | 'fallbackAccountId' | 'moreReserves'>): Reserve[] {
+  if (!agent.fallbackModelId) return []
+  const first: Reserve = { modelId: agent.fallbackModelId, ...(agent.fallbackAccountId ? { accountId: agent.fallbackAccountId } : {}) }
+  return [first, ...(agent.moreReserves ?? [])].slice(0, MAX_RESERVES)
+}
+
 // The agents of the team: not archived, and not the Tuca, who belongs to the app.
 export const isTeam = (a: Pick<Agent, 'archived' | 'kind'>): boolean => !a.archived && a.kind !== 'tuca'
 
@@ -82,6 +96,8 @@ export interface Agent {
   // The login the reserve runs on: one of settings.accounts, of the reserve's harness; unset: that harness's usual login.
   // With it, the reserve can be the same model on another account, when the main account's limit is out.
   fallbackAccountId?: string
+  // More reserves after that one, tried in order when the ones before are out too (reservesOf). Only with a first one.
+  moreReserves?: Reserve[]
   accountId?: string // one of settings.accounts, for its harness; unset: the harness's own login
   effort: Effort
   limit: number // tokens per month
@@ -798,6 +814,10 @@ export interface Settings {
   quietHours?: { from: string; to: string } | null // "HH:MM": routines and triggers wait, and run late when it ends; null: off
   quota?: Quota // the Claude subscription's windows, from the last reply (spec §21)
   codexQuota?: CodexQuota // the Codex subscription's, read when the usage page is open
+  opencodeQuota?: CodexQuota // the OpenCode Go subscription's, when OpenCode 2 tells (signed in through the OpenCode Console)
+  // Each added login's (settings.accounts) subscription windows, by account id: a Codex one's read like
+  // codexQuota; a Claude one's from the last reply that ran on it, as a 5-hour window and a week.
+  accountQuotas?: Record<string, CodexQuota>
   // The harnesses agents may run on, picked in the introduction. Unset: every one that's ready.
   harnesses?: EngineId[]
   // The first-run introduction: unset on an existing install (no intro), done:false to show it (a new install, or "Rever a introdução")
@@ -988,9 +1008,18 @@ export interface Quota {
 // The Codex subscription's windows, as its app-server tells (account/rateLimits/read): how long
 // each is depends on the plan (Plus has only the week).
 export interface CodexQuota {
-  windows: { minutes: number; utilization: number; resetsAt: number }[] // 0..1, ms
+  windows: { minutes: number; utilization: number; resetsAt: number; name?: 'rolling' | 'month' }[] // 0..1, ms; name: a window told by name, not length
   plan?: string // "plus", "pro"…
   at: number
+}
+
+// Claude Code's windows in the shape of the others: the 5-hour one and the week, the ones it reported.
+export function claudeWindows(q: Quota): CodexQuota | undefined {
+  const windows = [
+    ...(q.fiveHour ? [{ minutes: 300, ...q.fiveHour }] : []),
+    ...(q.sevenDay ? [{ minutes: 10_080, ...q.sevenDay }] : [])
+  ]
+  return windows.length ? { windows, at: q.at } : undefined
 }
 
 // Whether `now` falls in the quiet hours (which may cross midnight).
@@ -1386,9 +1415,9 @@ export interface Schedule {
   monthDay?: number // 1–31: every month on that day (a shorter month's last day), at `time`
 }
 
-// What starts a routine other than the clock (spec §17). The app is local, so
-// nothing from the internet can call it: it checks a connector every few
-// minutes, or listens on the Mac itself for a script, a git hook, Xcode…
+// What starts a routine other than the clock (spec §17): it checks a connector every few minutes,
+// or listens on the Mac itself for a script, a git hook, Xcode… A call from the internet reaches a
+// webhook only when its person turns on "Receber de fora" (`outside`, src/core/hooks-outside.ts).
 export type Trigger =
   | {
       kind: 'poll'
@@ -1400,9 +1429,42 @@ export type Trigger =
       checkedAt?: number
       error?: string // why the last check failed
     }
-  | { kind: 'webhook'; token: string } // POST http://127.0.0.1:WEBHOOK_PORT/gatilho/<token>
+  | { kind: 'webhook'; token: string; outside?: HookOutside } // POST http://127.0.0.1:WEBHOOK_PORT/gatilho/<token>
 
 export const WEBHOOK_PORT = 47_717
+
+// The services a call from outside can say it came from, by its headers; 'standard' is the Standard
+// Webhooks signature (webhook-signature or svix-signature), which many services send.
+export type HookService = 'github' | 'stripe' | 'standard'
+// What a call must carry: a service's signature, or a password in the header (Authorization:
+// Bearer …) for an automation tool or a script. Until one is saved the address takes no call.
+export type HookCheck = HookService | 'bearer'
+
+// A webhook that takes calls from the internet. The address is its own random id, never the local
+// token. Its secrets (the signature's, the relay's key) are in the core's secret store, never here.
+export interface HookOutside {
+  id: string // ≥ 128 bits: https://<server>/gatilho/<id> or the relay's https://tucano.sh/api/gatilho/<id>
+  url: string // the whole address, for the screen
+  via: 'server' | 'relay' // the server's own https address, or the relay on tucano.sh (a desktop)
+  pausedAt?: number // too many calls at once: the address stopped taking them until it's turned on again
+  service?: HookService // where the calls come from: its person's pick, or what the first calls said
+  check?: HookCheck // the secret saved; unset: the address takes no call at all (off the relay, too)
+}
+
+// One call from outside, as the routine shows it (the last ~50 are kept).
+export type HookResult = 'fired' | 'duplicate' | 'refused' | 'unset' | 'limited' | 'busy' | 'off'
+export interface RoutineCall {
+  at: number
+  result: HookResult
+  from?: string // the service ("GitHub · push"), or nothing for a plain call
+  ip?: string
+  waited?: boolean // kept by the relay while this computer was off, delivered when it came back
+}
+export interface RoutineCalls {
+  calls: RoutineCall[] // newest first
+  waited: number // of those, how many waited for the computer to come back
+  online?: boolean // the relay's line is up (a desktop); undefined on a server
+}
 
 // An issue key in a message ("OAB-65", "SIM-12"): replies about it count toward it.
 export const workIn = (text: string): string | undefined => /\b([A-Z][A-Z0-9]{1,9}-\d{1,6})\b/.exec(text)?.[1]

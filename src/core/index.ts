@@ -19,7 +19,7 @@ import { validateWorkspacePicture } from '../shared/workspace-picture'
 import { errorFor, UserError } from '../shared/errors'
 import type { Api, CoreEvent, Method, Params, Request, Wire } from '../shared/rpc'
 import { limitError, paramsError } from '../shared/rpc-shapes'
-import { ACCOUNT_ENGINES, LIGAR_CONTA, accountsOn, EXECUTION_DAYS, EXECUTION_MAX_DAYS, applyOrder, artifactUrl, isEffort, proposalsOf, type AgentChanges, type AgentDraft, type LentFolder, type Conversation, inChannel, pairName, type Proposal, type ProposalsResult, type UndoInfo, channelName, ENGINES, inQuietHours, modelInfo, personScope, rememberModels, scopePerson, usable, WEBHOOK_PORT, type Account, type AccountEngine, type Agent, type BrowserReply, type BrowserSession, type BrowserSessions, type Message, type EngineId, type EngineStatus, type Person, type NodeInfo, type Routine, routineCap, type Settings, type Task, type TracesView, isTeam, MAX_TASK_TITLE, MAX_TASK_NOTES, type WikiChange, type WikiSource } from '../shared/types'
+import { ACCOUNT_ENGINES, LIGAR_CONTA, accountsOn, claudeWindows, type CodexQuota, EXECUTION_DAYS, EXECUTION_MAX_DAYS, applyOrder, artifactUrl, isEffort, proposalsOf, type AgentChanges, type AgentDraft, type LentFolder, type Conversation, inChannel, pairName, type Proposal, type ProposalsResult, type UndoInfo, channelName, ENGINES, inQuietHours, modelInfo, personScope, rememberModels, scopePerson, usable, WEBHOOK_PORT, type Account, type AccountEngine, type Agent, type BrowserReply, type BrowserSession, type BrowserSessions, type Message, type EngineId, type EngineStatus, type Person, type NodeInfo, type Routine, routineCap, type Settings, type Task, type TracesView, isTeam, MAX_TASK_TITLE, MAX_TASK_NOTES, type WikiChange, type WikiSource } from '../shared/types'
 import { agentOwner, channelEditError, shareComputer as shareComputerFor, cleanName, dmOwner, hashSecret, Hub, MAX_NAME, mayEditChannel, nameLongError, nameTakenError, People, routineDetail, setChannelMembers as saveChannelMembers, stripInvisible, type Purged } from './people'
 import { noticeOf, type NoticeArea, type NoticePicture } from '../shared/notice'
 import { restricted, seesAgent } from '../shared/access'
@@ -102,6 +102,9 @@ import { NodeLinks, NodeUplink, type LinkPort } from './node-link'
 import { nodeOf } from '../shared/node-link'
 import { findLocalSkills } from './local-skills'
 import { Routines } from './routines'
+import { OutsideHooks } from './hooks-outside'
+import { cleanHeaders } from './hook-checks'
+import { relayBase } from './hook-relay'
 import { Runner } from './runs'
 import { staleTeamUps, teamUpDays } from './team-up'
 import { agentFromDraft, availableModels, freeHandle, tucaAgent, tucaHello, tucaUpToDate } from './tuca'
@@ -512,18 +515,41 @@ function watchAccount(id: string): void {
 }
 
 
-// The Codex subscription's windows, read again when the usage page asks (it does when it opens and
-// after each reply), at most once a minute, and only for a login on a ChatGPT plan.
-let codexQuotaAt = 0
-function refreshCodexQuota(): void {
+// The subscriptions' windows the CLIs tell when asked, read again when the usage page asks (it does
+// when it opens and after each reply), at most once a minute: Codex's usual login, on a ChatGPT plan,
+// each added Codex account that's signed in (one on an API key has no windows, and keeps none), and
+// OpenCode Go's. Claude Code's come with its replies.
+let planQuotasAt = 0
+function refreshPlanQuotas(): void {
+  if (Date.now() - planQuotasAt < 60_000) return
+  planQuotasAt = Date.now()
+  if (engines.opencode.installed && engines.opencode.loggedIn) {
+    void engineImpls.opencode.planUsage?.().then((opencodeQuota) => {
+      if (!opencodeQuota) return
+      db.setSettings({ opencodeQuota })
+      emit({ type: 'settings', settings: settings() })
+    }, () => {})
+  }
   const s = engines.codex
-  if (!s.loggedIn || s.route !== 'plan' || Date.now() - codexQuotaAt < 60_000) return
-  codexQuotaAt = Date.now()
-  void engineImpls.codex.planUsage?.().then((codexQuota) => {
-    if (!codexQuota) return
-    db.setSettings({ codexQuota })
-    emit({ type: 'settings', settings: settings() })
-  }, () => {})
+  if (s.loggedIn && s.route === 'plan') {
+    void engineImpls.codex.planUsage?.().then((codexQuota) => {
+      if (!codexQuota) return
+      db.setSettings({ codexQuota })
+      emit({ type: 'settings', settings: settings() })
+    }, () => {})
+  }
+  for (const a of savedAccounts().filter((x) => x.engine === 'codex' && accountLogins.get(x.id)?.loggedIn)) {
+    void engineImpls.codex.planUsage?.(accountDir(dataDir, a.id)).then((q) => {
+      if (q) saveAccountQuota(a.id, q)
+    }, () => {})
+  }
+}
+
+// An added login's windows, kept while the account is.
+function saveAccountQuota(id: string, q: CodexQuota): void {
+  if (!savedAccounts().some((a) => a.id === id)) return
+  db.setSettings({ accountQuotas: { ...(db.getSettings(DEFAULTS).accountQuotas ?? {}), [id]: q } })
+  emit({ type: 'settings', settings: settings() })
 }
 
 // A harness that moved since it was found (an update to another folder) is looked for again.
@@ -736,6 +762,7 @@ type ToMain =
   | { type: 'join-result'; id: string; data: { key?: string; person?: Person; error?: string } }
   | { type: 'device-key-result'; id: string; data: { key?: string; person?: Person } }
   | { type: 'mcp-result'; id: string; data: McpHttpOut }
+  | { type: 'hook-result'; id: string; data: { status: number; text: string } }
   | { type: 'person-removed'; id: string }
   | { type: 'person-changed'; id: string } // a role changed: the server forgets what it remembered of them
   | { type: 'login_item'; open: boolean }
@@ -815,6 +842,7 @@ process.parentPort.on('message', (e) => {
     routines.stop()
     telegram?.stop()
     hooks.close()
+    outsideHooks.stop()
     runner.stopAll()
     void (async () => {
       await runner.idle()
@@ -846,6 +874,16 @@ process.parentPort.on('message', (e) => {
       .http({ method: typeof q.method === 'string' ? q.method : 'GET', auth: typeof q.auth === 'string' ? q.auth : undefined, body: typeof q.body === 'string' ? q.body : '' })
       .catch((err: unknown): McpHttpOut => (console.error('[mcp]', err), { status: 500, headers: {}, body: '' }))
       .then((data) => toMain({ type: 'mcp-result', id: r.id, data }))
+    return
+  }
+  // A server's /gatilho/<id> (src/server): a call from outside to a routine's address, with its body's bytes.
+  if (r?.type === 'hook') {
+    const q = e.data as { address?: unknown; headers?: unknown; body?: unknown; ip?: unknown }
+    const headers = q.headers && typeof q.headers === 'object' ? cleanHeaders(q.headers as Record<string, string>) : {}
+    void outsideHooks
+      .receive(typeof q.address === 'string' ? q.address : '', 'server', { headers, body: Buffer.from(typeof q.body === 'string' ? q.body : '', 'base64'), ...(typeof q.ip === 'string' ? { ip: q.ip } : {}) })
+      .catch((err: unknown) => (console.error('[hooks]', err), { status: 500, text: '' }))
+      .then((data) => toMain({ type: 'hook-result', id: r.id, data }))
     return
   }
   // A server's sign-in: the person a key opens (src/server keeps the answer a few seconds).
@@ -1202,8 +1240,29 @@ const routines = new Routines({
   connectorsReady: () => connectors.settled(),
   blocked: () => !!settings().paused || inQuietHours(settings().quietHours),
   paused: () => !!settings().paused,
-  emit,
+  // A routine changed or deleted: its address from outside follows (on the relay, off it).
+  emit: (e) => {
+    emit(e)
+    if (e.type === 'routine_removed') void outsideHooks.forget(e.id)
+    else if (e.type === 'routine' && e.routine.trigger?.kind !== 'webhook') void outsideHooks.sync()
+  },
   notify: (title, body, conversationId, fullText, to) => notifyAll(title, body, conversationId, fullText, to ? { to } : {})
+})
+
+// "Receber de fora" (hooks-outside.ts): a server with an https address takes the calls itself
+// (src/server: /gatilho/<id>); anything else, through the relay on tucano.sh (TUCANO_RELAY_URL for another).
+const outsideHooks: OutsideHooks = new OutsideHooks({
+  db,
+  secrets,
+  routines,
+  save: (r) => {
+    db.saveRoutine(r)
+    emit({ type: 'routine', routine: r })
+  },
+  // Its person; the team's routine, the admins (they're who change it).
+  notify: (r, text) => notifyAll(`${db.agent(r.agentId)?.name ?? L('Agente', 'Agent')} · ${r.name}`, text, r.conversationId, undefined, { to: r.scope === 'channel' ? db.people().filter((p) => p.role === 'owner' || p.role === 'admin').map((p) => p.id) : [r.owner ?? db.ownerId()] }),
+  ...(serverMode && publicUrl?.startsWith('https://') ? { server: publicUrl } : {}),
+  relay: relayBase()
 })
 
 // A proposal waits for a decision: the knock at the door, and a click opens Skills.
@@ -1456,7 +1515,12 @@ const runner = new Runner({
     target: (job) => classifierFor(settings(), job ?? 'routing')
   },
   onBusy: (busy) => toMain({ type: 'busy', busy }),
-  onQuota: (quota) => {
+  onQuota: (quota, accountId) => {
+    if (accountId) {
+      const q = claudeWindows(quota)
+      if (q) saveAccountQuota(accountId, q)
+      return
+    }
     db.setSettings({ quota })
     emit({ type: 'settings', settings: settings() })
   }
@@ -1559,6 +1623,8 @@ void ready.then(async () => {
     hooks.listen(runtimePorts.webhook, '127.0.0.1')
     void telegram?.start()
   }
+  // The addresses from outside its people turned on: each one's line to the relay (none: nothing to do).
+  void outsideHooks.sync()
   // A copy of the database once a day, the last 7 kept.
   const daily = (): void => {
     try {
@@ -2282,6 +2348,16 @@ const record = (ctx: Ctx | undefined, kind: string, target?: string, detail?: Re
 }
 // A routine's rules: the team's are the admins'; a person's, theirs (and the admins').
 const mayRoutine = (ctx: Ctx, r: Pick<Routine, 'scope' | 'owner'> | undefined): void => must(ctx.person, { kind: 'routine', routine: r ?? { scope: 'channel' } })
+// A routine this person may change (as saveRoutine and runRoutine check it), recorded in the activity.
+const changeable = (ctx: Ctx, id: string, kind: string): Routine => {
+  const r = db.routine(id)
+  if (!r) throw new Error(L('Essa rotina não existe mais.', 'That routine no longer exists.'))
+  assertAgentVisible(db, ctx.person, r.agentId)
+  reach(ctx, r.conversationId)
+  mayRoutine(ctx, r)
+  record(ctx, kind, r.id, routineDetail(db, r))
+  return r
+}
 // The open pages of the people whose view is cut down read it again (a moment after the answer) when what they see changes.
 const refreshRestricted = (): void => {
   for (const id of restrictedIds(db)) setTimeout(() => hub.closeFor(id), 200)
@@ -3128,7 +3204,7 @@ const api: Handlers = {
   },
   report: ({ week }, ctx) => report(db, Date.now(), week, readsReply(ctx)),
   usage: () => {
-    refreshCodexQuota()
+    refreshPlanQuotas()
     return usage(db)
   },
   executions: (q, ctx) => {
@@ -3634,6 +3710,18 @@ const api: Handlers = {
     mayRoutine(ctx, r)
     record(ctx, 'routine.removed', id, routineDetail(db, r))
     routines.remove(id)
+  },
+  // "Receber de fora" (hooks-outside.ts): whoever may change the routine turns it on and off, changes
+  // its address and sets the secret its calls must carry; whoever sees it sees its last calls.
+  routineOutside: ({ id, on, service }, ctx) => outsideHooks.turn(changeable(ctx, id, on ? 'routine.outside_on' : 'routine.outside_off').id, on, service),
+  routineNewAddress: ({ id }, ctx) => outsideHooks.change(changeable(ctx, id, 'routine.outside_address').id),
+  routineHookSecret: ({ id, check, secret }, ctx) => outsideHooks.setSecret(changeable(ctx, id, 'routine.outside_secret').id, check, secret),
+  routineCalls: ({ id }, ctx) => {
+    const r = db.routine(id)
+    if (!r) throw new Error(L('Essa rotina não existe mais.', 'That routine no longer exists.'))
+    assertAgentVisible(db, ctx.person, r.agentId)
+    reach(ctx, r.conversationId)
+    return outsideHooks.calls(id)
   },
   // "Me avise": told of a channel routine's runs (one's own routine always tells its person).
   sendFeedback: ({ kind, message, image, lang: l }) => feedback.send({ kind, message, ...(image ? { image } : {}), lang: l ?? lang() }),
@@ -4179,14 +4267,16 @@ const api: Handlers = {
   // Its agents go back to the harness's usual login; the folder, with the login in it, goes away.
   removeAccount: ({ id }) => {
     const gone = savedAccounts().find((a) => a.id === id)
-    db.setSettings({ accounts: savedAccounts().filter((a) => a.id !== id) })
+    const { [id]: _gone, ...quotas } = db.getSettings(DEFAULTS).accountQuotas ?? {}
+    db.setSettings({ accounts: savedAccounts().filter((a) => a.id !== id), accountQuotas: quotas })
     accountLogins.delete(id)
     if (gone?.engine === 'grok') void secrets.set(`grok:${id}`, undefined)
     if (grokOauth().current()?.account === id) grokOauth().stop(`grok-device:${id}`)
-    for (const agent of db.agents().filter((x) => x.accountId === id || x.fallbackAccountId === id)) {
+    for (const agent of db.agents().filter((x) => x.accountId === id || x.fallbackAccountId === id || x.moreReserves?.some((r) => r.accountId === id))) {
       const rest = { ...agent }
       if (rest.accountId === id) delete rest.accountId
       if (rest.fallbackAccountId === id) delete rest.fallbackAccountId
+      if (rest.moreReserves) rest.moreReserves = rest.moreReserves.map((r) => (r.accountId === id ? { modelId: r.modelId } : r))
       db.saveAgent(rest)
       emit({ type: 'agent', agent: db.agent(agent.id)! })
     }
