@@ -32,7 +32,9 @@ const reply = (count: number, status: 'working' | 'done' = 'working'): Message =
 })
 
 beforeEach(() => {
-  fake = { ...getState(), ready: true, settings: { ...getState().settings, showThinking: true } }
+  // Upstream's quiet run keeps the whole list closed unless the person turns it on; these cases
+  // measure the list itself, so open it here and keep testing the fork's window.
+  fake = { ...getState(), ready: true, settings: { ...getState().settings, showThinking: true, stepsOpen: true } }
 })
 
 describe('a long reply’s steps', () => {

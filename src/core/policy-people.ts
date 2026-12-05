@@ -273,6 +273,7 @@ export const NEEDS: Record<Method, Need> = {
   saveSkill: 'admin',
   localSkills: 'admin',
   linkSkill: 'admin',
+  importSkill: 'admin',
   decideSkill: 'admin',
   restoreSkill: 'admin',
   archiveSkill: 'admin',
@@ -296,6 +297,7 @@ export const NEEDS: Record<Method, Need> = {
   setConnectorToken: 'admin',
   setConnectorIcon: 'admin',
   setConnectorScope: 'admin',
+  setConnectorTimeout: 'admin',
   // One's own account on a connector that is each person's: the core takes the caller as whose it is.
   connectMyAccount: 'anyone',
   setMyConnectorToken: 'anyone',

@@ -60,7 +60,7 @@ let root: Root
 beforeEach(() => {
   sent.length = 0
   stopped.length = 0
-  fake = { ...getState() }
+  fake = { ...getState(), settings: { ...getState().settings, stepsOpen: true } }
   root = createRoot(document.getElementById('root')!)
 })
 afterEach(() => act(() => root.unmount()))
@@ -196,6 +196,7 @@ describe('the steer pill', () => {
   })
 
   it("a steer in the chain is a row of its own, carrying the person's words whole", async () => {
+    fake = { ...fake, settings: { ...fake.settings, stepsOpen: true } }
     // What `steerIn` puts in the chain the moment the person sends it; the words are the row's content.
     const steer: Step = { id: 's1', kind: 'steer', label: 'Orientação', input: 'só as abertas, e o resto como está', status: 'running' }
     await draw(reply('working', [step('a'), steer])) // open while it works: the rows are there to read

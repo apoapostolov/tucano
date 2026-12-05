@@ -19,7 +19,7 @@ import { validateWorkspacePicture } from '../shared/workspace-picture'
 import { errorFor, UserError } from '../shared/errors'
 import type { Api, CoreEvent, Method, Params, Request, Wire } from '../shared/rpc'
 import { limitError, paramsError } from '../shared/rpc-shapes'
-import { ACCOUNT_ENGINES, LIGAR_CONTA, accountsOn, claudeWindows, type CodexQuota, EXECUTION_DAYS, EXECUTION_MAX_DAYS, applyOrder, artifactUrl, isEffort, proposalsOf, type AgentChanges, type AgentDraft, type LentFolder, type Conversation, inChannel, pairName, type Proposal, type ProposalsResult, type UndoInfo, channelName, ENGINES, inQuietHours, modelInfo, personScope, rememberModels, scopePerson, usable, WEBHOOK_PORT, type Account, type AccountEngine, type Agent, type BrowserReply, type BrowserSession, type BrowserSessions, type Message, type EngineId, type EngineStatus, type Person, type NodeInfo, type Routine, routineCap, type Settings, type Task, type TracesView, isTeam, MAX_TASK_TITLE, MAX_TASK_NOTES, type WikiChange, type WikiSource } from '../shared/types'
+import { ACCOUNT_ENGINES, LIGAR_CONTA, accountsOn, claudeWindows, type CodexQuota, EXECUTION_DAYS, EXECUTION_MAX_DAYS, applyOrder, artifactUrl, isEffort, proposalsOf, type AgentChanges, type AgentDraft, type LentFolder, type Conversation, inChannel, pairName, type Proposal, type ProposalsResult, type UndoInfo, channelName, ENGINES, inQuietHours, modelInfo, personScope, rememberModels, scopePerson, usable, WEBHOOK_PORT, type Account, type AccountEngine, type Agent, type BrowserReply, type BrowserSession, type BrowserSessions, type Message, type EngineId, type EngineStatus, type Person, type NodeInfo, type Routine, routineCap, type Settings, type Task, type TracesView, isTeam, skillAgentsFor, lastFollower, lastFollowerError, MAX_TASK_TITLE, MAX_TASK_NOTES, type WikiChange, type WikiSource } from '../shared/types'
 import { agentOwner, channelEditError, shareComputer as shareComputerFor, cleanName, dmOwner, hashSecret, Hub, MAX_NAME, mayEditChannel, nameLongError, nameTakenError, People, routineDetail, setChannelMembers as saveChannelMembers, stripInvisible, type Purged } from './people'
 import { noticeOf, type NoticeArea, type NoticePicture } from '../shared/notice'
 import { restricted, seesAgent } from '../shared/access'
@@ -100,7 +100,7 @@ import { loginEnv, MacComputer } from './mac'
 import { NodeLog, NodeServer } from './node-server'
 import { NodeLinks, NodeUplink, type LinkPort } from './node-link'
 import { nodeOf } from '../shared/node-link'
-import { findLocalSkills } from './local-skills'
+import { findLocalSkills, unpackSkill } from './local-skills'
 import { Routines } from './routines'
 import { OutsideHooks } from './hooks-outside'
 import { cleanHeaders } from './hook-checks'
@@ -113,7 +113,7 @@ import { McpDoor, type McpCaller, type McpHttpOut, type RunLine } from './mcp'
 import { startMcpHttp } from './mcp-http'
 import { connectHarness as writeHarnessConfig } from './harness-connect'
 import { CONNECTABLE_LABEL, HARNESS_KEY, MAX_HARNESS_KEYS, MAX_HARNESS_NAME, mcpEntryName, type HarnessKey, type HarnessLevel, type McpInfo } from '../shared/harness-keys'
-import { accessCard, agentStamp, appliesNow, changedSince, routineStamp, splitChange, UNDO_MS, undoErrors } from './tuca-apply'
+import { accessCard, agentStamp, appliesNow, changedSince, routineStamp, sameAgentSet, splitChange, UNDO_MS, undoErrors } from './tuca-apply'
 import { initializeWorkspace } from './seed'
 import { workspacePorts } from './ports'
 import { isTheme, workspaceLabel, workspaceParts } from '../shared/workspaces'
@@ -363,7 +363,7 @@ function fakeSetup(engine: SetupEngine): SetupState {
 }
 let fakeSetupState: SetupState | null = null
 
-const gateway = new Gateway()
+const gateway = new Gateway(join(dataDir, 'gateway.json'))
 // The login shell's PATH comes before any CLI starts: harnesses, connectors and Docker are found on it.
 // Then the CLIs the introduction installed, after the person's own.
 // Traces start here too, so no reply runs before them. Off, this reads two variables and loads nothing.
@@ -1992,11 +1992,29 @@ function applyOne(ctx: Ctx, messageId: string, index: number, batch = false, aut
   if (p.kind === 'agent') {
     const agent = db.agent(p.agentId)
     if (!agent || agent.archived) throw new Error(L('Esse agente não existe mais.', 'That agent no longer exists.'))
+    // A skill is checked before the agent fields: a missing one refuses the card whole, instead of
+    // leaving the fields applied and the skill not.
+    for (const sc of p.skills ?? []) {
+      const k = db.skill(sc.skillId)
+      if (!k) throw new Error(L('Essa skill não existe mais.', 'That skill no longer exists.'))
+      // Checked again here: another card may have taken the others off since this one was proposed.
+      if (!sc.on && lastFollower(k, agent.id)) throw new Error(lastFollowerError(agent.name, k.name))
+    }
     const channelIds = db.conversations().filter((c) => c.kind === 'channel' && c.members.includes(agent.id)).map((c) => c.id)
     const prior = Object.fromEntries(Object.keys(p.changes).map((k) => [k, agent[k as keyof AgentChanges]])) as AgentChanges
     applyAgentChanges(agent, p.changes, channelIds, ctx, true)
+    if (p.skills?.length) {
+      const everyone = db.agents().filter(isTeam).map((a) => a.id)
+      const skillPriors: Record<string, { before: string[]; after: string[] }> = {}
+      for (const sc of p.skills) {
+        const k = db.skill(sc.skillId)!
+        const after = skillAgentsFor(k, agent.id, sc.on, everyone)
+        skillPriors[sc.skillId] = { before: k.agents, after }
+        skills.save({ id: k.id, name: k.name, description: k.description, body: k.body, agents: after, source: k.source })
+      }
+      extra.undo = { until, prior, skillPriors }
+    } else extra.undo = { until, prior }
     id = agent.id
-    extra.undo = { until, prior }
   } else if (p.kind === 'routine') {
     if (p.routine.conversationId) reach(ctx, p.routine.conversationId)
     const agentId = needed[0] ?? p.routine.agentId
@@ -2218,8 +2236,25 @@ function undoOne(ctx: Ctx, messageId: string, index: number): void {
       if (agent.archived) throw new Error(undoErrors.archived(agent.name))
       const moved = changedSince(agent, p.changes)
       if (moved.length) throw new Error(undoErrors.changed(agent.name, moved))
+      // Guard every skill before reverting anything: a skill is shared across agents, so if any
+      // changed since, the whole card is refused before the agent fields come back — the card is
+      // never left half-undone (colour back, skill not).
+      if (p.undo.skillPriors) {
+        for (const [skillId, pri] of Object.entries(p.undo.skillPriors)) {
+          const k = db.skill(skillId)
+          if (!k) continue // the skill is gone: nothing to restore over
+          if (k.state !== 'active' || !sameAgentSet(k.agents, pri.after)) throw new Error(undoErrors.skillChanged(k.name))
+        }
+      }
       const channelIds = db.conversations().filter((c) => c.kind === 'channel' && c.members.includes(agent.id)).map((c) => c.id)
       applyAgentChanges(agent, p.undo.prior ?? {}, channelIds, ctx, false)
+      if (p.undo.skillPriors) {
+        for (const [skillId, pri] of Object.entries(p.undo.skillPriors)) {
+          const k = db.skill(skillId)
+          if (!k) continue
+          skills.save({ id: k.id, name: k.name, description: k.description, body: k.body, agents: pri.before, source: k.source })
+        }
+      }
     }
   } else if (p.kind === 'team') unmake(ctx, messageId, p.agentIds ?? [], p.undo.stamps ?? {}, p.channel ? p.appliedId : undefined)
   else {
@@ -3115,6 +3150,20 @@ const api: Handlers = {
     record(ctx, 'skill.created', linked.id, { name: linked.name, source })
     return linked
   },
+  // A .skill file (Claude's export: a zip with <name>/SKILL.md and its files) or a bare SKILL.md, unpacked
+  // into the app's folder and linked like a Claude Code skill, so its scripts and references come along.
+  importSkill: ({ name, data }, ctx) => {
+    const dir = join(dataDir, 'skills', randomUUID())
+    const source = unpackSkill(name, Buffer.from(data, 'base64'), dir)
+    try {
+      const linked = skills.link(source, [])
+      record(ctx, 'skill.created', linked.id, { name: linked.name, source })
+      return linked
+    } catch (e) {
+      rmSync(dir, { recursive: true, force: true })
+      throw e
+    }
+  },
   decideSkill: ({ id, approve }, ctx) => (record(ctx, 'skill.decided', id, { approve }), void skills.decide(id, approve)),
   restoreSkill: ({ skillId, versionId }, ctx) => (record(ctx, 'skill.updated', skillId, { restored: versionId }), void skills.restore(skillId, versionId)),
   archiveSkill: ({ id, archived }, ctx) => (record(ctx, archived ? 'skill.archived' : 'skill.restored', id), void skills.archive(id, archived)),
@@ -3455,6 +3504,7 @@ const api: Handlers = {
   },
   setConnectorToken: ({ id, token }) => connectors.setToken(id, token),
   setConnectorIcon: ({ id, icon }) => connectors.setIcon(id, icon),
+  setConnectorTimeout: ({ id, timeoutSeconds }) => connectors.setTimeout(id, timeoutSeconds),
   // The store for a screen without the catalog's file (the iPhone app): its entries as data, in the
   // person's language; a connector added by its entry and the values asked, filled in here.
   connectorCatalog: () => ({ categories: CATEGORIES(), entries: catalogView(), added: connectors.list().map((c) => entryOf(c)?.id).filter((id): id is string => !!id) }),
