@@ -5,6 +5,13 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 ## [Unreleased]
 
 > **Em português:**
+> - **Corrigido:** no Pro ou num servidor, o Antigravity entrava mas os agentes diziam que o login não estava valendo. Agora as conversas usam o login feito.
+> - **Corrigido:** o login de um programa pelo navegador (no Pro ou num servidor) ganhou as teclas ←, → e Tab. O Antigravity mostra os termos com "Previous" e "[Done]" lado a lado antes do login, e só dava pra mexer pra cima e pra baixo. O botão de abrir a página de login também não abre mais a página de termos.
+> - **Novo:** de 1º de dezembro a 6 de janeiro o app se veste pro Natal: vermelho no lugar do laranja, gorro no Tuca e nos agentes, luzinhas e neve. Dá pra desligar em Ajustes.
+> - **Novo:** o LogBrew entrou na loja de conectores, em Desenvolvimento.
+> - **Novo:** no Linux com Omarchy, o app pode seguir as cores do tema do sistema ("Cores do Omarchy", no menu do workspace).
+> - **Corrigido:** um servidor abre numa rede lenta e não fica recarregando sem parar.
+> - **Corrigido:** um banco de dados marcado com uma versão à frente das migrações recebe as tabelas que faltam.
 > - **Mudou:** as respostas dos agentes ficaram mais fáceis de ler: letra maior, linhas mais curtas e mais espaço entre os parágrafos. Uma resposta antiga e comprida fica dobrada atrás de **Ler tudo**, e a última sempre aparece inteira. Os agentes também foram orientados a responder primeiro e em parágrafos curtos, sem títulos e sem listas de "**Rótulo:** texto".
 > - **Novo:** um texto pra mandar pra alguém (e-mail, WhatsApp) chega como um cartão com o destinatário, o assunto e um botão de copiar. Uma lista de coisas com situação (pronto, falhou, esperando) chega como um cartão que conta cada situação e põe os problemas primeiro.
 > - **Mudou:** no modo Completo, uma resposta trabalhando mostra uma linha só com o que o agente está fazendo, o relógio e as últimas ações. Ao terminar, diz o que ele mexeu ("14 comandos gh · 2 consultas no Supabase") em vez de contar passos. Sumiram as linhas de "Pensou" e "Respondeu", e uma aprovação vira uma marca no passo que ela liberou.
@@ -99,6 +106,19 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 > - **Corrigido:** no Leve, os horários agora seguem o relógio de 12 ou 24 horas escolhido em Aparência, inclusive as linhas de rotina e a marca do dia. No relógio de 12 horas, `3:05 PM` aparece inteiro numa linha só em **Feito hoje** e **O que foi feito**: a coluna do horário alarga e o texto ao lado quebra, sem rolagem horizontal mesmo em 420 px.
 
 ### Original Changes
+
+#### Added
+
+- **Christmas decoration.** From December 1 to January 6 the app turns red instead of orange, Tuca and the agents wear a hat, and lights and snow show at the top. It goes back by itself, and Settings can turn it off.
+- **Omarchy colours.** On Linux with Omarchy, the workspace menu offers "Omarchy colors": the window follows the desktop theme, light or dark, and changes with it.
+- **LogBrew in the connector store.** Errors, logs, traces and product analytics from [LogBrew](https://logbrew.co)'s official MCP server, in Development next to Sentry. It signs in through the browser with dynamic registration, so there is no app to set up first.
+
+#### Fixed
+
+- **Antigravity signed in on a server works in the agents' turns.** On Linux with no Secret Service (a server, Tucano Pro) agy keeps the sign-in in a file of the home folder, which each turn's own home didn't have, so every turn said the login was not valid. The turn's home now links to it.
+- **Signing a program in from the browser reaches side-by-side choices.** The sign-in window had only ↑ ↓ Enter Esc; it now has ← → and Tab too. Antigravity CLI shows its terms with Previous and [Done] side by side before the sign-in, and [Done] was out of reach. The "Open the sign-in page" button no longer offers a terms or privacy page.
+- **A database counted past its migrations gets the tables they make.** A file whose schema number was ahead of the build ran no migration and kept missing tables for good; the tables are now created by name.
+- **A server opens on a slow network, and never reloads in a loop.** The first state a window loads carried every finished reply's steps whole, with what each step sent and got back: on a team with months of use that is most of its weight (20 MB on ours). Those steps now come in brief (what each did, how it went, how long it took), which is all the conversation and the board show until someone opens them; opening the steps, on a reply or on a board card, brings the rest. In a browser, the page waited only a minute for that first state before reloading, so on a slow network it reloaded every few seconds and never opened: it now gives it five minutes, and closes the old line before reloading.
 
 #### Changed
 
