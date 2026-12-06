@@ -10,6 +10,9 @@ const publish = (next: OmarchyState | null): void => {
   for (const l of listeners) l()
 }
 
+// Server rendering has no desktop theme and no store to subscribe to.
+const serverSnapshot = (): null => null
+
 let started = false
 function start(): void {
   if (started) return
@@ -24,7 +27,8 @@ export function useOmarchy(): OmarchyState | null {
   start()
   return useSyncExternalStore(
     (l) => (listeners.add(l), () => listeners.delete(l)),
-    () => state
+    () => state,
+    serverSnapshot
   )
 }
 

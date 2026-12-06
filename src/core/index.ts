@@ -2582,6 +2582,7 @@ const api: Handlers = {
       // On a desktop it's always offered (the page says when Docker is missing); a server without Docker,
       // inside a container, can't have one, so it isn't.
       isolatedComputers: !serverMode || onPath('docker'),
+      browserExtensions: !serverMode,
       demoServer: existsSync(demoPath) ? { command: 'node', args: [demoPath] } : undefined
     }, { server: serverMode })
     return { ...snap, messages: snap.messages.map(briefSteps) }
