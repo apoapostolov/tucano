@@ -4,6 +4,7 @@ import { useWorkspacePicture } from './PersonPicture'
 import { WorkspaceMark } from './Workspaces'
 import { L, lang, locale, type Lang } from '../../../shared/lang'
 import { timeOpts } from '../../../shared/clock'
+import { isHolidaySeason } from '../../../shared/holiday'
 import { nodeOf } from '../../../shared/node-link'
 import { hasMonthlyLimit, safeLimit } from '../../../shared/limits'
 import { instructionLengthNote } from '../../../shared/instructions'
@@ -4581,6 +4582,17 @@ export function SettingsPage(): ReactNode {
                   ))}
                 </div>
               </div>
+              {/* Only while it lasts: out of season there's nothing to turn off. */}
+              {isHolidaySeason(new Date()) && (
+                <div className="key-row">
+                  <Icon name="spark" />
+                  <div className="grow">
+                    <strong>{L('Decoração de Natal', 'Christmas decoration')}</strong>
+                    <p className="muted small">{L('Gorro no Tuca e nos agentes, luzinhas no alto da conversa e uma neve fininha de vez em quando. Fica até 6 de janeiro e depois sai sozinha.', 'A hat on Tuca and the agents, lights across the top of the conversation and a light snow now and then. It stays until January 6th, then goes away on its own.')}</p>
+                  </div>
+                  <Toggle on={settings.holidayDecor !== false} onChange={(v) => updateSettings({ holidayDecor: v })} label={L('Decoração de Natal', 'Christmas decoration')} />
+                </div>
+              )}
               <div className="key-row">
                 <Icon name="eye" />
                 <div className="grow">

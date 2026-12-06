@@ -145,6 +145,9 @@ function LoginWindow({ first }: { first: LoginScreen }): ReactNode {
               [
                 ['up', '↑', L('Para cima', 'Up')],
                 ['down', '↓', L('Para baixo', 'Down')],
+                ['left', '←', L('Para a esquerda', 'Left')],
+                ['right', '→', L('Para a direita', 'Right')],
+                ['tab', 'Tab', 'Tab'],
                 ['enter', 'Enter', 'Enter'],
                 ['esc', 'Esc', 'Esc']
               ] as const

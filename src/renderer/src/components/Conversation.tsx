@@ -108,6 +108,7 @@ import { canEditChannel,
   personById,
   mentionsOnly,
   teamMode,
+  useWholeSteps,
   type Person,
   type State
 } from '../store'
@@ -2529,6 +2530,18 @@ function useNow(on: boolean): number {
   return now
 }
 
+// While the whole steps come (a finished reply sends them in brief): one muted line, and a retry if they did not.
+export function StepsLoading({ failed, retry }: { failed: boolean; retry: () => void }): ReactNode {
+  return failed ? (
+    <p className="muted small">
+      {L('Não deu para carregar os passos.', 'Could not load the steps.')}{' '}
+      <button className="link" onClick={retry}>{L('Tentar de novo', 'Try again')}</button>
+    </p>
+  ) : (
+    <p className="muted small">{L('Carregando os passos…', 'Loading the steps…')}</p>
+  )
+}
+
 export function RunSteps({ message, round, working: roundWorking, ownsStream = true }: { message: Message; round?: RunRound; working?: boolean; ownsStream?: boolean }): ReactNode {
   const run = message.run!
   // A reply that followed up keeps one toolchain per round; a reply that didn't has one round's
@@ -2545,6 +2558,7 @@ export function RunSteps({ message, round, working: roundWorking, ownsStream = t
   const views = useMemo(() => stepViews(steps), [steps])
   const [toggled, setOpen] = useState<boolean | null>(null)
   const open = toggled ?? (working && stepsOpen)
+  const whole = useWholeSteps([message.id], open && !!run.brief)
   const now = useNow(working)
   // Just finished: the pulse turns into a green check for a moment, then the chevron is back.
   const justDone = useJustEnded(working, 1600) && run.status === 'done'
@@ -2625,7 +2639,8 @@ export function RunSteps({ message, round, working: roundWorking, ownsStream = t
             title={open ? L('Clique para recolher as etapas', 'Click to fold the steps') : L('Clique para desdobrar as etapas', 'Click to unfold the steps')}
             onClick={() => toggleSteps(!open)}
           />
-          {open && (
+          {open && run.brief && <StepsLoading failed={whole.failed} retry={whole.retry} />}
+          {open && !run.brief && (
             <ol className="steps__list">
               {shown.hidden > 0 && (
                 <li className="steps__more">{L(`${shown.hidden} passo${shown.hidden === 1 ? '' : 's'} mais antigo${shown.hidden === 1 ? '' : 's'} fora da lista`, `${shown.hidden} older step${shown.hidden === 1 ? '' : 's'} out of the list`)}</li>

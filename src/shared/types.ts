@@ -310,6 +310,7 @@ export interface Run {
   status: RunStatus
   steps: Step[]
   rounds?: RunRound[] // only on a reply that followed up; newest first is the last entry
+  brief?: true // its steps came without what each sent and got back (src/shared/run-brief.ts): runSteps brings them whole
   endedAt?: number // when this reply ended, however it ended: where the conversation shows it (saidAt)
   startedAt?: number // when this attempt started, on a reply tried again (its message keeps the first `at`)
   receipt?: Receipt
@@ -806,6 +807,7 @@ export interface Settings {
   autonomy?: Autonomy // every agent's level, unless its page sets its own (default normal)
   outsideGuard?: boolean // after reading something from outside, what goes out asks first even where rules let it run (default on)
   theme: 'system' | 'light' | 'dark'
+  holidayDecor?: boolean // Christmas: the hat, the lights, the snow and red for orange, Dec 1 to Jan 6 (shared/holiday.ts); unset: on
   language: Lang // the app's, and the language agents answer in
   clock?: '24' | '12' // times as 15:05 or 3:05 PM; unset keeps the app's own reading, by language
   viewMode?: 'leve' | 'completo' // how the app shows itself to this person: Leve (simple, no technical parts) or Completo (everything). Unset: Completo
