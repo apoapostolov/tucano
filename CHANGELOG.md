@@ -5,6 +5,13 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 ## [Unreleased]
 
 > **Em português:**
+> - **Novo:** um vídeo anexado toca direto na conversa, e um link do YouTube ganha um cartão com a capa que abre o vídeo no navegador.
+> - **Novo:** um pedido que outro agente fez aparece na DM como uma linha dobrada, no lugar em que chegou, e não conta mais como mensagem não lida.
+> - **Novo:** "Atualizar modelos" em Ajustes › Modelos dos agentes busca de novo a lista de modelos de cada programa e avisa o que entrou e o que saiu.
+> - **Corrigido:** um agente no Antigravity com a Web ligada agora lê a página, em vez de só pesquisar.
+> - **Corrigido:** num computador ligado a um servidor, o app abre no servidor em vez de voltar sempre pra tela de boas-vindas.
+> - **Corrigido:** quando uma skill não pode ser desmarcada num agente, o app diz por quê, em vez de a caixa voltar sem aviso.
+> - **Corrigido:** numa lista da resposta, um detalhe longo quebra à direita e não espreme mais o nome.
 > - **Corrigido:** no Pro ou num servidor, o Antigravity entrava mas os agentes diziam que o login não estava valendo. Agora as conversas usam o login feito.
 > - **Corrigido:** o login de um programa pelo navegador (no Pro ou num servidor) ganhou as teclas ←, → e Tab. O Antigravity mostra os termos com "Previous" e "[Done]" lado a lado antes do login, e só dava pra mexer pra cima e pra baixo. O botão de abrir a página de login também não abre mais a página de termos.
 > - **Novo:** de 1º de dezembro a 6 de janeiro o app se veste pro Natal: vermelho no lugar do laranja, gorro no Tuca e nos agentes, luzinhas e neve. Dá pra desligar em Ajustes.
@@ -106,6 +113,19 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 > - **Corrigido:** no Leve, os horários agora seguem o relógio de 12 ou 24 horas escolhido em Aparência, inclusive as linhas de rotina e a marca do dia. No relógio de 12 horas, `3:05 PM` aparece inteiro numa linha só em **Feito hoje** e **O que foi feito**: a coluna do horário alarga e o texto ao lado quebra, sem rolagem horizontal mesmo em 420 px.
 
 ### Original Changes
+
+#### Added
+
+- **Videos play in the conversation, and YouTube links get a card.** A video attached to a message plays in an inline card (paused until you press play, Open and Save kept); in the composer a waiting video shows a play glyph. A finished message with a YouTube link (watch, youtu.be, shorts, live, embed) gets one card per video with its thumbnail, which opens the video in the browser. The message text is left as written. (#717).
+- **A request between agents is a folded line in the DM.** A request another agent made to a DM's agent shows as one line where it came in: who asked, when, its state, the start of the request, what is new in its thread and the deadline. Opened, it shows the whole request and a way into the answers. The request and its thread no longer raise the unread count; an approval asked there still does. (#519).
+- **Refresh models.** Settings › Agent models has a Refresh Models button: it rechecks the signed-in harnesses, forgets their cached model lists and says in a toast what was added or removed for each one. (#748).
+
+#### Fixed
+
+- **An agent on Antigravity reads a page.** With Web on it could search and nothing else: Antigravity CLI lists a page read among its tools and hands it to no model, so asked what a page says (a release page on GitHub) the agent searched over and over, or said it had no tool for it. It now reads the page with Tucano's own page read, which its instructions name; the search stays the CLI's. A long page comes in parts, because the CLI keeps a tool's answer over 10 KiB in a file the agent can't open. With Web off there is no page read, as before.
+- **A computer paired to a server opens on the server.** When this computer's own Tucano was never set up, leaving the server once with Back to this computer made every later launch open on the welcome screen, with the server loaded behind it. The app now opens the saved server once per run while the local introduction hasn't been done. (#803).
+- **An agent's page says why a skill can't be unticked.** Unticking a skill set for everyone, on the only agent of the team, did nothing; the box is now disabled with its tooltip. A save the server refuses shows its reason above the list instead of the box springing back. (#804).
+- **A long detail in a list wraps on the right.** In a reply's item list, a long detail no longer squeezes the item's name to one letter per line (#808).
 
 #### Added
 
