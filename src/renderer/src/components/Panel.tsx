@@ -110,7 +110,6 @@ export function ArtifactCard({ id, plain = false }: { id: string; plain?: boolea
       <button className="artifact-card__main" onClick={show}>
         <span className="artifact-card__icon">
           <Icon name={a.kind === 'html' ? 'globe' : plain ? 'doc' : 'edit'} size={16} />
-
         </span>
         <span className="artifact-card__text" ref={textRef}>
           <strong>{a.title}</strong>
