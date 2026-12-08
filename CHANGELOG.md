@@ -5,6 +5,16 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 ## [Unreleased]
 
 > **Em português:**
+> - **Novo:** o Tuca lê uma rotina ou um agente antes de mexer nele. Ele edita a rotina no lugar com **substitui**, desliga ou apaga várias rotinas de uma vez, arquiva vários agentes e troca um **@handle** nas instruções e nas rotinas que o usam. Cada proposta mostra o antes e o depois e pode ser desfeita.
+> - **Novo:** a resposta a um pedido feito a outro agente aparece como um cartão na conversa, com até duas linhas do que foi dito, estado, prazo e etiquetas do pedido. O cartão abre a conversa do pedido e mantém o destaque nela.
+> - **Novo:** um agente no Antigravity com a Web ligada pode ler mídia que o programa guardou na própria pasta dele, sem liberar caminhos externos.
+> - **Novo:** o repositório traz um `docker-compose.yml` e um chart Helm para rodar o Tucano num servidor, com token, gateway e OpenTelemetry configuráveis.
+> - **Mudou:** a chegada fala primeiro do Tuca, termina com **Criar do zero** e **Personalizar**, mostra uma prévia grande de cada face e entra no app sem balões de tour. A primeira mensagem aparece digitando e é enviada.
+> - **Mudou:** no Leve, as conversas com o Tuca ganham **Novo chat**, os pedidos recentes ficam em **Pedidos ao Tuca**, o compositor ganha ditado, anexo e forma de pílula, e o cartão de números mostra Hoje, Semana e Mês na mesma altura. **Precisa de você** abre num acordeão, e o menu **...** fecha ao clicar fora ou com Escape.
+> - **Mudou:** na face completa, o Tuca vem primeiro, as setas de voltar e avançar saem da barra lateral, os canais ganham **...** com **Remover da barra lateral**, e o menu do workspace perde o interruptor de tema escuro e a lista de canais, que ficam em Ajustes › Aparência. O **+** abre os modelos de agente.
+> - **Mudou:** a tela de modelos de agente cabe sem rolagem, volta ao Tuca e mostra os modelos lado a lado. A página do agente fica centralizada, e o limite mensal aparece em milhões de tokens.
+> - **Mudou:** o chart Helm recusa mais de uma réplica, porque cada uma recebe um disco próprio. A configuração do gateway pede uma referência, e os testes conferem o token e os objetos do release.
+> - **Corrigido:** a cor `--text-3` passa no contraste AA nos temas claro e escuro.
 > - **Novo:** um vídeo anexado toca direto na conversa, e um link do YouTube ganha um cartão com a capa que abre o vídeo no navegador.
 > - **Novo:** um pedido que outro agente fez aparece na DM como uma linha dobrada, no lugar em que chegou, e não conta mais como mensagem não lida.
 > - **Novo:** "Atualizar modelos" em Ajustes › Modelos dos agentes busca de novo a lista de modelos de cada programa e avisa o que entrou e o que saiu.
@@ -116,12 +126,24 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 
 #### Added
 
+- **Tuca edits what already exists.** He reads a routine or an agent with its full text, edits a routine in place with **substitui**, changes routines in bulk, archives agents and changes an **@handle** across instructions and routines. Each card shows before and after and can be undone. (#810)
+- **A reply to a delegated request becomes a card.** Under the user message, a left-aligned card shows a one or two line preview, a live replying or asking state, compact delegation tags and the open thread. (#812)
+- **Antigravity can read offloaded media.** With Web on, an Antigravity agent can read images the CLI stored in its own brain folder. Arbitrary external paths and credentials stay blocked. (#812)
+- **Docker Compose and Helm files.** A `docker-compose.yml` and `charts/tucano` deploy the server with configurable token, gateway and OpenTelemetry. (#798, #807, #811)
 - **Videos play in the conversation, and YouTube links get a card.** A video attached to a message plays in an inline card (paused until you press play, Open and Save kept); in the composer a waiting video shows a play glyph. A finished message with a YouTube link (watch, youtu.be, shorts, live, embed) gets one card per video with its thumbnail, which opens the video in the browser. The message text is left as written. (#717).
 - **A request between agents is a folded line in the DM.** A request another agent made to a DM's agent shows as one line where it came in: who asked, when, its state, the start of the request, what is new in its thread and the deadline. Opened, it shows the whole request and a way into the answers. The request and its thread no longer raise the unread count; an approval asked there still does. (#519).
 - **Refresh models.** Settings › Agent models has a Refresh Models button: it rechecks the signed-in harnesses, forgets their cached model lists and says in a toast what was added or removed for each one. (#748).
 
+#### Changed
+
+- **First run and the faces were polished.** The first words explain Tuca, **Build from scratch** comes last, **Customize** replaces **Adjust with Tuca**, and each face gets a large preview before entering the app. The tour waits behind **Take the tour**, and the first message types itself and is sent. (#813)
+- **Leve gained request and composer controls.** Tuca conversations have **New chat**, recent requests sit under **Requests to Tuca**, and the composer has dictation, attachments and a pill shape. The numbers card shows Today, Week and Month at one height, **Needs you** opens as an accordion, and the **...** menu closes on outside click or Escape. (#813)
+- **The sidebar and agent pages were tightened.** Tuca is the first agent, back and forward arrows are gone while shortcuts stay, channels have a **...** menu with **Remove from sidebar**, and the workspace menu moves the dark theme switch and channel checklist to Settings > Appearance. The agent template page fits without scrolling, links back to Tuca and puts models side by side. Agent pages are centered and show the monthly limit in millions of tokens. (#813)
+- **The Helm chart refuses unsafe scaling.** Each replica has its own disk, so a replica count above one fails the render. The gateway needs a parent reference, and the tests check the release token and objects. (#811)
+
 #### Fixed
 
+- **Text contrast passes AA.** The `--text-3` colour passes AA in both themes. (#813)
 - **An agent on Antigravity reads a page.** With Web on it could search and nothing else: Antigravity CLI lists a page read among its tools and hands it to no model, so asked what a page says (a release page on GitHub) the agent searched over and over, or said it had no tool for it. It now reads the page with Tucano's own page read, which its instructions name; the search stays the CLI's. A long page comes in parts, because the CLI keeps a tool's answer over 10 KiB in a file the agent can't open. With Web off there is no page read, as before.
 - **A computer paired to a server opens on the server.** When this computer's own Tucano was never set up, leaving the server once with Back to this computer made every later launch open on the welcome screen, with the server loaded behind it. The app now opens the saved server once per run while the local introduction hasn't been done. (#803).
 - **An agent's page says why a skill can't be unticked.** Unticking a skill set for everyone, on the only agent of the team, did nothing; the box is now disabled with its tooltip. A save the server refuses shows its reason above the list instead of the box springing back. (#804).
