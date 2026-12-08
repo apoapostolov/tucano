@@ -1,6 +1,6 @@
-// Taking a top item out of the sidebar leaves only the workspace dropdown as the way back. The
-// old "N hidden" line and its put-back buttons are gone; the setting, the Undo toast and the
-// automatic return of approvals or asks that need the person all stay as they were.
+// Taking a top item out of the sidebar leaves a quiet "N hidden" line where it was and a tick list
+// in Configurações › Aparência. The Undo toast and the automatic return of approvals or asks that
+// need the person stay as they were.
 import { parseHTML } from 'linkedom'
 import { act } from 'react'
 import type { Root } from 'react-dom/client'
@@ -27,7 +27,7 @@ vi.mock('../src/renderer/src/components/Servers', () => ({ useServers: () => [] 
 const store = await import('../src/renderer/src/store')
 const { createRoot } = await import('react-dom/client')
 const { Sidebar } = await import('../src/renderer/src/components/Sidebar')
-const { WorkspaceMenu } = await import('../src/renderer/src/components/Workspaces')
+const { SidebarParts } = await import('../src/renderer/src/components/Workspaces')
 
 let root: Root
 const render = async (node: React.ReactNode): Promise<void> => {
@@ -53,21 +53,24 @@ beforeEach(() => {
 afterEach(async () => { await act(async () => root.unmount()) })
 
 describe('a section taken out of the sidebar', () => {
-  it('leaves no hidden count and no put-back buttons', async () => {
+  it('lists the hidden count where the item was and puts it back from there', async () => {
     await sidebar(['asks'])
-    expect(document.querySelector('.tucked')).toBeNull()
-    expect(document.querySelector('.tucked__toggle')).toBeNull()
+    expect(document.querySelector('.tucked')).not.toBeNull()
+    expect(document.querySelector('.tucked__toggle')?.textContent).toContain('1 hidden')
     expect(document.querySelector('.tucked__item')).toBeNull()
-    expect(text()).not.toMatch(/\d+\s+(?:hidden|escondido)/i)
     expect([...document.querySelectorAll('.top-row')].some((row) => (row.textContent ?? '').includes('Asks'))).toBe(false)
+    await click(document.querySelector('.tucked__toggle')!)
+    const item = [...document.querySelectorAll('.tucked__item')].find((el) => (el.textContent ?? '').includes('Asks'))
+    expect(item, 'the hidden section is not in the quiet line').toBeDefined()
+    await click(item!)
+    expect(updateSettings).toHaveBeenCalledWith({ sidebarHidden: [] })
   })
 
-  it('still offers the section in the workspace dropdown and can put it back', async () => {
+  it('still offers the section in Appearance settings and can put it back', async () => {
     await sidebar(['asks'])
-    await render(<><Sidebar /><WorkspaceMenu /></>)
-    await click(document.querySelector('.workspace-picker__button')!)
-    const item = [...document.querySelectorAll('[role="menuitemcheckbox"]')].find((el) => (el.textContent ?? '').includes('Asks'))
-    expect(item, 'the hidden section is not in the dropdown').toBeDefined()
+    await render(<><Sidebar /><SidebarParts /></>)
+    const item = [...document.querySelectorAll('.sidebar-parts [role="checkbox"]')].find((el) => (el.textContent ?? '').includes('Asks'))
+    expect(item, 'the hidden section is not in Appearance').toBeDefined()
     expect(item!.getAttribute('aria-checked')).toBe('false')
     await click(item!)
     expect(updateSettings).toHaveBeenCalledWith({ sidebarHidden: [] })
