@@ -59,10 +59,10 @@ const rulesName = (commit: string): string => `tucano-rules-${commit.slice(0, 12
 // the header is, and the header itself — the signature and the key the store proved it with. The zip
 // that matters to Chrome is everything after it.
 export function crxZip(crx: Buffer): Buffer {
-  const notAddOn = (): Error => new Error(L('O arquivo baixado não é uma extensão do Chrome.', "The downloaded file isn't a Chrome extension."))
+  const notAddOn = (): Error => new Error(L('core.chromeAddons.downloadedFileIsntAChrome'))
   if (crx.length < 16 || crx.toString('latin1', 0, 4) !== 'Cr24') throw notAddOn()
   const version = crx.readUInt32LE(4)
-  if (version !== 3) throw new Error(L(`A extensão veio num formato que o Tucano não abre (CRX${version}).`, `The extension came in a format Tucano doesn't open (CRX${version}).`))
+  if (version !== 3) throw new Error(L('core.chromeAddons.extensionCameInAFormatTucano', { version }))
   const header = crx.readUInt32LE(8)
   const start = 12 + header
   if (header < 1 || header > 1 << 20 || start >= crx.length) throw notAddOn()
@@ -104,7 +104,7 @@ const idOfBytes = (bytes: Buffer): string => [...bytes.subarray(0, 16)].map((x) 
 // changed on the way would otherwise run with every permission its manifest asks for.
 export function verifiedCrxZip(crx: Buffer, id: string): Buffer {
   const zip = crxZip(crx)
-  const refused = (): Error => new Error(L('A assinatura da extensão não confere: o arquivo foi recusado.', "The extension's signature doesn't match: the file was refused."))
+  const refused = (): Error => new Error(L('core.chromeAddons.extensionsSignatureDoesnt'))
   try {
     const header = protoFields(crx.subarray(12, crx.length - zip.length))
     const signed = header.get(10000)?.[0]
@@ -151,7 +151,7 @@ const MAX_CRX_BYTES = 64 * 1024 * 1024
 // The one place the browser's zip comes from, at the pinned version: what it holds is a program this app runs.
 const CFT_DOWNLOADS = 'https://storage.googleapis.com/chrome-for-testing-public/'
 export const cftUrl = (version: string, platform: string): string => `${CFT_DOWNLOADS}${version}/${platform}/chrome-${platform}.zip`
-const tookTooLong = (e: unknown): unknown => (e instanceof Error && e.name === 'TimeoutError' ? new Error(L('O download demorou demais. Tentar de novo resolve.', 'The download took too long. Trying again fixes it.')) : e)
+const tookTooLong = (e: unknown): unknown => (e instanceof Error && e.name === 'TimeoutError' ? new Error(L('core.chromeAddons.downloadTookTooLongTrying')) : e)
 
 // Enough for the browser itself: its biggest file is a ~250 MB library, and the whole unzipped set is
 // under 800 MB. The caps are what zip.ts checks before it inflates anything.
@@ -174,7 +174,7 @@ async function download(fetcher: typeof fetch, url: string, to: string, want: st
   try {
     bump() // a server that never answers has stopped moving too
     const res = await fetcher(url, { signal: ctrl.signal, redirect: 'error' })
-    if (!res.ok || !res.body) throw new Error(L(`O download respondeu ${res.status}.`, `The download answered ${res.status}.`))
+    if (!res.ok || !res.body) throw new Error(L('core.chromeAddons.downloadAnsweredStatus', { status: res.status }))
     const total = Number(res.headers.get('content-length')) || 0
     mkdirSync(dirname(to), { recursive: true })
     const out = createWriteStream(part)
@@ -219,16 +219,16 @@ async function download(fetcher: typeof fetch, url: string, to: string, want: st
     } catch (e) {
       out.destroy()
       rmSync(part, { force: true })
-      if (writeError) throw new Error(L(`Não deu pra gravar no disco: ${writeError.message}`, `Couldn't write it to disk: ${writeError.message}`))
-      throw signal.aborted ? e : new Error(L('O download parou no meio. Tentar de novo resolve.', 'The download stopped halfway. Trying again fixes it.'))
+      if (writeError) throw new Error(L('core.chromeAddons.couldntWriteItToDiskMessage', { message: writeError.message }))
+      throw signal.aborted ? e : new Error(L('core.chromeAddons.downloadStoppedHalfwayTrying'))
     }
     if (total && received !== total) {
       rmSync(part, { force: true })
-      throw new Error(L('O download veio incompleto. Tentar de novo resolve.', 'The download came incomplete. Trying again fixes it.'))
+      throw new Error(L('core.chromeAddons.downloadCameIncompleteTrying'))
     }
     if (hash.digest('hex') !== want) {
       rmSync(part, { force: true })
-      throw new Error(L('O arquivo baixado não é o da versão fixada: foi recusado.', "The downloaded file isn't the pinned version: it was refused."))
+      throw new Error(L('core.chromeAddons.downloadedFileIsntThePinned'))
     }
     renameSync(part, to)
   } finally {
@@ -262,17 +262,14 @@ export function tune(dir: string, key: AddOn): string | undefined {
     try {
       text = readFileSync(file, 'utf8')
     } catch {
-      return L(`Ficou como veio da loja: ${edit.file} não está nesta versão.`, `Left as the store ships it: ${edit.file} isn’t in this version.`)
+      return L('core.chromeAddons.leftAsTheStoreShipsItFile', { file: edit.file })
     }
     const hits = text.split(edit.from).length - 1
     // An edit an earlier revision of this app already wrote: the folder is being set up again after the
     // list changed (revision 2 emptied the ad blocker's optimal list), and what this edit wants is there.
     if (hits === 0 && text.split(edit.to).length - 1 === 1) continue
     if (hits !== 1) {
-      return L(
-        `Ficou como veio da loja: a linha de ${edit.file} não é mais a mesma (${hits} iguais).`,
-        `Left as the store ships it: the line in ${edit.file} has moved (${hits} matches).`
-      )
+      return L('core.chromeAddons.leftAsTheStoreShipsItThe', { file: edit.file, hits })
     }
     writeFileSync(file, text.replace(edit.from, edit.to))
   }
@@ -350,7 +347,7 @@ export class AddOns {
   // The browser arrived but won't start on this computer (a library or a sandbox it needs): the lane goes
   // on in the browser it had, and the settings say why the extensions aren't in it.
   launchFailed(why: string): void {
-    this.browserError = L(`não abriu neste computador (${why})`, `it didn't open on this computer (${why})`)
+    this.browserError = L('core.chromeAddons.itDidntOpenOnThisComputer', { why })
     this.changed()
   }
 
@@ -482,12 +479,12 @@ export class AddOns {
     const base = `${RULES_REPO}${commit}/`
     const json = async (url: string): Promise<Record<string, unknown>> => {
       const res = await this.fetcher(url, { signal: AbortSignal.any([signal, AbortSignal.timeout(SMALL_FETCH_MS)]), redirect: 'error' })
-      if (!res.ok) throw new Error(L(`O GitHub respondeu ${res.status} para as regras de ${name}.`, `GitHub answered ${res.status} for ${name}'s rules.`))
+      if (!res.ok) throw new Error(L('core.chromeAddons.githubAnsweredStatusForName', { status: res.status, name }))
       const body = Buffer.from(await res.arrayBuffer())
-      if (body.length > MAX_RULE_BYTES) throw new Error(L(`As regras de ${name} vieram grandes demais.`, `${name}'s rules came too big.`))
+      if (body.length > MAX_RULE_BYTES) throw new Error(L('core.chromeAddons.nameSRulesCameTooBig', { name }))
       return JSON.parse(body.toString('utf8')) as Record<string, unknown>
     }
-    const refused = (): Error => new Error(L(`As regras de ${name} não são as da versão fixada: foram recusadas.`, `${name}'s rules aren't the pinned version: they were refused.`))
+    const refused = (): Error => new Error(L('core.chromeAddons.nameSRulesArentThePinned', { name }))
     try {
       const references = (await json(`${base}rules-list.json`))['references']
       if (!Array.isArray(references)) throw refused()
@@ -510,18 +507,18 @@ export class AddOns {
 
   private async fetchExtension(e: AddOnExtension, folder: string, signal: AbortSignal): Promise<void> {
     const pin = this.pins.extensions[e.key]
-    const tooBig = (): Error => new Error(L(`${e.name} veio grande demais.`, `${e.name} came too big.`))
+    const tooBig = (): Error => new Error(L('core.chromeAddons.nameCameTooBig', { name: e.name }))
     let crx: Buffer
     try {
       const res = await this.fetcher(pin.url, { signal: AbortSignal.any([signal, AbortSignal.timeout(SMALL_FETCH_MS)]), redirect: 'error' })
-      if (!res.ok) throw new Error(L(`A Chrome Web Store respondeu ${res.status} para ${e.name}.`, `The Chrome Web Store answered ${res.status} for ${e.name}.`))
+      if (!res.ok) throw new Error(L('core.chromeAddons.chromeWebStoreAnsweredStatus', { status: res.status, name: e.name }))
       if (Number(res.headers.get('content-length')) > MAX_CRX_BYTES) throw tooBig()
       crx = Buffer.from(await res.arrayBuffer())
     } catch (err) {
       throw tookTooLong(err)
     }
     if (crx.length > MAX_CRX_BYTES) throw tooBig()
-    if (sha256(crx) !== pin.sha256) throw new Error(L(`${e.name} não é a versão fixada (${pin.version}): o arquivo foi recusado.`, `${e.name} isn't the pinned version (${pin.version}): the file was refused.`))
+    if (sha256(crx) !== pin.sha256) throw new Error(L('core.chromeAddons.nameIsntThePinnedVersion', { name: e.name, version: pin.version }))
     const opened = this.openCrx(crx, e.id)
     const rules = e.key === 'consent' ? await this.fetchConsentRules(e.name, signal) : undefined
     const zip = zipFromBuffer(opened)
@@ -534,7 +531,7 @@ export class AddOns {
       } finally {
         zip.close()
       }
-      if (!existsSync(join(staging, 'manifest.json'))) throw new Error(L(`${e.name} veio sem o arquivo que o Chrome lê.`, `${e.name} came without the file Chrome reads.`))
+      if (!existsSync(join(staging, 'manifest.json'))) throw new Error(L('core.chromeAddons.nameCameWithoutTheFileChrome', { name: e.name }))
       // Set up before it is moved into place: a folder that appears without its stamp is one the next
       // start would edit again, and a half-written one is never what a lane loads.
       const note = tune(staging, e.key)
@@ -558,7 +555,7 @@ export class AddOns {
     for (const script of RULES_SCRIPTS) {
       const path = join(folder, script)
       const source = existsSync(path) ? readFileSync(path, 'utf8') : ''
-      if ((source.match(RULES_DEFAULT) ?? []).length !== 1) throw new Error(L(`Não deu pra fixar as regras de ${name}: o arquivo foi recusado.`, `Couldn't pin ${name}'s rules: the file was refused.`))
+      if ((source.match(RULES_DEFAULT) ?? []).length !== 1) throw new Error(L('core.chromeAddons.couldntPinNameSRulesTheFile', { name }))
       // Every mention, not only the default: its upgrade from an older list writes this address back.
       writeFileSync(path, source.replaceAll(`"${RULES_LIST}"`, `chrome.runtime.getURL("${file}")`))
     }
@@ -579,7 +576,7 @@ export class AddOns {
     const { version, sha256: hashes } = this.pins.browser
     const platform = cftPlatform(this.os, this.arch)
     const want = hashes[platform]
-    if (!want) throw new Error(L(`Não há Chrome for Testing fixado para ${platform}.`, `There's no pinned Chrome for Testing for ${platform}.`))
+    if (!want) throw new Error(L('core.chromeAddons.theresNoPinnedChromeForTesting', { platform }))
     const zipPath = join(this.dir, 'chrome-for-testing.zip')
     mkdirSync(this.dir, { recursive: true })
     await download(this.fetcher, cftUrl(version, platform), zipPath, want, signal, (received, total) => {
@@ -604,7 +601,7 @@ export class AddOns {
     const found = [join(root, ...tail), join(into, ...tail)].find((p) => existsSync(p))
     if (!found) {
       rmSync(into, { recursive: true, force: true })
-      throw new Error(L('O Chrome baixado veio sem o programa dentro.', 'The Chrome downloaded came without the program inside.'))
+      throw new Error(L('core.chromeAddons.chromeDownloadedCameWithout'))
     }
     if (this.os !== 'win32') chmodSync(found, 0o755) // a .zip keeps no permission bits: on a Mac and on Linux it must be runnable
     writeFileSync(join(this.dir, 'chrome-for-testing.json'), JSON.stringify({ version, sha256: want, bin: found, at: Date.now() }))

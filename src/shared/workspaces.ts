@@ -79,12 +79,12 @@ export function workspacePictureError(value: string): string | undefined {
   const picture = value.trim()
   if (!picture) return undefined // clearing goes back to the placeholder
   if (picture.length > (picture.startsWith('data:') ? PICTURE_MAX_CHARS : PICTURE_URL_MAX_CHARS))
-    return L('A imagem é grande demais para um workspace. Escolha uma menor.', 'That image is too big for a workspace. Pick a smaller one.')
+    return L('shared.workspaces.thatImageIsTooBigForAWorkspace')
   if (PICTURE_DATA_URL.test(picture)) {
     if (picture.startsWith('data:image/svg+xml;base64,')) {
       const svg = atob(picture.slice('data:image/svg+xml;base64,'.length))
       if (PICTURE_UNSAFE_SVG.test(svg))
-        return L('Esse SVG tem script ou HTML dentro, e uma imagem não pode ter.', 'That SVG carries a script or HTML inside, and a picture cannot.')
+        return L('shared.workspaces.thatSvgCarriesAScriptOrHtml')
     }
     return undefined
   }
@@ -95,7 +95,7 @@ export function workspacePictureError(value: string): string | undefined {
       // the message below names what is allowed
     }
   }
-  return L('Isso não é uma imagem (PNG, JPEG, WebP, GIF ou SVG) nem um endereço https.', 'That is not an image (PNG, JPEG, WebP, GIF or SVG) or an https address.')
+  return L('shared.workspaces.thatIsNotAnImagePngJpegWebp')
 }
 
 export function suggestWorkspaceCopyName(name: string, existing: string[]): string {

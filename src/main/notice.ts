@@ -124,8 +124,8 @@ export class Notices {
   test(): void {
     const win = this.ensure()
     const card = {
-      title: L('Notificação de teste', 'Test notification'),
-      body: L('É assim que os avisos chegam. Passe o ponteiro pra ela ficar.', 'This is how notifications arrive. Hover it to keep it.'),
+      title: L('main.notice.testNotification'),
+      body: L('main.notice.thisIsHowNotificationsArrive'),
       at: Date.now()
     }
     if (this.loaded) win.webContents.send('notice:push', card)

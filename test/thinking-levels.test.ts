@@ -4,8 +4,8 @@ import { Db } from '../src/core/db'
 import { settingsPatchError } from '../src/core/settings-patch'
 import { memoryEffort } from '../src/core/memory'
 import { routerEffort, routerTurn } from '../src/core/router'
-import { PROPOR_AJUSTE, proposalFrom } from '../src/core/tuca-help'
-import { PROPOR_AGENTE } from '../src/core/tuca'
+import { PROPOSE_AGENT_CHANGE, proposalFrom } from '../src/core/tuca-help'
+import { PROPOSE_AGENT } from '../src/core/tuca'
 import { EFFORTS, EFFORT_IDS, isEffort, type Agent } from '../src/shared/types'
 import { bootCore, type Client } from './helpers/core'
 
@@ -14,8 +14,8 @@ describe('one list of thinking levels', () => {
     expect(EFFORT_IDS).toEqual(['low', 'medium', 'high', 'xhigh'])
     expect(EFFORTS.map((e) => e.id)).toEqual(EFFORT_IDS)
     // The Tuca's two cards offer what the person's own pickers offer: no fifth name, none missing.
-    for (const tool of [PROPOR_AGENTE, PROPOR_AJUSTE]) {
-      const level = (tool.inputSchema.properties?.['esforco'] as { enum?: string[] } | undefined)?.enum
+    for (const tool of [PROPOSE_AGENT, PROPOSE_AGENT_CHANGE]) {
+      const level = (tool.inputSchema.properties?.['effort'] as { enum?: string[] } | undefined)?.enum
       expect(level).toEqual(EFFORT_IDS)
     }
   })
@@ -91,10 +91,10 @@ describe('setting an agent model carries its thinking level', () => {
   it('carries the level the Tuca proposes, and ignores one off the list', () => {
     const theo = agent('level-d')
     const ctx = { usable: () => true, connectors: [], conversations: [], agents: [theo] } as unknown as Parameters<typeof proposalFrom>[2]
-    const raised = proposalFrom('propor_ajuste', { agente: 'level-d', esforco: 'xhigh' }, ctx).proposal
+    const raised = proposalFrom(PROPOSE_AGENT_CHANGE.name, { agent: 'level-d', effort: 'xhigh' }, ctx).proposal
     expect(raised && 'changes' in raised ? raised.changes : undefined).toEqual({ effort: 'xhigh' })
     // The tool's schema already keeps a made-up name out; the code that reads the args must not take it either.
-    expect(proposalFrom('propor_ajuste', { agente: 'level-d', esforco: 'max' }, ctx).proposal).toBeUndefined()
-    expect(proposalFrom('propor_ajuste', { agente: 'level-d', esforco: 'high' }, ctx).proposal).toBeUndefined() // already high
+    expect(proposalFrom(PROPOSE_AGENT_CHANGE.name, { agent: 'level-d', effort: 'max' }, ctx).proposal).toBeUndefined()
+    expect(proposalFrom(PROPOSE_AGENT_CHANGE.name, { agent: 'level-d', effort: 'high' }, ctx).proposal).toBeUndefined() // already high
   })
 })

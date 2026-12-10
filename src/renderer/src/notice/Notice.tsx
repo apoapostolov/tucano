@@ -40,10 +40,10 @@ import { link, startFeed } from './feed'
 const RULES: NoticeRules = { mode: 'enhanced', on: true, act: true, seconds: NOTICE_SECONDS, hover: true, skin: 'system', stack: false }
 
 const KIND_LABEL: Record<NoticeCard['kind'], () => string> = {
-  approval: () => L('Aprovação', 'Approval'),
-  ask: () => L('Pergunta', 'Question'),
-  done: () => L('Pronto', 'Done'),
-  note: () => L('Aviso', 'Notice')
+  approval: () => L('ui.notice.notice.approval'),
+  ask: () => L('ui.notice.notice.question'),
+  done: () => L('ui.notice.notice.done'),
+  note: () => L('ui.notice.notice.notice')
 }
 
 function Glyph({ kind }: { kind: NoticeCard['kind'] }): ReactNode {
@@ -93,12 +93,12 @@ function HoldApprove({ onApprove }: { onApprove: () => void }): ReactNode {
   return (
     <button
       className={`btn btn--xs btn--primary nc__hold ${holding ? 'is-holding' : ''}`}
-      title={L('Segure pra aprovar', 'Hold to approve')}
+      title={L('ui.notice.notice.holdToApprove')}
       onPointerDown={() => setHolding(true)}
       onPointerUp={() => setHolding(false)}
       onPointerLeave={() => setHolding(false)}
     >
-      <span>{L('Aprovar', 'Approve')}</span>
+      <span>{L('ui.notice.notice.approve')}</span>
     </button>
   )
 }
@@ -147,7 +147,7 @@ export function CardView({ card, feed, full, open, act, onOpen, onClose, onDecid
           </span>
           <button
             className="nc__x"
-            aria-label={L('Fechar', 'Close')}
+            aria-label={L('ui.notice.notice.close')}
             onClick={(e) => {
               stop(e)
               onClose(card.id)
@@ -178,9 +178,9 @@ export function CardView({ card, feed, full, open, act, onOpen, onClose, onDecid
           <div className="ask__head">
             <span className="ask__badge">
               <Icon name="shield" size={13} />
-              {L('Esperando você', 'Waiting for you')}
+              {L('ui.notice.notice.waitingForYou')}
             </span>
-            {approval.highRisk && <span className="tag tag--danger">{L('alto risco', 'high risk')}</span>}
+            {approval.highRisk && <span className="tag tag--danger">{L('ui.notice.notice.highRisk')}</span>}
           </div>
           {/* Who asks and why are already the card's title and body: here is what it would do. */}
           <div className="approval__call">
@@ -199,21 +199,21 @@ export function CardView({ card, feed, full, open, act, onOpen, onClose, onDecid
               was about to fade. */}
           {card.preview ? (
             <button className="btn btn--xs btn--primary" onClick={() => onDecide(card, 'approved')}>
-              {L('Aprovar', 'Approve')}
+              {L('ui.notice.notice.approve')}
             </button>
           ) : (
             <HoldApprove onApprove={() => onDecide(card, 'approved')} />
           )}
           <button className="btn btn--xs" onClick={() => onDecide(card, 'refused')}>
-            {L('Recusar', 'Refuse')}
+            {L('ui.notice.notice.refuse')}
           </button>
           {!approval.highRisk && (
             <button
               className="btn btn--xs btn--ghost"
-              title={L('Aprovar e daqui pra frente sem pedir, sempre que for esta ferramenta', 'Approve, and from now on without asking, whenever it is this tool')}
+              title={L('ui.notice.notice.approveAndFromNowOnWithout')}
               onClick={() => onDecide(card, 'approved', true)}
             >
-              {L('Sempre permitir', 'Always allow')}
+              {L('ui.notice.notice.alwaysAllow')}
             </button>
           )}
         </div>
@@ -227,7 +227,7 @@ export function CardView({ card, feed, full, open, act, onOpen, onClose, onDecid
             questions={card.ask.decisions}
             saved={card.ask.answers}
             mode="answer"
-            badge={L('Esperando você', 'Waiting for you')}
+            badge={L('ui.notice.notice.waitingForYou')}
             {...(card.preview ? { onSend: () => onDecide(card, 'approved') } : {})}
           />
         </div>
@@ -517,7 +517,7 @@ export function NoticeWindow(): ReactNode {
           )}
           {focus && <CardView key={focus.id} card={focus} feed={feed} full open={open.has(focus.id)} act={rules.act} onOpen={openInApp} onClose={close} onDecide={decide} />}
           {deck.length > 1 && (
-            <span className="nc-deck__count" title={L(`${deck.length} avisos`, `${deck.length} notifications`)}>
+            <span className="nc-deck__count" title={L('ui.notice.notice.deckcountNotifications', { deckCount: deck.length })}>
               {deck.length}
             </span>
           )}

@@ -12,7 +12,7 @@ import { Icon } from './ui'
 const ACCEPT = 'image/png,image/jpeg,image/webp,image/gif,image/svg+xml'
 
 export function WorkspacePictureButton({ workspace, onOpen, disabled = false }: { workspace: WorkspaceSummary; onOpen: () => void; disabled?: boolean }): ReactNode {
-  const title = L(`Alterar a imagem de ${workspace.name}`, `Change ${workspace.name}'s picture`)
+  const title = L('ui.workspacePicture.changeNameSPicture', { name: workspace.name })
   return (
     <button type="button" className="workspace-picture__thumb" title={title} aria-label={title} disabled={disabled} onClick={onOpen}>
       <span className="workspace-picture__face">
@@ -31,8 +31,15 @@ export function WorkspacePicture({ workspace, value, onClose }: { workspace: Wor
   const file = useRef<HTMLInputElement>(null)
   const api = window.tucano.workspaces
 
+  // A main-process error arrives with Electron's `Error invoking remote method …` wrapper; the person
+  // needs the reason, not the transport it came on.
+  const notice = (e: unknown): void => {
+    const raw = e instanceof Error && e.message ? e.message : ''
+    const reason = raw.replace(/^Error invoking remote method '[^']+':\s*(?:Error:\s*)?/, '')
+    toast(reason || L('ui.workspacePicture.iCouldntUseThatImage'))
+  }
   const save = async (next: Promise<string> | string): Promise<void> => {
-    if (!api?.setPicture) return toast(L('Este app não pode mudar a imagem do workspace.', 'This app cannot change a workspace picture.'))
+    if (!api?.setPicture) return toast(L('ui.workspacePicture.thisAppCannotChangeAWorkspace'))
     setBusy(true)
     try {
       const chosen = await next
@@ -40,7 +47,7 @@ export function WorkspacePicture({ workspace, value, onClose }: { workspace: Wor
       setPicture(chosen)
       setAddress('')
     } catch (e) {
-      toast(e instanceof Error && e.message ? e.message : L('Não consegui usar essa imagem.', "I couldn't use that image."))
+      notice(e)
     } finally {
       setBusy(false)
     }
@@ -49,7 +56,7 @@ export function WorkspacePicture({ workspace, value, onClose }: { workspace: Wor
     if (picked) void save(iconFromFile(picked))
   }
   const paste = (from: File | null): void => {
-    if (!from) return toast(L('Não há imagem na área de transferência.', 'There is no image on the clipboard.'))
+    if (!from) return toast(L('ui.workspacePicture.thereIsNoImageOnTheClipboard'))
     void save(iconFromFile(from))
   }
   // The address check throws before it returns a value, so it goes through a promise to reach save's
@@ -68,11 +75,11 @@ export function WorkspacePicture({ workspace, value, onClose }: { workspace: Wor
         }
       }}
     >
-      <Modal key="picture" title={L('Imagem do workspace', 'Workspace picture')} onClose={onClose} className="workspace-picture">
+      <Modal key="picture" title={L('ui.workspacePicture.workspacePicture')} onClose={onClose} className="workspace-picture">
         <div className="workspace-picture__body">
-          <p className="muted small modal__lead">{L('A imagem aparece ao lado do nome deste workspace, só aqui.', 'The picture shows beside this workspace’s name, here only.')}</p>
+          <p className="muted small modal__lead">{L('ui.workspacePicture.pictureShowsBesideThisWorkspaces')}</p>
           <div className={`workspace-picture__placeholder ${picture ? 'has-picture' : ''}`}>
-            {picture ? <img src={picture} alt={L(`Imagem de ${workspace.name}`, `${workspace.name}'s picture`)} /> : <><Icon name="image" size={28} /><span>{L('Sem imagem', 'No picture')}</span></>}
+            {picture ? <img src={picture} alt={L('ui.workspacePicture.nameSPicture', { name: workspace.name })} /> : <><Icon name="image" size={28} /><span>{L('ui.workspacePicture.noPicture')}</span></>}
           </div>
           <div className="workspace-picture__actions">
             <input
@@ -86,21 +93,21 @@ export function WorkspacePicture({ workspace, value, onClose }: { workspace: Wor
                 fromFile(picked)
               }}
             />
-            <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={() => file.current?.click()}>{L('Escolher imagem', 'Choose image')}</button>
-            <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={() => void imageFromClipboard().then(paste)}>{L('Colar imagem', 'Paste image')}</button>
-            {picture && <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={() => void save('')}>{L('Usar o padrão', 'Use the default')}</button>}
+            <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={() => file.current?.click()}>{L('ui.workspacePicture.chooseImage')}</button>
+            <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={() => void imageFromClipboard().then(paste)}>{L('ui.workspacePicture.pasteImage')}</button>
+            {picture && <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={() => void save('')}>{L('ui.workspacePicture.useTheDefault')}</button>}
           </div>
           <label className="field">
-            <span className="field__label">{L('Endereço da imagem', 'Image address')}</span>
+            <span className="field__label">{L('ui.workspacePicture.imageAddress')}</span>
             <div className="row workspace-picture__url">
-              <input type="url" value={address} placeholder="https://" aria-label={L('Endereço da imagem', 'Image address')} onChange={(event) => setAddress(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !busy && address.trim()) { event.preventDefault(); fromAddress() } }} />
-              <button type="button" className="btn btn--ghost btn--sm" disabled={busy || !address.trim()} onClick={fromAddress}>{L('Adicionar', 'Add')}</button>
+              <input type="url" value={address} placeholder="https://" aria-label={L('ui.workspacePicture.imageAddress')} onChange={(event) => setAddress(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !busy && address.trim()) { event.preventDefault(); fromAddress() } }} />
+              <button type="button" className="btn btn--ghost btn--sm" disabled={busy || !address.trim()} onClick={fromAddress}>{L('ui.workspacePicture.add')}</button>
             </div>
           </label>
-          <p className="small muted">{L('PNG, JPEG, WebP, GIF ou SVG, escolhidos ou colados. Um endereço precisa começar em https://.', 'PNG, JPEG, WebP, GIF or SVG, picked or pasted. An address must start with https://.')}</p>
+          <p className="small muted">{L('ui.workspacePicture.pngJpegWebpGifOrSvgPicked2')}</p>
         </div>
         <footer className="modal__foot">
-          <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={onClose}>{L('Fechar', 'Close')}</button>
+          <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={onClose}>{L('ui.workspacePicture.close')}</button>
         </footer>
       </Modal>
     </div>

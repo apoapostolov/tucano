@@ -35,7 +35,7 @@ export class GrokDeviceLogin {
       engine: 'grok',
       account: accountId,
       kind: 'device',
-      lines: [L('Aguardando a autorização no xAI…', 'Waiting for authorization at xAI…')],
+      lines: [L('core.grokOauth.waitingForAuthorizationAt')],
       state: 'running'
     }
     this.currentScreen = screen
@@ -54,7 +54,7 @@ export class GrokDeviceLogin {
     if (this.timer) clearTimeout(this.timer)
     this.timer = undefined
     if (this.currentScreen?.state === 'running' && (!id || id === this.currentScreen.id)) {
-      this.currentScreen = { ...this.currentScreen, state: 'cancelled', error: L('A entrada foi interrompida.', 'Sign-in was stopped.') }
+      this.currentScreen = { ...this.currentScreen, state: 'cancelled', error: L('core.grokOauth.signInWasStopped') }
     }
   }
 
@@ -66,18 +66,18 @@ export class GrokDeviceLogin {
       const code = text(device, 'user_code') || text(device, 'usercode')
       const deviceCode = text(device, 'device_code') || text(device, 'device_auth_id')
       const verification = text(device, 'verification_uri')
-      if (!code || !deviceCode || !verification) throw new Error(L('A autorização por dispositivo não começou.', 'Device authorization could not start.'))
+      if (!code || !deviceCode || !verification) throw new Error(L('core.grokOauth.deviceAuthorizationCould'))
       const url = verification.replace(GAP, ACCOUNTS)
       const interval = Math.max(1, Math.min(30, number(device, 'interval') ?? 5)) * 1000
       const deadline = Date.now() + Math.max(60, Math.min(900, number(device, 'expires_in') ?? 900)) * 1000
       screen.code = code
       screen.url = url
-      screen.hint = L('Abra a página, entre na sua conta xAI e confirme o código abaixo. A janela termina sozinha quando ele for aceito.', 'Open the page, sign in to your xAI account and confirm the code below. This window finishes when it is accepted.')
-      screen.lines = [`${L('Página:', 'Page:')} ${url}`, `${L('Código:', 'Code:')} ${code}`]
+      screen.hint = L('core.grokOauth.openThePageSignInToYourXai')
+      screen.lines = [`${L('core.grokOauth.page')} ${url}`, `${L('core.grokOauth.code')} ${code}`]
 
       const poll = async (): Promise<void> => {
         if (this.currentScreen !== screen || screen.state !== 'running') return
-        if (Date.now() >= deadline) return this.fail(screen, L('A entrada expirou. Tente de novo.', 'Sign-in timed out. Try again.'))
+        if (Date.now() >= deadline) return this.fail(screen, L('core.grokOauth.signInTimedOutTryAgain'))
         try {
           const token = await post(tokenUrl, { client_id: CLIENT, device_code: deviceCode, grant_type: 'urn:ietf:params:oauth:grant-type:device_code' })
           if (text(token, 'access_token')) {
@@ -88,7 +88,7 @@ export class GrokDeviceLogin {
               account: name
             }))
             this.deps.done(accountId)
-            this.currentScreen = { ...screen, state: 'done', lines: [...screen.lines, L('Conta conectada.', 'Account connected.')] }
+            this.currentScreen = { ...screen, state: 'done', lines: [...screen.lines, L('core.grokOauth.accountConnected')] }
             return
           }
           const error = text(token, 'error')
@@ -99,8 +99,8 @@ export class GrokDeviceLogin {
           }
           if (error && error !== 'authorization_pending') {
             return this.fail(screen, error === 'access_denied' || error === 'expired_token'
-              ? L('A entrada foi recusada ou expirou. Tente de novo.', 'Sign-in was declined or expired. Try again.')
-              : L('A xAI não conseguiu concluir a entrada. Tente de novo.', 'xAI could not complete sign-in. Try again.'))
+              ? L('core.grokOauth.signInWasDeclinedOrExpired')
+              : L('core.grokOauth.xaiCouldNotCompleteSignIn'))
           }
         } catch (e) {
           return this.fail(screen, e instanceof Error ? e.message : String(e))
@@ -140,10 +140,10 @@ async function post(url: string, fields: Record<string, string>): Promise<unknow
     body: new URLSearchParams(fields).toString()
   })
   const body = await response.text()
-  if (!response.ok && ![400, 403, 404].includes(response.status)) throw new Error(L(`A entrada falhou (HTTP ${response.status}).`, `Sign-in failed (HTTP ${response.status}).`))
+  if (!response.ok && ![400, 403, 404].includes(response.status)) throw new Error(L('core.grokOauth.signInFailedHttpStatus', { status: response.status }))
   try {
     return JSON.parse(body) as unknown
   } catch {
-    throw new Error(L('O serviço de entrada respondeu de um jeito que não dá pra ler.', 'The sign-in service returned an unreadable response.'))
+    throw new Error(L('core.grokOauth.signInServiceReturnedAnUnreadable'))
   }
 }

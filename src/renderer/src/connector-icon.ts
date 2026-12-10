@@ -20,28 +20,28 @@ export const isIconData = (value?: string): boolean => !!value && value.startsWi
 // A file, ready to store: a 96 px PNG for a bitmap, the SVG itself for an SVG. A bitmap that does
 // not fit at one ceiling is redrawn smaller, so a noisy picture can still be kept.
 export async function iconFromFile(file: File): Promise<string> {
-  if (!file.type.startsWith('image/')) throw new Error(L('Escolha um arquivo de imagem.', 'Pick an image file.'))
-  if (file.size > MAX_FILE_BYTES) throw new Error(L('Essa imagem tem mais de 4 MB. Escolha uma menor.', 'That image is over 4 MB. Pick a smaller one.'))
+  if (!file.type.startsWith('image/')) throw new Error(L('ui.connectorIcon.pickAnImageFile'))
+  if (file.size > MAX_FILE_BYTES) throw new Error(L('ui.connectorIcon.thatImageIsOver4MbPickASmaller'))
   if (file.type === 'image/svg+xml') {
     const data = await svgIcon(file)
-    if (data.length > MAX_DATA_CHARS) throw new Error(L('A imagem ficou grande demais para um ícone. Escolha uma menor.', 'That image is too big for an icon. Pick a smaller one.'))
+    if (data.length > MAX_DATA_CHARS) throw new Error(L('ui.connectorIcon.thatImageIsTooBigForAnIcon'))
     return data
   }
   const data = await shrunkIcon(file)
-  if (data.length > MAX_DATA_CHARS) throw new Error(L('A imagem ficou grande demais para um ícone. Escolha uma menor.', 'That image is too big for an icon. Pick a smaller one.'))
+  if (data.length > MAX_DATA_CHARS) throw new Error(L('ui.connectorIcon.thatImageIsTooBigForAnIcon'))
   return data
 }
 
 // An image address is the second way in. The app allows https images only, and the core checks again.
 export function iconFromAddress(value: string): string {
   const url = value.trim()
-  if (url.length > MAX_URL_CHARS) throw new Error(L('Esse endereço é longo demais para um ícone.', 'That image address is too long for an icon.'))
+  if (url.length > MAX_URL_CHARS) throw new Error(L('ui.connectorIcon.thatImageAddressIsTooLong'))
   try {
     if (new URL(url).protocol === 'https:') return url
   } catch {
     // the message below names what is allowed
   }
-  throw new Error(L('O endereço da imagem precisa começar em https://.', 'The image address must start with https://.'))
+  throw new Error(L('ui.connectorIcon.imageAddressMustStartWith'))
 }
 
 // Base64 from the main process as the file the picker already knows how to shrink.
@@ -78,8 +78,8 @@ export async function imageFromClipboard(): Promise<File | null> {
 // business in a picture, so an SVG carrying any of them is refused before it reaches the database.
 async function svgIcon(file: File): Promise<string> {
   const text = await file.text()
-  if (!/<svg[\s>]/i.test(text)) throw new Error(L('Esse arquivo não parece um SVG.', "That file doesn't look like an SVG."))
-  if (SVG_UNSAFE.test(text)) throw new Error(L('Esse SVG tem script ou HTML dentro, e um ícone não pode ter.', 'That SVG carries a script or HTML inside, and an icon cannot.'))
+  if (!/<svg[\s>]/i.test(text)) throw new Error(L('ui.connectorIcon.thatFileDoesntLookLikeAn'))
+  if (SVG_UNSAFE.test(text)) throw new Error(L('ui.connectorIcon.thatSvgCarriesAScriptOrHtml'))
   return `data:image/svg+xml;base64,${utf8Base64(text)}`
 }
 
@@ -90,7 +90,7 @@ async function shrunkIcon(file: File): Promise<string> {
   try {
     bitmap = await createImageBitmap(file)
   } catch {
-    throw new Error(L('Não consegui ler essa imagem. Tente um PNG ou um JPEG.', "I couldn't read that image. Try a PNG or a JPEG."))
+    throw new Error(L('ui.connectorIcon.iCouldntReadThatImageTry'))
   }
   try {
     let smallest = ''
@@ -112,7 +112,7 @@ function drawBitmap(bitmap: ImageBitmap, ceiling: number): string {
   canvas.width = width
   canvas.height = height
   const ctx = canvas.getContext('2d')
-  if (!ctx) throw new Error(L('Não consegui preparar a imagem.', "I couldn't prepare the image."))
+  if (!ctx) throw new Error(L('ui.connectorIcon.iCouldntPrepareTheImage'))
   ctx.drawImage(bitmap, 0, 0, width, height)
   return canvas.toDataURL('image/png')
 }

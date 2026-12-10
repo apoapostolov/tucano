@@ -52,12 +52,12 @@ describe('settings ownership and visibility', () => {
     }
   })
 
-  it('leaves no Router section in the Models group or its search', () => {
+  it('keeps the Router section when it offers a choice of who reads the conversation', () => {
     const sections = settingsStructure(all)
-    expect(sections.map(section => section.id)).not.toContain('models-router')
-    expect(settingsTabStructure('modelos', sections).map(section => section.id)).not.toContain('models-router')
-    for (const term of ['Router', 'Router model', 'Who replies in channels']) {
-      expect(searchSettings(sections, term).map(hit => hit.section.id), term).not.toContain('models-router')
+    expect(sections.map(section => section.id)).toContain('models-router')
+    expect(settingsTabStructure('modelos', sections).map(section => section.id)).toContain('models-router')
+    for (const term of ['Modelo do roteador', 'Quem responde nos canais']) {
+      expect(searchSettings(sections, term).map(hit => hit.section.id), term).toContain('models-router')
     }
   })
 

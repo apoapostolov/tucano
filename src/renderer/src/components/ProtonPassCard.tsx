@@ -8,12 +8,12 @@ import { Icon } from './ui'
 
 const stateText = (state: string): string =>
   state === 'connected'
-    ? L('Conectado', 'Connected')
+    ? L('ui.protonPassCard.connected')
     : state === 'cli-missing'
-      ? L('Proton Pass não conectado: o pass-cli não está instalado', 'Proton Pass not connected: pass-cli is not installed')
+      ? L('ui.protonPassCard.protonPassNotConnectedPass')
       : state === 'expired'
-        ? L('Proton Pass não conectado: o token foi recusado ou expirou', 'Proton Pass not connected: the token was refused or expired')
-        : L('Proton Pass não conectado', 'Proton Pass not connected')
+        ? L('ui.protonPassCard.protonPassNotConnectedThe')
+        : L('ui.protonPassCard.protonPassNotConnected')
 
 export function ProtonPassCard(): ReactNode {
   // Unset is on in the core: only an explicit false turns the source off.
@@ -64,37 +64,34 @@ export function ProtonPassCard(): ReactNode {
     <Card
       title="Proton Pass"
       section="agents-proton-pass"
-      lead={L(
-        'O Cofre lê senhas do Proton Pass só quando um agente pede, com um token de acesso de IA guardado como segredo. Cada leitura é registrada no Proton Pass com o motivo; revogar o token lá tira o acesso aqui.',
-        'The Vault reads Proton Pass passwords only when an agent asks, using an AI access token kept as a secret. Each read is recorded in Proton Pass with its reason; revoking the token there removes access here.'
-      )}
+      lead={L('ui.protonPassCard.vaultReadsProtonPassPasswords')}
     >
       <div className="key-row">
         <Icon name="key" />
         <div className="grow">
-          <strong>{L('Ler Proton Pass pelo Cofre', 'Read Proton Pass through the Vault')}</strong>
+          <strong>{L('ui.protonPassCard.readProtonPassThroughThe')}</strong>
           <p className="muted small">{stateText(connection?.state ?? 'not-connected')}</p>
         </div>
-        <Toggle on={on} onChange={(v) => updateSettings({ protonPass: v })} label={L('Ler Proton Pass pelo Cofre', 'Read Proton Pass through the Vault')} />
+        <Toggle on={on} onChange={(v) => updateSettings({ protonPass: v })} label={L('ui.protonPassCard.readProtonPassThroughThe')} />
       </div>
-      {connection?.hint && <p className="muted small">{L('Token salvo', 'Saved token')}: {connection.hint}</p>}
+      {connection?.hint && <p className="muted small">{L('ui.protonPassCard.savedToken')}: {connection.hint}</p>}
       {missing && (
         <p className="muted small">
-          {L('Instale o pass-cli para usar esta conexão.', 'Install pass-cli to use this connection.')}{' '}
-          <a href="https://protonpass.github.io/pass-cli/" target="_blank" rel="noreferrer">{L('Instruções de instalação', 'Install pass-cli')}</a>
+          {L('ui.protonPassCard.installPassCliToUseThisConnection')}{' '}
+          <a href="https://protonpass.github.io/pass-cli/" target="_blank" rel="noreferrer">{L('ui.protonPassCard.installPassCli')}</a>
         </p>
       )}
       <form onSubmit={(e) => void save(e)} className="settings-form">
-        <Field label={L('Token de acesso de IA', 'AI access token')} hint={L('Aparece como •••• depois de salvar.', 'Shown as •••• after saving.')}>
-          <input ref={tokenRef} type="password" value={token} onChange={(e) => setToken(e.target.value)} placeholder={L('Cole um novo token para substituir o atual', 'Paste a new token to replace the saved one')} aria-label={L('Token de acesso de IA do Proton Pass', 'Proton Pass AI access token')} autoComplete="off" />
+        <Field label={L('ui.protonPassCard.aiAccessToken')} hint={L('ui.protonPassCard.shownAsAfterSaving')}>
+          <input ref={tokenRef} type="password" value={token} onChange={(e) => setToken(e.target.value)} placeholder={L('ui.protonPassCard.pasteANewTokenToReplaceThe')} aria-label={L('ui.protonPassCard.protonPassAiAccessToken')} autoComplete="off" />
         </Field>
-        <Field label={L('Cofre do Proton Pass', 'Proton Pass vault')}>
-          <input value={vault} onChange={(e) => setVault(e.target.value)} placeholder="Personal" aria-label={L('Cofre do Proton Pass', 'Proton Pass vault')} />
+        <Field label={L('ui.protonPassCard.protonPassVault')}>
+          <input value={vault} onChange={(e) => setVault(e.target.value)} placeholder="Personal" aria-label={L('ui.protonPassCard.protonPassVault')} />
         </Field>
         {error && <p className="field__error" role="status">{error}</p>}
         <div className="row row--end">
-          <button type="button" className="btn btn--ghost btn--sm" onClick={() => void check()}>{L('Verificar conexão', 'Check connection')}</button>
-          <button type="submit" className="btn btn--primary btn--sm" disabled={!token.trim()}>{L('Salvar token', 'Save token')}</button>
+          <button type="button" className="btn btn--ghost btn--sm" onClick={() => void check()}>{L('ui.protonPassCard.checkConnection')}</button>
+          <button type="submit" className="btn btn--primary btn--sm" disabled={!token.trim()}>{L('ui.protonPassCard.saveToken')}</button>
         </div>
       </form>
     </Card>

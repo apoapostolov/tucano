@@ -27,10 +27,10 @@ const drawerFor = (conversationId: string): DrawerMemory => {
 // the glyph's title, so the row has the room the Follow pill needs (the ended label was taking it).
 const endedAs = (status: string): { icon: IconName; tone: 'ok' | 'bad' | 'off'; said: string } =>
   status === 'done'
-    ? { icon: 'check', tone: 'ok', said: L('Concluída', 'Done') }
+    ? { icon: 'check', tone: 'ok', said: L('ui.workDrawer.done') }
     : status === 'failed' || status === 'limit_reached'
-      ? { icon: 'x', tone: 'bad', said: L('Falhou', 'Failed') }
-      : { icon: 'pause', tone: 'off', said: L('Interrompida', 'Stopped') }
+      ? { icon: 'x', tone: 'bad', said: L('ui.workDrawer.failed') }
+      : { icon: 'pause', tone: 'off', said: L('ui.workDrawer.stopped') }
 // What counts as ended: a reply waiting on a person (a question, an approval) is still in flight.
 const ENDED = ['done', 'stopped', 'interrupted', 'failed', 'limit_reached', 'paused']
 
@@ -101,7 +101,7 @@ function RowPrompt({ icon, label, title, aria, placeholder, onSend }: {
               if (e.key === 'Escape') close()
             }}
           />
-          <button type="button" className="icon-btn icon-btn--sm steps__ask-send" title={L('Enviar', 'Send')} aria-label={L('Enviar', 'Send')} disabled={!typed} onClick={go}>
+          <button type="button" className="icon-btn icon-btn--sm steps__ask-send" title={L('ui.workDrawer.send')} aria-label={L('ui.workDrawer.send')} disabled={!typed} onClick={go}>
             <Icon name="send" size={12} />
           </button>
         </div>
@@ -165,14 +165,14 @@ export function WorkDrawer({
   // The thread button's tooltip says which thread it opens, in that thread's own words.
   const into = (m: Message): string => {
     const root = threadRoot(m)
-    if (!root) return L('Abrir a thread desta resposta', 'Open this reply’s thread')
-    return L(`Abrir a thread: ${oneLine(root.text, 60) || 'sem texto'}`, `Open the thread: ${oneLine(root.text, 60) || 'no text'}`)
+    if (!root) return L('ui.workDrawer.openThisReplysThread')
+    return L('ui.workDrawer.openTheThreadNoText', { oneLine: oneLine(root.text, 60), hasOneLine: !!oneLine(root.text, 60) })
   }
   // What it says about a reply: the prompt it answers, not its own words.
   const asked = (m: Message): string => {
     const from = m.run?.replyTo ?? m.run?.routineAsk
     const mine = from ? messages.find((x) => x.id === from) : undefined
-    return oneLine(mine?.text ?? m.run?.work ?? '', 90) || L('Uma resposta', 'A reply')
+    return oneLine(mine?.text ?? m.run?.work ?? '', 90) || L('ui.workDrawer.reply')
   }
   const paint = (next: boolean): void => {
     remember.open = next
@@ -214,9 +214,9 @@ export function WorkDrawer({
   const finished = ended.map((id) => messages.find((m) => m.id === id)).filter((m): m is Message => !!m?.run && ENDED.includes(m.run.status))
   if (!running.length && !queued.length && !finished.length) return null
   const counts = [
-    running.length > 0 ? L(`${running.length} respondendo`, `${running.length} replying`) : '',
-    queued.length > 0 ? L(`${queued.length} na fila`, `${queued.length} queued`) : '',
-    finished.length > 0 ? L(`${finished.length} terminada${finished.length === 1 ? '' : 's'}`, `${finished.length} finished`) : ''
+    running.length > 0 ? L('ui.workDrawer.runningcountReplying', { runningCount: running.length }) : '',
+    queued.length > 0 ? L('ui.workDrawer.queuedcountQueued', { queuedCount: queued.length }) : '',
+    finished.length > 0 ? L('ui.workDrawer.finishedcountFinished', { finishedCount: finished.length }) : ''
   ]
     .filter((part) => part !== '')
     .join(' · ')
@@ -225,7 +225,7 @@ export function WorkDrawer({
       <button type="button" className="work-drawer__head" onClick={() => paint(!open)} aria-expanded={open}>
         <Icon name="layers" size={13} />
         <span className="work-drawer__count">{counts}</span>
-        <span className="work-drawer__more">{open ? L('Fechar', 'Close') : L('Ver', 'Show')}</span>
+        <span className="work-drawer__more">{open ? L('ui.workDrawer.close') : L('ui.workDrawer.show')}</span>
         <span className={`work-drawer__caret ${open ? 'is-open' : ''}`}>
           <Icon name="caret" size={12} />
         </span>
@@ -234,7 +234,7 @@ export function WorkDrawer({
         <div className="work-drawer__list">
           {running.map((m) => (
             <div className="work-row" key={m.id}>
-              <button type="button" className="work-row__go" onClick={() => onJump?.(m.id, m.threadId)} title={L('Ir para esta resposta', 'Go to this reply')}>
+              <button type="button" className="work-row__go" onClick={() => onJump?.(m.id, m.threadId)} title={L('ui.workDrawer.goToThisReply')}>
                 {m.run?.sessionName && <span className="work-row__name">{m.run.sessionName}</span>}
                 <span className="work-row__dot" aria-hidden />
                 <span className="work-row__text"><MarkdownSnippet text={asked(m)} /></span>
@@ -246,25 +246,25 @@ export function WorkDrawer({
               <div className="work-row__steer">
                 <RowPrompt
                   icon="pointer"
-                  label={L('Orientar', 'Steer')}
-                  title={L('Dizer como seguir, sem parar esta resposta', 'Say how to go on without stopping this reply')}
-                  aria={L('Orientação para esta resposta', 'A steer for this reply')}
-                  placeholder={L('Como ele deve seguir?', 'How should it go on?')}
+                  label={L('ui.workDrawer.steer')}
+                  title={L('ui.workDrawer.sayHowToGoOnWithoutStopping')}
+                  aria={L('ui.workDrawer.steerForThisReply')}
+                  placeholder={L('ui.workDrawer.howShouldItGoOn')}
                   onSend={(text) => void sendMessage(m.conversationId, text, [], m.threadId, [], 'steer', m.id)}
                 />
               </div>
               <button type="button"
                 className="icon-btn icon-btn--sm work-row__thread-btn"
                 title={into(m)}
-                aria-label={L('Abrir a thread desta resposta', 'Open this reply’s thread')}
+                aria-label={L('ui.workDrawer.openThisReplysThread')}
                 onClick={() => onThread?.(threadOf(m))}
               >
                 <Icon name="thread" size={12} />
               </button>
               <button type="button"
                 className={`icon-btn icon-btn--sm work-row__stop ${armed === `stop:${m.id}` ? 'is-armed' : ''}`}
-                title={armed === `stop:${m.id}` ? L('Clique de novo para parar', 'Click again to stop') : L('Parar esta resposta', 'Stop this reply')}
-                aria-label={L('Parar esta resposta', 'Stop this reply')}
+                title={armed === `stop:${m.id}` ? L('ui.workDrawer.clickAgainToStop') : L('ui.workDrawer.stopThisReply')}
+                aria-label={L('ui.workDrawer.stopThisReply')}
                 onClick={() => arm(`stop:${m.id}`, () => stopRun(m.id))}
                 onBlur={disarm}
                 onMouseLeave={disarm}
@@ -275,7 +275,7 @@ export function WorkDrawer({
           ))}
           {queued.length > 0 && (
             <>
-              <div className="work-drawer__group">{L('Na fila', 'Queued')}</div>
+              <div className="work-drawer__group">{L('ui.workDrawer.queued')}</div>
               {queued.map((m) => (
                 <div
                   className={`work-row work-row--queued ${over === m.id && dragged !== m.id ? 'is-over' : ''}`}
@@ -301,8 +301,8 @@ export function WorkDrawer({
                     role="button"
                     tabIndex={0}
                     draggable
-                    title={L('Arraste para mudar a ordem da fila', 'Drag to change the order of the queue')}
-                    aria-label={L('Mudar a ordem deste pedido na fila', 'Move this prompt in the queue')}
+                    title={L('ui.workDrawer.dragToChangeTheOrderOfThe')}
+                    aria-label={L('ui.workDrawer.moveThisPromptInTheQueue')}
                     onDragStart={(e: DragEvent<HTMLSpanElement>) => {
                       setDragged(m.id)
                       e.dataTransfer.effectAllowed = 'move'
@@ -322,15 +322,15 @@ export function WorkDrawer({
                   >
                     <Icon name="grip" size={11} />
                   </span>
-                  <button type="button" className="work-row__go" onClick={() => onJump?.(m.id, m.threadId)} title={L('Ir para este pedido', 'Go to this prompt')}>
+                  <button type="button" className="work-row__go" onClick={() => onJump?.(m.id, m.threadId)} title={L('ui.workDrawer.goToThisPrompt')}>
                     <Icon name="clock" size={11} />
                     {/* The heading above already says it is waiting: the row is the prompt alone. */}
-                    <span className="work-row__text"><MarkdownSnippet text={oneLine(m.text, 90) || L('sem texto', 'no text')} /></span>
+                    <span className="work-row__text"><MarkdownSnippet text={oneLine(m.text, 90) || L('ui.workDrawer.noText')} /></span>
                   </button>
                   <button type="button"
                     className="icon-btn icon-btn--sm work-row__thread-btn"
                     title={into(m)}
-                    aria-label={L('Abrir a thread deste pedido', 'Open this prompt’s thread')}
+                    aria-label={L('ui.workDrawer.openThisPromptsThread')}
                     onClick={() => onThread?.(threadOf(m))}
                   >
                     <Icon name="thread" size={12} />
@@ -339,8 +339,8 @@ export function WorkDrawer({
                       asking for it means (runs.ts, `startQueued`). */}
                   <button type="button"
                     className="icon-btn icon-btn--sm work-row__start"
-                    title={L('Começar este pedido agora', 'Start this prompt now')}
-                    aria-label={L('Começar este pedido agora', 'Start this prompt now')}
+                    title={L('ui.workDrawer.startThisPromptNow')}
+                    aria-label={L('ui.workDrawer.startThisPromptNow')}
                     onClick={() => startQueued(m.id)}
                   >
                     <Icon name="play" size={11} />
@@ -350,8 +350,8 @@ export function WorkDrawer({
                       The x sits at the row's end, where a running session carries its stop. */}
                   <button type="button"
                     className={`icon-btn icon-btn--sm work-row__drop ${armed === `drop:${m.id}` ? 'is-armed' : ''}`}
-                    title={armed === `drop:${m.id}` ? L('Clique de novo para tirar da fila', 'Click again to take it out') : L('Tirar este pedido da fila', 'Take this prompt out of the queue')}
-                    aria-label={L('Tirar este pedido da fila', 'Take this prompt out of the queue')}
+                    title={armed === `drop:${m.id}` ? L('ui.workDrawer.clickAgainToTakeItOut') : L('ui.workDrawer.takeThisPromptOutOfTheQueue')}
+                    aria-label={L('ui.workDrawer.takeThisPromptOutOfTheQueue')}
                     onClick={() => arm(`drop:${m.id}`, () => dropQueued(m.id))}
                     onBlur={disarm}
                     onMouseLeave={disarm}
@@ -364,7 +364,7 @@ export function WorkDrawer({
           )}
           {finished.length > 0 && (
             <>
-              <div className="work-drawer__group">{L('Terminadas', 'Finished')}</div>
+              <div className="work-drawer__group">{L('ui.workDrawer.finished')}</div>
               {finished.map((m) => {
                 const how = endedAs(m.run?.status ?? 'done')
                 // The core resumes only a reply that ended as done. A stopped, cut or failed one keeps
@@ -373,7 +373,7 @@ export function WorkDrawer({
                 const followable = m.run?.status === 'done'
                 return (
                   <div className="work-row work-row--done" key={m.id}>
-                    <button type="button" className="work-row__go" onClick={() => onJump?.(m.id, m.threadId)} title={L('Ir para esta resposta', 'Go to this reply')}>
+                    <button type="button" className="work-row__go" onClick={() => onJump?.(m.id, m.threadId)} title={L('ui.workDrawer.goToThisReply')}>
                       <span className={`work-row__state work-row__state--${how.tone}`} title={how.said}>
                         <Icon name={how.icon} size={11} />
                       </span>
@@ -386,10 +386,10 @@ export function WorkDrawer({
                       <div className="work-row__follow">
                         <RowPrompt
                           icon="down"
-                          label={L('Seguir', 'Follow')}
-                          title={L('Dizer como esta resposta segue agora', 'Say how this reply goes on now')}
-                          aria={L('O que mais esta resposta deve fazer', 'What more this reply should do')}
-                          placeholder={L('O que mais?', 'What next?')}
+                          label={L('ui.workDrawer.follow')}
+                          title={L('ui.workDrawer.sayHowThisReplyGoesOnNow')}
+                          aria={L('ui.workDrawer.whatMoreThisReplyShouldDo')}
+                          placeholder={L('ui.workDrawer.whatNext')}
                           onSend={(text) => void sendMessage(m.conversationId, text, [], m.threadId, [], 'steer', m.id)}
                         />
                       </div>
@@ -397,15 +397,15 @@ export function WorkDrawer({
                     <button type="button"
                       className="icon-btn icon-btn--sm work-row__thread-btn"
                       title={into(m)}
-                      aria-label={L('Abrir a thread desta resposta', 'Open this reply’s thread')}
+                      aria-label={L('ui.workDrawer.openThisReplysThread')}
                       onClick={() => onThread?.(threadOf(m))}
                     >
                       <Icon name="thread" size={12} />
                     </button>
                     <button type="button"
                       className={`icon-btn icon-btn--sm work-row__remove ${armed === `remove:${m.id}` ? 'is-armed' : ''}`}
-                      title={armed === `remove:${m.id}` ? L('Clique de novo para tirar', 'Click again to remove') : L('Tirar da lista', 'Remove from the list')}
-                      aria-label={L('Tirar da lista', 'Remove from the list')}
+                      title={armed === `remove:${m.id}` ? L('ui.workDrawer.clickAgainToRemove') : L('ui.workDrawer.removeFromTheList')}
+                      aria-label={L('ui.workDrawer.removeFromTheList')}
                       onClick={() => arm(`remove:${m.id}`, () => keep(remember.done.filter((x) => x !== m.id)))}
                       onBlur={disarm}
                       onMouseLeave={disarm}

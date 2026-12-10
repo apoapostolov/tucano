@@ -12,18 +12,12 @@ import type { Engine } from './engines/types'
 import { memoryEffort } from './memory'
 
 export const titleSystem = (): string =>
-  L(
-    'Você dá títulos curtos a pedidos de trabalho. Responda só com o título: de 2 a 6 palavras, na língua do pedido, sem aspas e sem ponto final. Diga o assunto, como o nome de uma tarefa num quadro (ex.: "Notas da versão 0.2.37", "App fecha ao arquivar agente"). Não ponha o nome de quem pediu nem de quem vai fazer. Toda mensagem ganha um título, mesmo uma pergunta ou um oi: nunca explique, nunca recuse.',
-    'You give short titles to work requests. Answer with the title only: 2 to 6 words, in the request’s language, no quotes and no closing period. Name the subject, like a task on a board (e.g. "Release notes for 0.2.37", "App crashes when archiving an agent"). Leave out who asked and who will do it. Every message gets a title, even a question or a hello: never explain, never refuse.'
-  )
+  L('core.titles.youGiveShortTitlesToWork')
 
 // What a session is called: the same job as a title, for the reply itself rather than the request that
 // started it. Its own model (Settings › Models › Session names), so the two can be picked apart.
 export const sessionNameSystem = (): string =>
-  L(
-    'Você dá nome a sessões de trabalho. Responda só com o nome: de 2 a 5 palavras, na língua do pedido, sem aspas e sem ponto final. Diga o que a sessão está fazendo, como o título de uma conversa (ex.: "Nomes das sessões", "Ícone do app no macOS"). Não ponha o nome de quem pediu nem de quem faz.',
-    'You name work sessions. Answer with the name only: 2 to 5 words, in the request’s language, no quotes and no closing period. Say what the session is doing, like a conversation’s title (e.g. "Session names", "App icon on macOS"). Leave out who asked and who will do it.'
-  )
+  L('core.titles.youNameWorkSessionsAnswer')
 
 const PROMPT_MAX = 1500
 

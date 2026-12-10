@@ -1,5 +1,5 @@
 // An extension reads every page it is on, what is typed there included, so a Cofre login must never reach a
-// page in a browser that carries one. This runs the real ChromeBrowsers and the real navegador_login over a
+// page in a browser that carries one. This runs the real ChromeBrowsers and the real browser_login over a
 // stand-in Chrome: a small program that speaks the DevTools pipe and writes down, for every process, whether
 // it was started with extensions and every text typed into it. It runs on any computer, with no Chrome.
 import { chmodSync, copyFileSync, existsSync, linkSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
@@ -101,7 +101,7 @@ describe('a Cofre login and the browser’s extensions', () => {
       me: () => 'Edu',
       logins: { loginSites: () => [SITE], loginFor: async () => ({ username: USERNAME, password: PASSWORD }) }
     })
-  const login = (browser: Browser) => browser.call(agent, 'navegador_login', { usuario: '#1', senha: '#2' }, ctx)
+  const login = (browser: Browser) => browser.call(agent, 'browser_login', { username: '#1', password: '#2' }, ctx)
 
   beforeEach(() => {
     setLang('en')

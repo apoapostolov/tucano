@@ -109,7 +109,7 @@ describe('the Wiki review count in the tab', () => {
     expect(tab().contains(count())).toBe(false)
     expect(count()?.parentElement).toBe(tab().parentElement)
     expect(count()?.tagName).toBe('BUTTON')
-    expect(document.querySelector('.wk-watch')).toBeNull()
+    expect(document.querySelector('.hub__tabs .wk-watch')).toBeNull()
   })
 
   it('hides the count on the other knowledge tabs', async () => {

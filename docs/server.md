@@ -101,7 +101,7 @@ npm run server -- pair 1440     # good for a day instead of 10 minutes (up to a 
 
 Open the first line on the phone (or show it as a QR code and point the Camera at it). The app trades the code for a key of its own, and the code stops working. The second line does the same for a browser. The same link opens it in the desktop app, in **Settings › Servers › Connect to a server**, which trades the code for a key of that computer's own. Once you're signed in, **Settings › People › Connect a phone** makes a code too, as a QR code, for whoever is signed in: each person connects their own phone, as themselves. Each phone has its own key; removing someone ends all of theirs. The app needs the server on HTTPS (a reverse proxy, below), or on `127.0.0.1` while testing.
 
-Someone you invite can also open the invite link in the app: it asks their name, and they're in.
+Someone you invite can also open the invite link in the app: one page shows the team, who invited them and their name already filled in, and they're in.
 
 ## Reaching it
 
@@ -160,6 +160,16 @@ To update Tucano, run `git pull && npm ci && npm run build && sudo systemctl res
 | `TUCANO_SYSTEM_CA` | on | Tucano trusts the system's root certificates (`/etc/ssl`) as well as Node's, for a network that inspects HTTPS; `0` turns that off |
 
 Once a browser has the cookie, the server answers only its own page: a page of another site (a sibling subdomain included) can't call it, and no site can show it inside a frame. Twenty wrong tokens from one address in ten minutes lock that address out for ten minutes.
+
+## WhatsApp's official API
+
+A number on Meta's official WhatsApp Cloud API needs Meta to reach Tucano when a message arrives. On a server with an `https://` `TUCANO_URL`, Meta calls the server itself at `<TUCANO_URL>/whatsapp/webhook`; anywhere else (the desktop, or a server without HTTPS) the calls come through the relay on tucano.sh, sealed for that Tucano as a routine's address from outside is.
+
+- When a number is added in **Settings › Phone**, Tucano checks its keys with Meta (the app secret too, sent as `appsecret_proof`), keeps the access token and the app secret encrypted, and tells Meta the webhook address and the verify token for that WhatsApp Business Account (`POST /<WABA ID>/subscribed_apps` with `override_callback_uri`). That address takes over the account's webhooks from any other integration while the number is in Tucano. Tucano then reads back where Meta delivers (`GET /<phone number ID>?fields=webhook_configuration`): an override set on the number itself comes first, and the screen says "Meta delivers elsewhere" until it is taken off. Removing the account's last number in Tucano puts the app's own callback back (`POST /<WABA ID>/subscribed_apps` with no body).
+- Your Meta app needs the WhatsApp product with its webhook fields subscribed to `messages`, and to `smb_message_echoes` for a number that is also on the WhatsApp Business app (coexistence; the field exists only for those numbers): that's how an answer the owner sends from the phone, or fixes or deletes there, pauses the agents in that conversation.
+- If Meta can't be told (the token lacks `whatsapp_business_management`, say), the number's screen shows the address and the verify token with copy buttons: paste them in the app's panel at Meta (WhatsApp › Configuration) and subscribe to the same fields.
+- **Replace keys** on the number's screen takes a new access token and/or app secret, checked with Meta the same way, and keeps the number, its rules and its conversations. If Meta's calls for a number keep arriving signed with another app secret, the screen says so.
+- Behind a reverse proxy, pass `/whatsapp/webhook` through to Tucano with no sign-in in front of it and without changing the body: each POST is signed with the app secret (`X-Hub-Signature-256`), and Tucano refuses an unsigned or wrongly signed one; only the app secrets of the numbers a body names are tried. A body over 1 MB is refused, and one address may call at most 600 times a minute.
 
 ## Traces with OpenTelemetry
 

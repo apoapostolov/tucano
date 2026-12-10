@@ -16,9 +16,9 @@ export type AvatarFinish = 'fluffy' | 'glass'
 export const AVATAR_FINISHES: readonly AvatarFinish[] = ['fluffy', 'glass']
 export type GrantLevel = 'none' | 'read' | 'read_write'
 export type ToolClass = 'read' | 'write' | 'sensitive'
-export type EngineId = 'claude' | 'codex' | 'opencode' | 'pi' | 'antigravity' | 'cursor' | 'grok' | 'cline' | 'hermes' | 'endpoint'
+export type EngineId = 'claude' | 'codex' | 'opencode' | 'pi' | 'antigravity' | 'cursor' | 'grok' | 'cline' | 'hermes' | 'endpoint' | 'copilot'
 export type Effort = 'low' | 'medium' | 'high' | 'xhigh'
-export type MemoryMode = 'auto' | 'approve' | 'read' // how an agent's `lembrar` calls land
+export type MemoryMode = 'auto' | 'approve' | 'read' // how an agent's `remember` calls land
 
 export interface Model {
   id: string // the value passed to the CLI's --model
@@ -259,7 +259,7 @@ export interface Receipt {
 
 export type RunStatus = 'working' | 'waiting_input' | 'waiting_approval' | 'done' | 'stopped' | 'limit_reached' | 'failed' | 'interrupted' | 'paused'
 
-// What the Tuca asks leave to do himself, when no one on the team does it (fazer_eu_mesmo, src/core/tuca-leave.ts):
+// What the Tuca asks leave to do himself, when no one on the team does it (do_it_myself, src/core/tuca-leave.ts):
 // on the reply whose question card asks it. `state`: how the person answered, once they did.
 export interface LeaveAsk {
   kind: string // the kind of thing, in a few words ("pesquisa de preços"): what "no need to ask again" holds for
@@ -287,7 +287,7 @@ export interface TucaLeave {
   at: number
 }
 
-// What the Tuca wrote for the people who make Tucano (propor_feedback). Never sent by him: the card opens
+// What the Tuca wrote for the people who make Tucano (propose_feedback). Never sent by him: the card opens
 // the "Enviar feedback" window with it, and the person sends it from there.
 export interface FeedbackDraft {
   kind: 'bug' | 'idea' | 'other'
@@ -317,6 +317,7 @@ export interface Run {
   approvalId?: string
   readService?: true // the Tuca read someone's service (an email, a file) in this reply: his commands after it wait for an ok
   outside?: boolean // it read something from outside (a connector's answer, a page, an app, the web, a trigger's event): what goes out after asks first, with the guard on
+  outsideChats?: string[] // with `outside`: all of it came from these WhatsApp conversations (chatKey), and nothing else from outside
   error?: string // what happened and what to do, for people (src/shared/errors.ts)
   errorDetail?: string // the raw text behind it (a CLI's stderr), shown folded
   depth?: number // 1 when a human message triggered it, +1 for each agent-to-agent hop
@@ -334,11 +335,11 @@ export interface Run {
   answerMessage?: string // the message that sent the decisions answered on the card (the agent reads it; the card shows it)
   answerTyped?: string // what that message had beyond them, written in the message box
   askedTo?: string // the person the question is for (unset with one person: whoever asked the agent)
-  memoryIds?: string[] // memories saved or proposed with `lembrar` in this reply
+  memoryIds?: string[] // memories saved or proposed with `remember` in this reply
   wikiChanges?: string[] // what the wiki's curator kept from this exchange (change packages)
   artifactIds?: string[] // files and screenshots shown in this reply
   services?: string[] // services started in this reply, by name, on the author's computer
-  routineIds?: string[] // routines scheduled or changed with `agendar_rotina` in this reply
+  routineIds?: string[] // routines scheduled or changed with `schedule_routine` in this reply
   browser?: boolean // used its browser in this reply (the message links to the live view)
   budget?: number // 'paused': the per-reply budget it reached, in counted tokens
   job?: string // the job it is part of: what a message set off, until it's done (src/core/jobs.ts)
@@ -349,10 +350,10 @@ export interface Run {
   sessionName?: string // what this reply's session is called, named once by a cheap model when it starts (src/core/titles.ts)
   task?: string // what this reply was asked beyond the conversation; kept only while it can be tried again or go on
   work?: string // the piece of work it counts toward, e.g. the issue "OAB-65" (spec §20)
-  result?: ResultCard // what this reply settled, as a card (entregar_resultado): a title, a few lines, what could come next
-  agentDraft?: AgentDraft // an agent the Tuca proposed with propor_agente, shown as a card
-  feedbackDraft?: FeedbackDraft // a bug or an idea for the people who make Tucano, written by the Tuca with propor_feedback: the person reviews and sends it
-  leave?: LeaveAsk // the Tuca's question on this reply asks leave to do something himself (fazer_eu_mesmo): what for, and how it was answered
+  result?: ResultCard // what this reply settled, as a card (deliver_result): a title, a few lines, what could come next
+  agentDraft?: AgentDraft // an agent the Tuca proposed with propose_agent, shown as a card
+  feedbackDraft?: FeedbackDraft // a bug or an idea for the people who make Tucano, written by the Tuca with propose_feedback: the person reviews and sends it
+  leave?: LeaveAsk // the Tuca's question on this reply asks leave to do something himself (do_it_myself): what for, and how it was answered
   inclusion?: { messageId: string; text: string; agentIds: string[]; by: string } // a person's @mention of agents outside the room: the approval card waits on Include or Skip
   proposal?: Proposal // what an agent proposed, from before a reply could hold several (read both with proposalsOf)
   proposals?: Proposal[] // what an agent proposed in this reply (changes to agents, routines, channels, teams), shown as a group of cards
@@ -375,7 +376,7 @@ export interface DelegationRef {
   rootId: string
   threadId?: string // the thread it is worked in, when it was asked inside another's (rootId is then the asking message)
   back?: 'result' // on the message that brought the answer back to where it was asked: shown folded there
-  private?: true // the agent going on by itself in its DM with `person` (seguir_na_dm): whoever can't open that DM sees only that
+  private?: true // the agent going on by itself in its DM with `person` (continue_in_dm): whoever can't open that DM sees only that
   person?: string
 }
 
@@ -423,7 +424,7 @@ export interface Delegation {
   lateTold?: boolean // whoever asked has heard it's past its deadline
   approval?: string // the approval its work last stopped on, shown with the request where it was asked from
   participants?: Participant[] // the doer and the silent witnesses named when it was asked
-  // The agent going on, by itself, in its DM with whoever asked (seguir_na_dm), for what needs that person's own
+  // The agent going on, by itself, in its DM with whoever asked (continue_in_dm), for what needs that person's own
   // account: nothing it writes there goes back to where it was asked, only a fixed line that it ended.
   private?: true
   createdAt: number
@@ -484,7 +485,7 @@ export const onlyAccessChanges = (c: AgentChanges): boolean => Object.keys(c).ev
 // inside the app (Settings.tucaApplyNow): that applies when his reply ends, and the card offers Desfazer. `appliedId`: the agent,
 // routine or channel it made or changed; `error`: why applying it didn't work.
 // A reply may hold several (a group under it, each applied on its own or all at once). `needs`: agents
-// proposed in the same reply (by name: propor_agente's card or a team's) that must exist first; a
+// proposed in the same reply (by name: propose_agent's card or a team's) that must exist first; a
 // routine for one has no agentId until then, and a channel adds them to `members`.
 export type Proposal = (
   | { kind: 'agent'; agentId: string; changes: AgentChanges; before?: AgentChanges; skills?: SkillAssignment[] } // before: those fields as they were; skills: which skills it starts/stops following
@@ -613,6 +614,7 @@ export interface Inbox {
   harness?: { name: string; text: string; at: number }[] // what my harnesses changed over MCP since I last looked ("Claude Code criou 3 agentes")
   documents?: InboxDoc[] // documents waiting for this person to approve
   docDates?: InboxDocDate[] // dates found in documents they look after, coming up
+  joined?: { personId: string; at: number; restored?: boolean }[] // whoever came in with an invite I made, in the last 14 days, until I dismiss it
 }
 
 // A Tuca card a member couldn't apply, sent to the admins: the card alone, not the DM it came from.
@@ -640,6 +642,7 @@ export interface Invite {
   id: string // the code's hash
   role: Exclude<Role, 'owner'>
   about: string
+  name?: string // whom it is for, as whoever made it wrote it: the invite page fills it in
   restore?: string // a removed person this brings back
   access?: PersonAccess // what whoever joins with it sees; unset: everything
   createdBy: string
@@ -647,6 +650,21 @@ export interface Invite {
   expiresAt: number
   usedAt?: number
   usedBy?: string
+}
+
+// What an invite's page shows before anyone comes in (src/server/people.ts), only for a code that
+// still lets someone in: the team, who invited, whom for, and who and what is already there.
+export interface InviteInfo {
+  team?: string // the company's name (workspaceLabel)
+  picture?: string // the team's picture, an inline image only
+  by?: string // whoever made the invite
+  name?: string // whom it is for: the name written on it, or the person it brings back
+  about?: string // what they do, as whoever invited wrote it
+  role?: Exclude<Role, 'owner'>
+  access?: 'all' | 'picked'
+  people?: { name: string; role: Role }[] // who is here already (a few)
+  agents?: { name: string; role: string; picture?: string; tuca?: true }[] // the agents they will see (a few), the Tuca first
+  leve?: boolean // whoever invited uses the Leve: the page speaks of colleagues and groups
 }
 
 // A person's own memories ("about me") live in this scope.
@@ -852,7 +870,11 @@ export interface Settings {
     seen?: string[] // the sidebar parts a mission brought that the person already opened (no "new" tag)
     channel?: string // the channel the introduction made, where the first message waits
     tour?: { done?: string[]; skipped?: boolean } // the marks over the real screens, once each
-    guest?: { by?: string } // someone just invited: their own short welcome first (who invited them)
+    // Someone who came in with an invite: who invited them (name and id), what they do, when, and
+    // whether the app already opened on their welcome from the Tuca (landed: once).
+    guest?: { by?: string; byId?: string; about?: string; at?: number; landed?: true }
+    teamNameSkipped?: true // "Agora não" to the team's name before the first invite (Completo): not asked again
+    loneCardHidden?: true // "Agora não" on the Leve's "Trabalhe com o seu time aqui": alone on a server on purpose
   }
   folded?: string[] // the ids of what I folded in the sidebar
   // Asks and Approvals out of the sidebar while nothing is waiting in them; unset: both always there
@@ -1101,7 +1123,8 @@ export const ENGINES: Record<EngineId, { label: string; cli: string; login: stri
   hermes: { label: 'Hermes', cli: 'hermes', login: 'hermes setup', install: 'curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash', min: '0.22.0', site: 'https://hermes-agent.nousresearch.com' },
   // No program to install: the app itself talks to an address in OpenAI's format (OpenRouter, OmniRoute,
   // Ollama, LM Studio, vLLM…) with a key, and runs each reply's tools itself (src/core/engines/endpoint.ts).
-  endpoint: { label: 'Endpoint', cli: '', login: '', install: '', site: 'https://openrouter.ai' }
+  endpoint: { label: 'Endpoint', cli: '', login: '', install: '', site: 'https://openrouter.ai' },
+  copilot: { label: 'GitHub Copilot', cli: 'copilot', login: 'copilot login', install: 'npm install -g @github/copilot', site: 'https://github.com/features/copilot/cli' }
 }
 export const ENGINE_IDS = Object.keys(ENGINES) as EngineId[]
 
@@ -1138,35 +1161,35 @@ export type LoginKey = (typeof LOGIN_KEYS)[number]
 export const startsPicked = (st: EngineStatus): boolean => !st.soon && st.loggedIn
 
 // Hints and labels read the language when shown (getters), so a list made once still switches.
-const model = (id: string, engine: EngineId, label: string, pt: string, en: string): Model => ({
+const model = (id: string, engine: EngineId, label: string, hint: string): Model => ({
   id,
   engine,
   label,
   get hint() {
-    return L(pt, en)
+    return L(hint)
   }
 })
 
 export const MODELS: Model[] = [
-  model('sonnet', 'claude', 'Sonnet', 'Bom pra maioria', 'Good for most things'),
-  model('opus', 'claude', 'Opus', 'Tarefas longas e difíceis', 'Long, hard tasks'),
-  model('fable', 'claude', 'Fable', 'O mais capaz, pros problemas mais difíceis', 'The most capable, for the hardest problems'),
-  model('haiku', 'claude', 'Haiku', 'Rápido, gasta pouco do plano', 'Fast, uses little of the plan'),
-  model('gpt-5.6-luna', 'codex', 'GPT-5.6 Luna', 'Bom pra maioria', 'Good for most things'),
-  model('gpt-5.6-terra', 'codex', 'GPT-5.6 Terra', 'Problemas difíceis', 'Hard problems'),
-  model('gpt-5.6-sol', 'codex', 'GPT-5.6 Sol', 'O mais capaz, mais lento', 'The most capable, slower')
+  model('sonnet', 'claude', 'Sonnet', 'shared.types.modelHint.sonnet'),
+  model('opus', 'claude', 'Opus', 'shared.types.modelHint.opus'),
+  model('fable', 'claude', 'Fable', 'shared.types.modelHint.fable'),
+  model('haiku', 'claude', 'Haiku', 'shared.types.modelHint.haiku'),
+  model('gpt-5.6-luna', 'codex', 'GPT-5.6 Luna', 'shared.types.modelHint.gpt56Luna'),
+  model('gpt-5.6-terra', 'codex', 'GPT-5.6 Terra', 'shared.types.modelHint.gpt56Terra'),
+  model('gpt-5.6-sol', 'codex', 'GPT-5.6 Sol', 'shared.types.modelHint.gpt56Sol')
 ]
 
-const effort = (id: Effort, pt: string, en: string): { id: Effort; label: string } => ({
+const effort = (id: Effort, label: string): { id: Effort; label: string } => ({
   id,
   get label() {
-    return L(pt, en)
+    return L(label)
   }
 })
 
 // The thinking levels, in one list everywhere they're picked (an agent's page, Settings → Models,
 // what the Tuca proposes): the same four names, the same order.
-export const EFFORTS: { id: Effort; label: string }[] = [effort('low', 'Baixo', 'Low'), effort('medium', 'Médio', 'Medium'), effort('high', 'Alto', 'High'), effort('xhigh', 'Máximo', 'Max')]
+export const EFFORTS: { id: Effort; label: string }[] = [effort('low', 'shared.types.effort.low'), effort('medium', 'shared.types.effort.medium'), effort('high', 'shared.types.effort.high'), effort('xhigh', 'shared.types.effort.xhigh')]
 export const EFFORT_IDS: Effort[] = EFFORTS.map((e) => e.id)
 export const isEffort = (v: unknown): v is Effort => EFFORTS.some((e) => e.id === v)
 
@@ -1192,7 +1215,7 @@ export const modelInfo = (id: string): Model | undefined => {
   const engine = ENGINE_IDS.find((e) => id.startsWith(`${e}:`))
   if (!engine) return undefined
   const name = id.slice(engine.length + 1).trim()
-  return { id: name, engine, label: name, hint: L('Nome próprio', 'Custom name') }
+  return { id: name, engine, label: name, hint: L('shared.types.customName') }
 }
 
 export interface ConnectorTool {
@@ -1273,20 +1296,20 @@ export type ApprovalState = 'pending' | 'approved' | 'refused' | 'expired'
 // while the call is on its way, so a card can say "approved, waiting" without inventing a result.
 export type ApprovalResult = 'done' | 'error' | 'not_run'
 
-// The approval an agent asks with pedir_acesso: a grant, not a tool call.
-export const ACCESS_REQUEST = 'pedir_acesso'
+// The approval an agent asks with request_access: a grant, not a tool call.
+export const ACCESS_REQUEST = 'request_access'
 
-// An agent asking a person to connect their own account on a connector that is each person's (pedir_conta):
-// an approval on that connector whose tool is LIGAR_CONTA and whose `account` is that person. No one says yes
+// An agent asking a person to connect their own account on a connector that is each person's (request_account):
+// an approval on that connector whose tool is CONNECT_ACCOUNT and whose `account` is that person. No one says yes
 // to it: it is settled when their account there connects, or refused ("not now") by them.
-export const PEDIR_CONTA = 'pedir_conta'
-export const LIGAR_CONTA = 'ligar_conta'
+export const REQUEST_ACCOUNT = 'request_account'
+export const CONNECT_ACCOUNT = 'connect_account'
 
 // The tool an agent carries on with in its DM with whoever asked, from a conversation other people read, when
 // what was asked needs that person's own account. It leaves a private request (Delegation.private).
-export const SEGUIR_NA_DM = 'seguir_na_dm'
+export const CONTINUE_IN_DM = 'continue_in_dm'
 
-// A result an agent hands over as a card (entregar_resultado, src/core/result-card.ts): what was settled,
+// A result an agent hands over as a card (deliver_result, src/core/result-card.ts): what was settled,
 // in a few lines a person reads at a glance, and what they might want next. A click on one of those
 // sends it as their message, in the same conversation.
 export interface ResultCard {
@@ -1361,7 +1384,7 @@ export const CODE_SPANS = /(`{3,}|~{3,})[\s\S]*?(?:\1|$)|`[^`\n]*`/g
 
 // How much of each memory scope goes in every prompt, in characters. The most
 // recently confirmed fill it; the older ones past it aren't lost: agents search
-// them with buscar_memorias, offered only while some memory is past the budget.
+// them with search_memories, offered only while some memory is past the budget.
 export const MEMORY_PROMPT_BUDGET = 8_000
 export function splitForPrompt(active: Memory[]): { prompt: Memory[]; searchable: Memory[] } {
   const sorted = [...active].sort((a, b) => b.confirmedAt - a.confirmedAt)
@@ -1510,7 +1533,7 @@ export interface Routine {
   nextAt?: number // undefined while off
   lastAt?: number
   lastMessageId?: string // the agent's reply in the last run
-  createdBy?: string // the agent that scheduled it with `agendar_rotina`; undefined when I did
+  createdBy?: string // the agent that scheduled it with `schedule_routine`; undefined when I did
   createdAt: number
   scope?: 'me' | 'channel' // a person's own (unset), or the team's: admins make those, and they notify only who watches
   owner?: string // the person a 'me' routine belongs to, runs for and notifies
@@ -1527,12 +1550,10 @@ export interface RoutineRun {
   event?: { source: string; title: string } // what triggered it, when not the clock
 }
 
-const DAY_LONG = (): string[] => (lang() === 'en' ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] : ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'])
-const DAY_SHORT = (): string[] => (lang() === 'en' ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'])
-const EVERY_DAY = (): string[] =>
-  lang() === 'en'
-    ? ['Every Sunday', 'Every Monday', 'Every Tuesday', 'Every Wednesday', 'Every Thursday', 'Every Friday', 'Every Saturday']
-    : ['Todo domingo', 'Toda segunda', 'Toda terça', 'Toda quarta', 'Toda quinta', 'Toda sexta', 'Todo sábado']
+// Sunday first, seven names separated by commas in each catalog.
+const DAY_LONG = (): string[] => L('shared.types.dayNames').split(',')
+const DAY_SHORT = (): string[] => L('shared.types.dayShortNames').split(',')
+const EVERY_DAY = (): string[] => L('shared.types.everyDayNames').split(',')
 
 export const validTime = (t: string): boolean => /^([01]\d|2[0-3]):[0-5]\d$/.test(t)
 
@@ -1602,16 +1623,19 @@ const ordinal = (n: number): string => `${n}${n % 10 === 1 && n !== 11 ? 'st' : 
 
 export function describeSchedule(s: Schedule): string {
   const days = [...new Set(s.days)].sort()
-  const and = L(' e ', ' and ')
-  const one = (t: string): string => L(t.replace(/^0(\d)/, '$1').replace(':00', 'h'), t.replace(/^0(\d)/, '$1'))
+  const and = L('shared.types.and')
+  const one = (t: string): string => {
+    const [hour = '', minutes = ''] = t.replace(/^0(\d)/, '$1').split(':')
+    return L('shared.types.hour', { hour, minutes })
+  }
   const hour = (s.date === undefined && !s.once ? timesOf(s) : [s.time]).map(one).join(', ').replace(/, ([^,]+)$/, `${and}$1`)
   const when =
     days.length === 7
-      ? L('Todo dia', 'Every day')
+      ? L('shared.types.everyDay')
       : days.join() === '1,2,3,4,5'
-        ? L('Seg a sex', 'Weekdays')
+        ? L('shared.types.weekdays')
         : days.join() === '0,6'
-          ? L('Fim de semana', 'Weekends')
+          ? L('shared.types.weekends')
           : days.length === 1
             ? EVERY_DAY()[days[0]!]
             : days
@@ -1621,11 +1645,11 @@ export function describeSchedule(s: Schedule): string {
                 .replace(/^./, (c) => c.toUpperCase())
   if (s.date !== undefined && validDate(s.date)) {
     const day = new Date(dateAt(s.date, '12:00')).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short', ...(Number(s.date.slice(0, 4)) !== new Date().getFullYear() ? { year: 'numeric' } : {}) }).replace(/\./g, '')
-    return L(`Uma vez, ${day} às ${hour}`, `Once, ${day} at ${hour}`)
+    return L('shared.types.onceDayAtHour', { day, hour })
   }
-  if (s.monthDay !== undefined) return L(`Todo dia ${s.monthDay} do mês às ${hour}`, `Every month on the ${ordinal(s.monthDay)} at ${hour}`)
-  if (s.once) return days.length === 7 ? L(`Uma vez, às ${hour}`, `Once, at ${hour}`) : L(`Uma vez, ${days.map((d) => DAY_LONG()[d]).join(' ou ')} às ${hour}`, `Once, ${days.map((d) => DAY_LONG()[d]).join(' or ')} at ${hour}`)
-  return L(`${when} às ${hour}`, `${when} at ${hour}`)
+  if (s.monthDay !== undefined) return L('shared.types.everyMonthOnTheOrdinalAt', { monthDay: s.monthDay, hour, ordinal: ordinal(s.monthDay) })
+  if (s.once) return days.length === 7 ? L('shared.types.onceAtHour', { hour }) : L('shared.types.onceDays2AtHour', { days: days.map((d) => DAY_LONG()[d]).join(' ou '), hour, days2: days.map((d) => DAY_LONG()[d]).join(' or ') })
+  return L('shared.types.whenAtHour', { when, hour })
 }
 
 // ---------- skills (spec §18) ----------
@@ -1658,7 +1682,7 @@ export interface NodeInfo {
 // One call the server made on this computer as a node, kept here for the owner to read (newest first).
 export interface NodeLogEntry {
   at: number // when it started (ms)
-  tool: string // node_bash, node_read_file, navegador_clicar, premiere_pro__export…
+  tool: string // node_bash, node_read_file, browser_click, premiere_pro__export…
   summary: string // the command, the path, or the arguments, cut short and with secrets masked
   ok: boolean
   ms: number
@@ -1700,7 +1724,7 @@ export interface SkillAssignment {
 // agent page doesn't let it be unticked (the last one keeps it in the library); archiving it is the way out.
 export const lastFollower = (k: { agents: string[] }, agentId: string): boolean => k.agents.length === 1 && k.agents[0] === agentId
 export const lastFollowerError = (agent: string, skill: string): string =>
-  L(`Só ${agent} segue a skill “${skill}”. Tirar ${agent} dela faria todo o time seguir: pra parar de usar, arquive a skill em Skills.`, `Only ${agent} follows the skill “${skill}”. Taking ${agent} off would make the whole team follow it: to stop using it, archive the skill in Skills.`)
+  L('shared.types.onlyAgentFollowsTheSkill', { agent, skill })
 
 // The `agents` list a skill gets once this agent follows it (on) or no longer follows it (off),
 // exactly as the agent page computes it (src/renderer/src/components/Pages.tsx, AgentSkills.toggle).

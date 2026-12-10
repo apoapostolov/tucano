@@ -50,7 +50,7 @@ export function teamUpName(guests: { handle: string }[], taken: (name: string) =
   return `${base}-${Date.now()}`
 }
 
-export const teamUpTopic = (by: string, source: string): string => L(`Aberto por ${by}, vindo de ${source}`, `Opened by ${by}, from ${source}`)
+export const teamUpTopic = (by: string, source: string): string => L('core.teamUp.openedByByFromSource', { by, source })
 
 export interface Carried {
   name: string
@@ -80,11 +80,11 @@ export function pickCarried(messages: Carried[]): { kept: Carried[]; left: numbe
 export function carriedText(opts: { by: string; guests: string[]; source: string; messages: Carried[] }): string {
   const { by, guests, source, messages } = opts
   const { kept, left } = pickCarried(messages)
-  const names = guests.join(L(' e ', ' and '))
-  const head = L(`Trouxe para cá o que já foi feito em ${source} e chamei ${names}.`, `I brought over what was already done in ${source} and called ${names} in.`)
+  const names = guests.join(L('core.teamUp.and'))
+  const head = L('core.teamUp.iBroughtOverWhatWasAlready', { source, names })
   const body = kept.map((m) => `**${m.name}** · ${m.text}`).join('\n\n')
-  const more = left > 0 ? L(`\n\n_(mais ${left} mensagem${left === 1 ? '' : 's'} antes destas, em ${source})_`, `\n\n_(and ${left} message${left === 1 ? '' : 's'} before these, in ${source})_`) : ''
-  return L(`${head}\n\n— ${source} —\n\n${body}${more}`, `${head}\n\n— ${source} —\n\n${body}${more}`)
+  const more = left > 0 ? L('core.teamUp.andLeftMessagesBeforeThese', { left, source }) : ''
+  return L('core.teamUp.headSourceBodyMore', { head, source, body, more })
 }
 
 // A private audience passes from a private DM into the room and from one room into the next.

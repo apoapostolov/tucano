@@ -91,6 +91,11 @@ export const SHAPES: Record<Method, Record<string, string>> = {
   setConnectorTimeout: { id: 's', timeoutSeconds: 'n|null' },
   connectMyAccount: { id: 's', approval: 's?' },
   setMyConnectorToken: { id: 's', token: 's', approval: 's?' },
+  githubSignInStart: {},
+  githubSignInCheck: { attempt: 's' },
+  addGitHubConnector: { attempt: 's' },
+  setConnectorGitHub: { id: 's', attempt: 's' },
+  setMyConnectorGitHub: { id: 's', attempt: 's', approval: 's?' },
   disconnectMyAccount: { id: 's' },
   connectorCatalog: {},
   addCatalogConnector: { id: 's', values: 'o?' },
@@ -164,6 +169,18 @@ export const SHAPES: Record<Method, Record<string, string>> = {
   checkTrigger: { trigger: 'o' },
   setTelegramToken: { token: 's|null' },
   unpairTelegram: {},
+  whatsappState: {},
+  whatsappAdd: { number: 'o' },
+  whatsappUpdate: { id: 's', name: 's?', description: 's?', settings: 'o?' },
+  whatsappRemove: { id: 's' },
+  whatsappConnect: { id: 's', phone: 's?' },
+  whatsappDisconnect: { id: 's' },
+  whatsappChats: { id: 's', q: 's?' },
+  whatsappSetAccess: { id: 's', access: 'a' },
+  whatsappHistory: { id: 's', chat: 's' },
+  whatsappTemplates: { id: 's', fresh: 'b?' },
+  whatsappSubscribe: { id: 's' },
+  whatsappReplaceKeys: { id: 's', token: 's?', appSecret: 's?' },
   exportTeam: {},
   importTeam: { text: 's' },
   importAgents: { path: 's?', data: 's?' },
@@ -258,8 +275,9 @@ export const SHAPES: Record<Method, Record<string, string>> = {
   setMyName: { name: 's', about: 's?' },
   setMyPicture: { picture: 's?' },
   setDelegation: { to: 's|null', until: 'n?' },
-  createInvite: { role: 's', about: 's?', restore: 's?', access: 'o?' },
+  createInvite: { role: 's', about: 's?', name: 's?', restore: 's?', access: 'o?' },
   revokeInvite: { id: 's' },
+  renewInvite: { id: 's' },
   listInvites: {},
   removedPeople: {},
   myDevices: {},
@@ -271,6 +289,7 @@ export const SHAPES: Record<Method, Record<string, string>> = {
   mcpInfo: {},
   connectHarness: { harness: '[claude,codex,cursor,opencode]', replace: 'b?' },
   harnessNoticeSeen: {},
+  joinedNoticeSeen: { personId: 's' },
   removePerson: { id: 's' },
   setRole: { id: 's', role: 's' },
   setPersonAccess: { id: 's', access: 'o' },
@@ -323,7 +342,7 @@ export function paramsError(method: Method, params: unknown): string | undefined
   return undefined
 }
 
-const invalid = (field: string): string => L(`Pedido inválido (${field}).`, `Invalid request (${field}).`)
+const invalid = (field: string): string => L('shared.rpcShapes.invalidRequestField', { field })
 
 // How long a text each method takes, by field (characters). Beyond it, the call is refused at the
 // door: nothing anyone sends keeps the core busy for long. A file comes as base64 (4 characters per 3 bytes).
@@ -341,11 +360,21 @@ export const LIMITS: Partial<Record<Method, Record<string, number>>> = {
   createChannel: { name: 200, label: 200, topic: 500 },
   setMyName: { name: 500, about: 5_000 },
   setMyPicture: { picture: 40_000 },
-  createInvite: { about: 5_000 },
+  createInvite: { about: 5_000, name: 200 },
   editSummary: { text: 20_000 },
   editThreadSummary: { text: 20_000 },
   addMemory: { text: 5_000 },
   editMemory: { text: 5_000 },
+  whatsappUpdate: { id: 100, name: 500, description: 5_000 },
+  whatsappRemove: { id: 100 },
+  whatsappConnect: { id: 100, phone: 40 },
+  whatsappDisconnect: { id: 100 },
+  whatsappChats: { id: 100, q: 200 },
+  whatsappSetAccess: { id: 100 },
+  whatsappHistory: { id: 100, chat: 200 },
+  whatsappTemplates: { id: 100 },
+  whatsappSubscribe: { id: 100 },
+  whatsappReplaceKeys: { id: 100, token: 2_000, appSecret: 200 },
   wikiSave: { title: 200, body: MB, rename: 200 },
   wikiAddNote: { text: MB, title: 200 },
   wikiAddFile: { name: 300, data: MAX_WIKI_FILE_B64 },
@@ -375,7 +404,7 @@ export function limitError(method: Method, params: unknown): string | undefined 
   if (!limits || !params || typeof params !== 'object') return undefined
   for (const [key, max] of Object.entries(limits)) {
     const v = (params as Record<string, unknown>)[key]
-    if (typeof v === 'string' && v.length > max) return key === 'data' ? L(`Arquivo grande demais (até ${MAX_WIKI_FILE / 1024 / 1024} MB).`, `File too big (up to ${MAX_WIKI_FILE / 1024 / 1024} MB).`) : L(`Texto grande demais (${key}: até ${max.toLocaleString('pt-BR')} caracteres).`, `Text too big (${key}: up to ${max.toLocaleString('en-US')} characters).`)
+    if (typeof v === 'string' && v.length > max) return key === 'data' ? L('shared.rpcShapes.fileTooBigUpToMaxwikifile', { maxWikiFile: MAX_WIKI_FILE / 1024 / 1024 }) : L('shared.rpcShapes.textTooBigKeyUpToMax2Characters', { key, max: max.toLocaleString('pt-BR'), max2: max.toLocaleString('en-US') })
   }
   return undefined
 }

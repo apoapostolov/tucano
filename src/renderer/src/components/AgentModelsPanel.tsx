@@ -40,15 +40,15 @@ export function AgentModelsPanel(): ReactNode {
       setResult(
         count
           ? !main && reserve
-            ? L(`Modelo reserva atualizado em ${count} ${count === 1 ? 'agente' : 'agentes'}.`, `Fallback model updated for ${count} ${count === 1 ? 'agent' : 'agents'}.`)
+            ? L('ui.agentModelsPanel.fallbackModelUpdatedForCount', { count })
             : !main
-              ? L(`Esforço atualizado em ${count} ${count === 1 ? 'agente' : 'agentes'}.`, `Thinking level updated for ${count} ${count === 1 ? 'agent' : 'agents'}.`)
+              ? L('ui.agentModelsPanel.thinkingLevelUpdatedForCount', { count })
               : level
-              ? L(`Modelo e esforço atualizados em ${count} ${count === 1 ? 'agente' : 'agentes'}.`, `Model and thinking level updated for ${count} ${count === 1 ? 'agent' : 'agents'}.`)
-              : L(`Modelo atualizado em ${count} ${count === 1 ? 'agente' : 'agentes'}.`, `Model updated for ${count} ${count === 1 ? 'agent' : 'agents'}.`)
+              ? L('ui.agentModelsPanel.modelAndThinkingLevelUpdated', { count })
+              : L('ui.agentModelsPanel.modelUpdatedForCountAgents', { count })
           : level || reserve
-            ? L('Os agentes já estavam assim.', 'The agents were already like this.')
-            : L('Os agentes já estavam usando esse modelo.', 'The agents were already using this model.')
+            ? L('ui.agentModelsPanel.agentsWereAlreadyLikeThis')
+            : L('ui.agentModelsPanel.agentsWereAlreadyUsingThis')
       )
       return true
     } catch (e) {
@@ -68,7 +68,7 @@ export function AgentModelsPanel(): ReactNode {
       forgetEngineModels()
       for (const text of refreshModelToasts(result)) toast(text)
     } catch (e) {
-      toast(`${L('Não consegui atualizar os modelos.', "Couldn't refresh models.")} ${e instanceof Error ? e.message : String(e)}`)
+      toast(`${L('ui.agentModelsPanel.couldntRefreshModels')} ${e instanceof Error ? e.message : String(e)}`)
     } finally {
       refreshingNow.current = false
       setRefreshing(false)
@@ -76,45 +76,45 @@ export function AgentModelsPanel(): ReactNode {
   }
   if (!admin) return null
   return (
-    <section className="card agent-models" aria-label={L('Modelos dos agentes', 'Agent models')}>
+    <section className="card agent-models" aria-label={L('ui.agentModelsPanel.agentModels')}>
       <div className="card__head">
-        <h2>{L('Modelos dos agentes', 'Agent models')}</h2>
-        <p className="muted">{L('Troque o modelo de cada agente e o esforço dele, ou aplique o mesmo a vários de uma vez. Vale para as próximas respostas; as que já começaram seguem como estão.', 'Change each agent’s model and its thinking level, or apply the same to several at once. Applies to future replies; replies already running continue as they are.')}</p>
+        <h2>{L('ui.agentModelsPanel.agentModels')}</h2>
+        <p className="muted">{L('ui.agentModelsPanel.changeEachAgentsModelAnd')}</p>
       </div>
       <fieldset disabled={busy} className="agent-models__controls">
         <div className="agent-models__bulk">
-          <strong>{L('Alterar em lote', 'Bulk change')}</strong>
-          <strong className="agent-models__subhead">{L('Modelo principal', 'Main model')}</strong>
+          <strong>{L('ui.agentModelsPanel.bulkChange')}</strong>
+          <strong className="agent-models__subhead">{L('ui.agentModelsPanel.mainModel')}</strong>
           {/* Keep stays a pick of its own here: a level alone moves levels, not models. */}
           <ModelPicker value={model} onChange={setModel} effort={effort} keepEffort onEffort={(e) => setEffort(e)} />
-          <strong className="agent-models__subhead">{L('Modelo reserva', 'Fallback model')}</strong>
+          <strong className="agent-models__subhead">{L('ui.agentModelsPanel.fallbackModel')}</strong>
           <ModelPicker value={fallback} onChange={setFallback} />
-          <p className="hint">{L('Ao trocar de harness, o agente passa a usar o login padrão dele. Mais esforço pensa mais e gasta mais do plano. Sem modelo principal escolhido, só o esforço e a reserva escolhidos mudam; o resto fica como está.', 'When switching harnesses, the agent uses its default login. More effort thinks longer and uses more of your plan. With no main model picked, only the level and fallback picked here change; the rest stays as it is.')}</p>
+          <p className="hint">{L('ui.agentModelsPanel.whenSwitchingHarnessesThe')}</p>
           <div className="row agent-models__bulk-foot">
             <button type="button" className="btn btn--primary btn--sm" disabled={!targets.length || (!modelInfo(model)?.id && !modelInfo(fallback)?.id && !effort)} onClick={() => void save(targets.map((a) => a.id), model, effort, fallback)}>
-              {L(`Aplicar aos selecionados (${targets.length})`, `Apply to selected (${targets.length})`)}
+              {L('ui.agentModelsPanel.applyToSelectedTargetscount', { targetsCount: targets.length })}
             </button>
-            <span className="muted small">{L(`${scope.length} ${scope.length === 1 ? 'agente disponível' : 'agentes disponíveis'}`, `${scope.length} ${scope.length === 1 ? 'agent' : 'agents'} available`)}</span>
+            <span className="muted small">{L('ui.agentModelsPanel.scopecountAgentsAvailable', { scopeCount: scope.length })}</span>
             <button type="button" className="btn btn--sm agent-models__refresh" aria-busy={refreshing} disabled={refreshing} onClick={() => void refresh()}>
-              {refreshing ? L('Atualizando…', 'Refreshing…') : L('Atualizar modelos', 'Refresh Models')}
+              {refreshing ? L('ui.agentModelsPanel.refreshing') : L('ui.agentModelsPanel.refreshModels')}
             </button>
           </div>
         </div>
         <div className="agent-models__filters">
-          <input type="search" aria-label={L('Buscar agentes', 'Search agents')} placeholder={L('Buscar por nome ou @identificador', 'Search by name or @handle')} value={search} onChange={(e) => setSearch(e.target.value)} />
-          <label className="row"><input type="checkbox" checked={archived} onChange={(e) => setArchived(e.target.checked)} />{L('Incluir arquivados', 'Include archived')}</label>
+          <input type="search" aria-label={L('ui.agentModelsPanel.searchAgents')} placeholder={L('ui.agentModelsPanel.searchByNameOrHandle')} value={search} onChange={(e) => setSearch(e.target.value)} />
+          <label className="row"><input type="checkbox" checked={archived} onChange={(e) => setArchived(e.target.checked)} />{L('ui.agentModelsPanel.includeArchived')}</label>
         </div>
         <div className="row row--between">
-          <label className="row"><input type="checkbox" checked={allVisible} disabled={!visible.length} onChange={() => setSelected((ids) => allVisible ? ids.filter((id) => !visible.some((a) => a.id === id)) : [...new Set([...ids, ...visible.map((a) => a.id)])])} />{L('Selecionar todos os exibidos', 'Select all displayed')}</label>
-          {selected.length > 0 && <button type="button" className="link" onClick={() => setSelected([])}>{L('Limpar seleção', 'Clear selection')}</button>}
+          <label className="row"><input type="checkbox" checked={allVisible} disabled={!visible.length} onChange={() => setSelected((ids) => allVisible ? ids.filter((id) => !visible.some((a) => a.id === id)) : [...new Set([...ids, ...visible.map((a) => a.id)])])} />{L('ui.agentModelsPanel.selectAllDisplayed')}</label>
+          {selected.length > 0 && <button type="button" className="link" onClick={() => setSelected([])}>{L('ui.agentModelsPanel.clearSelection')}</button>}
         </div>
-        <p className="hint">{L('A aplicação em lote inclui os selecionados que estiverem fora da busca. Arquivados só entram com a opção acima marcada.', 'Bulk changes include selected agents outside the search. Archived agents are included only when the option above is checked.')}</p>
+        <p className="hint">{L('ui.agentModelsPanel.bulkChangesIncludeSelected')}</p>
         <div className="agent-models__list">
           {visible.map((agent) => <AgentModelRow key={agent.id} agent={agent} selected={selected.includes(agent.id)} onSelect={() => setSelected((ids) => ids.includes(agent.id) ? ids.filter((id) => id !== agent.id) : [...ids, agent.id])} onSave={save} />)}
-          {!visible.length && <p className="muted">{agents.length ? L('Nenhum agente encontrado.', 'No agents found.') : L('Crie um agente para escolher o modelo dele aqui.', 'Create an agent to choose its model here.')}</p>}
+          {!visible.length && <p className="muted">{agents.length ? L('ui.agentModelsPanel.noAgentsFound') : L('ui.agentModelsPanel.createAnAgentToChooseIts')}</p>}
         </div>
       </fieldset>
-      <div aria-live="polite" role="status">{busy ? L('Salvando modelos…', 'Saving models…') : result}</div>
+      <div aria-live="polite" role="status">{busy ? L('ui.agentModelsPanel.savingModels') : result}</div>
       {error && <p className="field__error" role="alert">{error}</p>}
     </section>
   )
@@ -130,15 +130,15 @@ function AgentModelRow({ agent, selected, onSelect, onSave }: { agent: Agent; se
   return (
     <div className="agent-models__row" role="group" aria-label={agent.name}>
       <div className="agent-models__identity">
-        <input type="checkbox" aria-label={L(`Selecionar ${agent.name}`, `Select ${agent.name}`)} checked={selected} onChange={onSelect} />
+        <input type="checkbox" aria-label={L('ui.agentModelsPanel.selectName', { name: agent.name })} checked={selected} onChange={onSelect} />
         <AgentAvatar agent={agent} size={32} />
-        <div><strong>{agent.name}</strong><div className="muted small">@{agent.handle}{agent.archived ? L(' · Arquivado', ' · Archived') : ''}{agent.kind === 'tuca' ? L(' · Assistente do app', ' · App assistant') : ''}</div></div>
+        <div><strong>{agent.name}</strong><div className="muted small">@{agent.handle}{agent.archived ? L('ui.agentModelsPanel.archived') : ''}{agent.kind === 'tuca' ? L('ui.agentModelsPanel.appAssistant') : ''}</div></div>
       </div>
       <div className="agent-models__choice">
-        <span className="muted small">{L('Em uso:', 'Current:')} {current ? `${ENGINES[current.engine].label} · ${current.label}` : agent.modelId}</span>
+        <span className="muted small">{L('ui.agentModelsPanel.current')} {current ? `${ENGINES[current.engine].label} · ${current.label}` : agent.modelId}</span>
         <ModelPicker value={value} onChange={setDraft} effort={effort} onEffort={(e) => setLevel(e)} />
       </div>
-      <button type="button" className="btn btn--sm" disabled={(value === agent.modelId && effort === agent.effort) || !modelInfo(value)?.id} onClick={async () => { if (await onSave([agent.id], value, level)) { setDraft(null); setLevel(null) } }}>{L('Salvar', 'Save')}</button>
+      <button type="button" className="btn btn--sm" disabled={(value === agent.modelId && effort === agent.effort) || !modelInfo(value)?.id} onClick={async () => { if (await onSave([agent.id], value, level)) { setDraft(null); setLevel(null) } }}>{L('ui.agentModelsPanel.save')}</button>
     </div>
   )
 }

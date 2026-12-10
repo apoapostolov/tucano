@@ -13,12 +13,12 @@ import { Icon, Toggle, type IconName } from './ui'
 // What each one promises to fix, in one line, and the glyph that stands for it. The store's own logo would
 // be a second download for a picture, and it is not there before the extension is.
 const LOOK: Record<AddOn, { icon: IconName; fixes: () => string }> = {
-  ads: { icon: 'shield', fixes: () => L('Tira os anúncios da página, e o espaço que eles deixavam.', 'Takes the ads off the page, and the space they left behind.') },
-  cookies: { icon: 'hide', fixes: () => L('Fecha o aviso de cookies sozinho, e o banner sai da frente do artigo.', 'Closes the cookie notice by itself, and the banner leaves the article alone.') },
-  consent: { icon: 'ask', fixes: () => L('Responde o diálogo de consentimento, inclusive as listas de “interesse legítimo”.', 'Answers the consent dialog, including the “legitimate interest” lists.') },
-  popups: { icon: 'layers', fixes: () => L('Tira da frente o que fica por cima da página: barras fixas, gavetas, pop-ups.', 'Clears what sits on top of the page: sticky bars, drawers, pop-ups.') },
-  clutter: { icon: 'book', fixes: () => L('Deixa a página só com o que se lê. Muda o desenho da página: o print deixa de ser o do site.', 'Leaves the page as what is readable. It changes how the page looks: a screenshot stops being the site’s.') },
-  defuddle: { icon: 'clip', fixes: () => L('Extrai o artigo da página como texto limpo, sem menus, anúncios ou rodapés. O agente lê o que importa.', 'Pulls the article out of the page as clean text, no menus, ads or footers. The agent reads what matters.') }
+  ads: { icon: 'shield', fixes: () => L('ui.agentAddOns.takesTheAdsOffThePageAnd') },
+  cookies: { icon: 'hide', fixes: () => L('ui.agentAddOns.closesTheCookieNoticeByItself') },
+  consent: { icon: 'ask', fixes: () => L('ui.agentAddOns.answersTheConsentDialogIncluding') },
+  popups: { icon: 'layers', fixes: () => L('ui.agentAddOns.clearsWhatSitsOnTopOfThe') },
+  clutter: { icon: 'book', fixes: () => L('ui.agentAddOns.leavesThePageAsWhatIsReadable') },
+  defuddle: { icon: 'clip', fixes: () => L('ui.agentAddOns.pullsTheArticleOutOfThePage') }
 }
 
 export function AgentAddOns(): ReactNode {
@@ -31,14 +31,14 @@ export function AgentAddOns(): ReactNode {
       {/* Chrome for Testing, which the five share: the one download that is not any of their switches. */}
       {browser?.state === 'preparing' && (
         <p className="muted small">
-          {L('Baixando o Chrome for Testing', 'Downloading Chrome for Testing')}
+          {L('ui.agentAddOns.downloadingChromeForTesting')}
           {browser.progress?.total ? ` · ${Math.min(99, Math.round((browser.progress.received / browser.progress.total) * 100))}%` : '…'}{' '}
-          {L('— o navegador continua como está até terminar.', '— the browser works as it is until it lands.')}
+          {L('ui.agentAddOns.browserWorksAsItIsUntilIt')}
         </p>
       )}
       {browser?.state === 'failed' && (
         <p className="field__error">
-          {L('O Chrome for Testing não está disponível: ', 'Chrome for Testing isn’t available: ')}
+          {L('ui.agentAddOns.chromeForTestingIsntAvailable')}
           {browser.error ?? ''}
         </p>
       )}
@@ -51,12 +51,12 @@ export function AgentAddOns(): ReactNode {
             <div className="grow">
               <strong>{extension.name}</strong>
               <p className="muted small">{look.fixes()}</p>
-              {step?.state === 'preparing' && <p className="muted small">{L('Baixando — entra no navegador da próxima sessão.', 'Downloading — it joins the next session’s browser.')}</p>}
+              {step?.state === 'preparing' && <p className="muted small">{L('ui.agentAddOns.downloadingItJoinsTheNext')}</p>}
               {/* Its own vendor's default rather than the one an agent needs: said plainly, under its row. */}
               {step?.note && <p className="muted small">{step.note}</p>}
               {step?.state === 'failed' && (
                 <p className="field__error">
-                  {L('Não baixou: ', 'It didn’t download: ')}
+                  {L('ui.agentAddOns.itDidntDownload')}
                   {step.error ?? ''}
                 </p>
               )}
@@ -72,12 +72,9 @@ export function AgentAddOns(): ReactNode {
       <div className="key-row">
         <Icon name="eye" />
         <div className="grow">
-          <strong>{L('Acessibilidade extra', 'Additional accessibility')}</strong>
+          <strong>{L('ui.agentAddOns.additionalAccessibility')}</strong>
           <p className="muted small">
-            {L(
-              'A página pede menos animação — o botão não sai de baixo do clique — e nenhum vídeo começa sozinho.',
-              'Pages ask for less motion — the button stays where the click goes — and no video starts on its own.'
-            )}
+            {L('ui.agentAddOns.pagesAskForLessMotionThe')}
           </p>
         </div>
         <Toggle on={accessible} onChange={(v) => updateSettings({ browserAccessibility: v })} />

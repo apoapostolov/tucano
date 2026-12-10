@@ -167,36 +167,36 @@ export interface NoticeFeed {
   inbox: Inbox
 }
 
-const agentName = (feed: Pick<NoticeFeed, 'agents'>, id: string | undefined): string => feed.agents.find((a) => a.id === id)?.name ?? L('Agente', 'Agent')
+const agentName = (feed: Pick<NoticeFeed, 'agents'>, id: string | undefined): string => feed.agents.find((a) => a.id === id)?.name ?? L('shared.notice.agent')
 
 // Where it happened, as the app's own screens say it.
 export function noticeWhere(conversations: NoticeFeed['conversations'], conversationId: string | undefined, who: string | undefined): string {
   const conv = conversations.find((c) => c.id === conversationId)
-  if (!conv) return L('numa conversa que você não vê', "in a conversation you don't see")
-  if (conv.kind === 'channel') return L(`em #${conv.name}`, `in #${conv.name}`)
-  return who ? L(`na sua DM com ${who}`, `in your DM with ${who}`) : L('na sua DM', 'in your DM')
+  if (!conv) return L('shared.notice.inAConversationYouDontSee')
+  if (conv.kind === 'channel') return L('shared.notice.inName', { name: conv.name })
+  return who ? L('shared.notice.inYourDmWithWho', { who }) : L('shared.notice.inYourDm')
 }
 
 // The tool and the connector, or what a grant asks for: the line under an approval's title.
 function approvalMeta(a: Approval): string {
-  if (a.tool === ACCESS_REQUEST) return `${a.connectorName} · ${a.args['nivel'] === 'read_write' ? L('ler e escrever', 'read and write') : L('ler', 'read')}`
+  if (a.tool === ACCESS_REQUEST) return `${a.connectorName} · ${a.args['nivel'] === 'read_write' ? L('shared.notice.readAndWrite') : L('shared.notice.read')}`
   return `${a.tool} · ${a.connectorName}`
 }
 
 export function approvalCard(a: Approval, who: string): NoticeCard {
   const title =
     a.tool === ACCESS_REQUEST
-      ? L(`${who} pede acesso a ${a.connectorName}`, `${who} asks for access to ${a.connectorName}`)
+      ? L('shared.notice.whoAsksForAccessToConnectorname', { who, connectorName: a.connectorName })
       : a.highRisk
-        ? L(`${who} pede uma aprovação de alto risco`, `${who} asks for a high-risk approval`)
-        : L(`${who} pede aprovação`, `${who} asks for approval`)
+        ? L('shared.notice.whoAsksForAHighRiskApproval', { who })
+        : L('shared.notice.whoAsksForApproval', { who })
   return {
     id: `approval:${a.id}`,
     kind: 'approval',
     at: a.createdAt,
     title,
     // What it's for. Missing, the exact action is the whole story.
-    body: a.why || L('O agente parou esperando você. A conversa tem os detalhes.', 'The agent stopped, waiting for you. The conversation has the details.'),
+    body: a.why || L('shared.notice.agentStoppedWaitingForYou'),
     meta: approvalMeta(a),
     agentId: a.agentId,
     agentName: who,
@@ -210,7 +210,7 @@ export function askCard(q: Inbox['questions'][number], who: string): NoticeCard 
     id: `ask:${q.id}`,
     kind: 'ask',
     at: q.createdAt,
-    title: L(`${who} pergunta`, `${who} asks`),
+    title: L('shared.notice.whoAsks', { who }),
     body: q.text,
     agentId: q.agentId,
     agentName: who,
@@ -298,8 +298,8 @@ export function demoCards(now = Date.now()): NoticeCard[] {
     connectorId: 'github',
     connectorName: 'GitHub',
     tool: 'create_issue',
-    args: { repo: 'acme/site', title: L('O menu some no celular', 'The menu disappears on mobile') },
-    why: L('Quero abrir o issue com o que achei no código.', 'I want to open the issue with what I found in the code.'),
+    args: { repo: 'acme/site', title: L('shared.notice.menuDisappearsOnMobile') },
+    why: L('shared.notice.iWantToOpenTheIssueWithWhat'),
     highRisk: false,
     state: 'pending',
     createdAt: says(30),
@@ -309,15 +309,15 @@ export function demoCards(now = Date.now()): NoticeCard[] {
     id: 'preview-ask',
     conversationId: 'preview',
     agentId: 'preview',
-    text: L('Duas decisões antes de eu mexer no menu.', 'Two decisions before I touch the menu.'),
+    text: L('shared.notice.twoDecisionsBeforeITouch'),
     askedTo: 'me',
     requestedBy: 'me',
     state: 'open',
     deadlineAt: now + 3_600_000,
     createdAt: says(20),
     decisions: [
-      { question: L('Paginação no menu?', 'Pagination in the menu?'), kind: 'single', options: [{ label: L('Busca remota', 'Remote search'), description: L('recomendado: menos código', 'recommended: less code') }, { label: L('Scroll infinito', 'Infinite scroll') }, { label: L('Paginar', 'Paginate') }] },
-      { question: L('Pra quando?', 'For when?'), kind: 'text' }
+      { question: L('shared.notice.paginationInTheMenu'), kind: 'single', options: [{ label: L('shared.notice.remoteSearch'), description: L('shared.notice.recommendedLessCode') }, { label: L('shared.notice.infiniteScroll') }, { label: L('shared.notice.paginate') }] },
+      { question: L('shared.notice.forWhen'), kind: 'text' }
     ]
   }
   return [
@@ -327,8 +327,8 @@ export function demoCards(now = Date.now()): NoticeCard[] {
       at: says(5),
       preview: true,
       previewAgent: 0,
-      title: L('Lia terminou', 'Lia is done'),
-      body: L('Achei três coisas no menu, e **a terceira** explica o que você viu. Deixei tudo em `menu.css`.', 'I found three things in the menu, and **the third** explains what you saw. It is all in `menu.css`.'),
+      title: L('shared.notice.liaIsDone'),
+      body: L('shared.notice.iFoundThreeThingsInTheMenu'),
       agentId: 'preview',
       agentName: 'Lia',
       pictures: [
@@ -343,15 +343,15 @@ export function demoCards(now = Date.now()): NoticeCard[] {
       at: says(12),
       preview: true,
       previewAgent: 0,
-      title: L('Lia mencionou você', 'Lia mentioned you'),
-      body: L('“@você o deploy de sexta depende disso.”', '“@you Friday’s deploy depends on this.”'),
+      title: L('shared.notice.liaMentionedYou'),
+      body: L('shared.notice.youFridaysDeployDependsOn'),
       agentId: 'preview',
       agentName: 'Lia'
     },
     { ...askCard(question, 'Lia'), id: `preview:ask:${now}`, at: says(20), preview: true, previewAgent: 0, agentId: 'preview', agentName: 'Lia', conversationId: undefined },
     { ...approvalCard(approval, 'Lia'), id: `preview:approval:${now}`, at: says(30), preview: true, previewAgent: 0, agentId: 'preview', agentName: 'Lia', conversationId: undefined },
     {
-      ...approvalCard({ ...approval, id: 'preview-risk', tool: 'delete_branch', connectorName: 'GitHub', highRisk: true, args: { branch: 'menu' }, why: L('A branch já foi mesclada.', 'The branch is already merged.'), createdAt: says(40) }, 'Theo'),
+      ...approvalCard({ ...approval, id: 'preview-risk', tool: 'delete_branch', connectorName: 'GitHub', highRisk: true, args: { branch: 'menu' }, why: L('shared.notice.branchIsAlreadyMerged'), createdAt: says(40) }, 'Theo'),
       id: `preview:risk:${now}`,
       at: says(40),
       preview: true,
