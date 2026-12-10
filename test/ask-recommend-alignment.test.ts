@@ -6,6 +6,7 @@ import { expect, it } from 'vitest'
 
 const css = readFileSync(new URL('../src/renderer/src/styles.css', import.meta.url), 'utf8')
 const source = readFileSync(new URL('../src/renderer/src/components/Decisions.tsx', import.meta.url), 'utf8')
+const en = JSON.parse(readFileSync(new URL('../locales/en.json', import.meta.url), 'utf8')) as Record<string, string>
 
 // The markup mirrors the Review footer: moved button, hint, Send, Cancel.
 const FOOT = `
@@ -27,7 +28,8 @@ it('keeps one recommendation action in the review footer', () => {
   const review = source.slice(source.indexOf('function Review('), source.indexOf('function AnswersSummary('))
   expect(review).toContain('ask__recommend--foot')
   expect(review).toContain('{recommend}')
-  expect(source.split('Go with the recommendation').length - 1).toBe(1)
+  expect(source.split('ui.decisions.goWithTheRecommendation').length - 1).toBe(1)
+  expect(en['ui.decisions.goWithTheRecommendation']).toBe('Go with the recommendation')
   expect(review).not.toContain('ask__recommend--inline')
   expect(review).not.toContain('type="checkbox"')
 })
