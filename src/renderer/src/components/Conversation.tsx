@@ -876,8 +876,6 @@ export const MessageRow = memo(function MessageRow({ message, grouped, replies, 
   const quiet = message.author.kind === 'agent' && !!message.run?.delegations?.some((d) => !d.private) && message.run.status === 'done' && questionsOf(message.run).length === 0
   // Each request once: a reply saved before follow-ups stopped being listed again may hold one twice.
   const handedTo = (message.run?.delegations ?? []).filter((d, i, all) => all.findIndex((x) => x.id === d.id) === i)
-  const stoppedAnswer = message.author.kind === 'agent' && message.run?.status === 'stopped' && !!message.text.trim() && answered(message.run)
-  const hasFooter = stoppedAnswer || !!message.run?.receipt || (message.run?.status === 'done' && message.text.trim() && !message.run.wikiChanges?.length && !message.run.delegation)
   const resumable = !!message.run && (message.run.status === 'paused' || (CUT.includes(message.run.status) && canContinue(message.run)))
   const retryable = !!message.run && (['failed', 'stopped', 'interrupted'].includes(message.run.status) || (message.run.status === 'limit_reached' && (!agent || !overMonthlyLimit(agent.used, agent.limit))))
 
@@ -1177,24 +1175,6 @@ export const MessageRow = memo(function MessageRow({ message, grouped, replies, 
           <button className="steps__ask-pill retry" onClick={() => (setTab('agent', 'perfil'), navigate({ kind: 'agent', id: agent.id }))}>
             {L('ui.conversation.raiseNameSLimit', { name: agent.name })}
           </button>
-        )}
-        {(hasFooter || resumable || retryable) && (
-          <div className="msg__meta">
-            {resumable && (
-              <button className="steps__ask-pill retry msg__hire" aria-label={L('ui.conversation.continue')} onClick={() => continueRun(message.id)}>
-                <Icon name="play" size={11} /><span className="steps__ask-pill__word">{L('ui.conversation.continue')}</span>
-              </button>
-            )}
-            {retryable && <TryAgain messageId={message.id} />}
-            {hasFooter && (
-              // Copy, the receipt and keeping it in the wiki show when the reply is pointed at (always on the last one).
-              <span className="msg__tools">
-                {canCopyMarkdown(message) && <CopyMarkdown text={message.text} />}
-                {message.run?.status === 'done' && message.text.trim() && !message.run.wikiChanges?.length && (!message.run.delegation || message.run.receipt) && <KeepInWiki messageId={message.id} icon />}
-                {message.run?.receipt && <ReceiptLine receipt={message.run.receipt} />}
-              </span>
-            )}
-          </div>
         )}
         {!plain && !hasTeamReply && message.author.kind === 'person' && !message.threadId && <AskedFromHere message={message} />}
         <ReplyFooter message={message} quote={quote} replyKey={replyKey} {...(!hasTeamReply && replies ? { threadPill: <ThreadPill message={message} replies={replies} /> } : {})} />
