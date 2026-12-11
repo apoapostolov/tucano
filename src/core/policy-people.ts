@@ -213,6 +213,7 @@ export const NEEDS: Record<Method, Need> = {
   docRestoreVersion: 'anyone',
   docToWiki: 'anyone',
   docSearch: 'anyone',
+  searchMessages: 'anyone', // only what this person sees: core/message-search.ts
   docByArtifact: 'anyone',
   docDecide: 'anyone',
   docMakeOfficial: 'anyone',

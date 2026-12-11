@@ -117,6 +117,7 @@ import { connectHarness as writeHarnessConfig } from './harness-connect'
 import { CONNECTABLE_LABEL, HARNESS_KEY, MAX_HARNESS_KEYS, MAX_HARNESS_NAME, mcpEntryName, type HarnessKey, type HarnessLevel, type McpInfo } from '../shared/harness-keys'
 import { accessCard, agentStamp, appliesNow, changedSince, renameMention, routineStamp, sameAgentSet, splitChange, UNDO_MS, undoErrors } from './tuca-apply'
 import { initializeWorkspace } from './seed'
+import { SearchGate, searchMessages as searchMessagesFor } from './message-search'
 import { workspacePorts } from './ports'
 import { isTheme, workspaceLabel, workspaceParts } from '../shared/workspaces'
 import { isNewQuestion } from '../shared/questions'
@@ -179,7 +180,7 @@ const DEFAULTS: Omit<Settings, 'engines'> = {
   routerModel: 'haiku',
   memoryModel: 'haiku',
   memoryLearning: 'approve',
-  defaultLimit: 2_000_000,
+  defaultLimit: 0, // agents come with no monthly limit; the person sets one if they want
   approvalTtlHours: 24,
   theme: 'system',
   language: langOf(process.env['TUCANO_LOCALE'])
@@ -2818,6 +2819,9 @@ const listedModels = async (engine: EngineId): Promise<{ models: string[]; label
   return gatewayLists.get(engine)!
 }
 
+// ⌘K's message search: one per person this often, and one at a time in the whole core (core/message-search.ts).
+const searchGate = new SearchGate(250)
+
 const api: Handlers = {
   markRead: ({ conversationId }, ctx) => {
     reach(ctx, conversationId)
@@ -4322,6 +4326,9 @@ const api: Handlers = {
     return src
   },
   docSearch: ({ q, folderId }, ctx) => viaDocs(() => docs.search(ctx.person, q, folderId)),
+  // One search every SEARCH_GAP_MS per person and one at a time for everyone (SearchGate): the screen waits for
+  // typing to stop, and a loop on /rpc doesn't keep the core busy for everyone. Held back, it throws 'busy'.
+  searchMessages: ({ q }, ctx) => searchGate.run(ctx.person.id, () => searchMessagesFor(db, people, ctx.person, q)),
   docByArtifact: (_p, ctx) => viaDocs(() => docs.docByArtifact(ctx.person)),
   docDecide: async ({ id, ok, note, version }, ctx) => {
     const r = viaDocs(() => docs.decide(ctx.person, id, ok, note, version))
