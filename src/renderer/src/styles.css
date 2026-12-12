@@ -2519,6 +2519,13 @@ p.group-start__title {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* A drawer row shows a prompt, not the composer mirror's coloured mention: a bare <mark> keeps its
+   letters and loses the browser's yellow. */
+.work-row__text mark {
+  background-color: transparent;
+  color: inherit;
+  box-shadow: none;
+}
 /* The name of the session comes first in a working row; the prompt still follows, on one line. */
 .work-row__name {
   flex: 0 1 auto;
@@ -10833,6 +10840,8 @@ button.wk-pill.is-on { box-shadow: 0 0 0 1.5px var(--k); background: color-mix(i
 .wk-finding--warn { --tone: var(--warn); }
 .wk-finding--calm { --tone: var(--border-strong); }
 .wk-finding__head { display: grid; gap: 6px; }
+.wk-finding__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.wk-finding__top .btn { flex: none; }
 .wk-finding__kind { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: color-mix(in srgb, var(--tone) 85%, var(--text)); }
 .wk-finding--calm .wk-finding__kind { color: var(--text-3); }
 .wk-finding__text { font-size: 14px; line-height: 1.55; }

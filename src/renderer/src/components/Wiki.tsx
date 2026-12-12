@@ -1881,21 +1881,22 @@ export function FindingHandoff({ f }: { f: WikiFinding }): ReactNode {
 }
 
 export function FindingCard({ f, md }: { f: WikiFinding; md: (t: string) => ReactNode }): ReactNode {
+  const write = !f.change && f.name && (f.kind === 'broken' || f.kind === 'missing')
+    ? <button className="btn btn--sm" onClick={() => navigate({ kind: 'wiki', title: f.name!, edit: true })}>
+      <Icon name="edit" size={13} /> {L('ui.wiki.writeThePage')}
+    </button>
+    : null
   return (
     <section data-kind={f.kind} className={`wk-finding wk-finding--${FINDING_TONE[f.kind]}`}>
       <div className="wk-finding__head">
-        <span className="wk-finding__kind">{FINDING_LABEL[f.kind]()}</span>
+        <div className="wk-finding__top">
+          <span className="wk-finding__kind">{FINDING_LABEL[f.kind]()}</span>
+          {write}
+        </div>
         <div className="wk-finding__text md">{md(f.text)}</div>
       </div>
       {f.change && <ChangeCard change={f.change} bare />}
       <FindingHandoff f={f} />
-      {!f.change && f.name && (f.kind === 'broken' || f.kind === 'missing') && (
-        <div className="wk-finding__actions">
-          <button className="btn btn--sm" onClick={() => navigate({ kind: 'wiki', title: f.name!, edit: true })}>
-            <Icon name="edit" size={13} /> {L('ui.wiki.writeThePage')}
-          </button>
-        </div>
-      )}
     </section>
   )
 }
