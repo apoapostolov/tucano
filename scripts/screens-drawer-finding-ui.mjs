@@ -119,6 +119,7 @@ const markLook = (t) => t.win.evaluate(() => {
     color: s.color,
     parentColor: p?.color ?? null,
     colorInherited: !!p && s.color === p.color,
+    fontWeight: s.fontWeight,
     boxShadow: s.boxShadow,
     borderColor: s.borderColor,
     box: { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }
@@ -136,7 +137,7 @@ const findingLook = (t) => t.win.evaluate((selector) => {
   const kind = card.querySelector('.wk-finding__kind')
   const button = [...card.querySelectorAll('button')].find((b) => (b.textContent ?? '').includes('Write the page'))
   const top = card.querySelector('.wk-finding__top')
-  const actions = card.querySelector('.wk-finding__actions')
+  const actions = [...card.querySelectorAll('.wk-finding__actions')].find((el) => button && el.contains(button)) ?? null
   const style = button ? getComputedStyle(button) : null
   const pane = document.querySelector('.wk-panel')
   const overflow = (el) => el ? Math.max(0, el.scrollWidth - el.clientWidth) : null
@@ -179,6 +180,7 @@ const orgLook = (t) => t.win.evaluate(() => {
     orgTitle: headerOrg?.getAttribute('title') ?? null,
     orgAria: headerOrg?.getAttribute('aria-label') ?? null,
     orgGlyph: !!headerOrg?.querySelector('svg'),
+    restBackground: getComputedStyle(headerOrg ?? bottom[0] ?? document.body).backgroundColor,
     buttonOrder: buttons.map((b) => b.getAttribute('aria-label') ?? b.getAttribute('title') ?? b.textContent?.trim()),
     bottomRows: bottom.length,
     bottomText: bottom.map((b) => b.textContent?.trim() ?? null),
@@ -266,7 +268,7 @@ for (const phase of ['before', 'after']) {
       selector: selectors.mark, phase, commit, viewport: size, state: 'finished and queued',
       expected: phase === 'before'
         ? { backgroundColor: 'rgb(255, 255, 0)', colorInherited: false }
-        : { backgroundColor: 'rgba(0, 0, 0, 0)', colorInherited: true, yellowPixels: 0 },
+        : { backgroundColor: 'rgba(0, 0, 0, 0)', colorInherited: true, yellowPixels: 0, fontWeight: '600' },
       computed: mark, box: mark.box, frame: markFrame,
       data: { counts, proves: `${phase} finished and queued drawer rows with @librarian: ${JSON.stringify(counts)}; mark colour and yellow pixels` }
     })
@@ -277,7 +279,7 @@ for (const phase of ['before', 'after']) {
     const orgSelector = phase === 'before' ? selectors.orgHangingRow : selectors.orgHeaderButton
     const orgButton = phase === 'before' ? t.win.locator(selectors.orgHangingRow).first() : t.win.locator(selectors.orgHeaderButton).first()
     await orgButton.hover()
-    await settle(t.win, 250)
+    await settle(t.win, 600)
     org.hoverBackground = await orgButton.evaluate((el) => getComputedStyle(el).backgroundColor)
     const orgFrame = await shot(t, `${phase}-${size}-sidebar-org`, '.sidebar')
     rows.push({
@@ -371,11 +373,11 @@ const cards = (phase) => rows.filter((r) => r.selector === selectors.writeButton
 const orgs = (phase) => rows.filter((r) => r.selector === selectors.orgHeaderButton || r.selector === selectors.orgHangingRow).filter((r) => r.phase === phase)
 payload.assertions = {
   markBeforeYellow: marks('before').every((r) => r.computed.backgroundColor === 'rgb(255, 255, 0)' && r.computed.yellowPixels > 0),
-  markAfterPlain: marks('after').every((r) => r.computed.backgroundColor === 'rgba(0, 0, 0, 0)' && r.computed.colorInherited && r.computed.yellowPixels === 0),
+  markAfterPlainAndBold: marks('after').every((r) => r.computed.backgroundColor === 'rgba(0, 0, 0, 0)' && r.computed.colorInherited && r.computed.yellowPixels === 0 && r.computed.fontWeight === '600'),
   buttonMoved: cards('before').every((r) => r.computed.inActionsRow) && cards('after').every((r) => r.computed.inTopRow && r.computed.kindSharesButtonRow),
   orgBeforeHanging: orgs('before').every((r) => !r.computed.headerOrg && r.computed.bottomRows >= 1 && r.computed.bottomTitle === ORG_TITLE),
   orgAfterHeader: orgs('after').every((r) => r.computed.headerOrg && r.computed.bottomRows === 0 && r.computed.orgTitle === ORG_TITLE && r.computed.orgAria === ORG_LABEL && r.computed.orgGlyph && r.computed.buttonOrder[0] === ORG_LABEL),
-  orgHoverAndOpen: orgs('after').every((r) => r.computed.hoverBackground && r.computed.hoverBackground !== 'rgba(0, 0, 0, 0)') && rows.filter((r) => r.selector === selectors.orgView).every((r) => r.computed.orgView),
+  orgHoverAndOpen: orgs('after').every((r) => r.computed.hoverBackground !== r.computed.restBackground) && rows.filter((r) => r.selector === selectors.orgView).every((r) => r.computed.orgView),
   noOverflow: rows.filter((r) => r.selector === selectors.writeButton || r.selector === selectors.orgHeaderButton || r.selector === selectors.orgHangingRow).every((r) => Object.values(r.computed.overflow).every((n) => n === 0 || n === null)),
   editorOpened: rows.filter((r) => r.selector === selectors.editor).every((r) => r.computed.title === 'Missing handbook'),
   pageErrors: Object.values(errors).flat().length

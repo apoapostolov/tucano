@@ -2520,11 +2520,12 @@ p.group-start__title {
   white-space: nowrap;
 }
 /* A drawer row shows a prompt, not the composer mirror's coloured mention: a bare <mark> keeps its
-   letters and loses the browser's yellow. */
+   letters bold as the bot's name and loses the browser's yellow. */
 .work-row__text mark {
   background-color: transparent;
   color: inherit;
   box-shadow: none;
+  font-weight: 600;
 }
 /* The name of the session comes first in a working row; the prompt still follows, on one line. */
 .work-row__name {
