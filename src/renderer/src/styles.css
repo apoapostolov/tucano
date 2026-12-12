@@ -20969,10 +20969,6 @@ button.agent-card__now:hover {
 .section.is-folded .tuca-row {
   display: none;
 }
-/* The org chart closes the agents list, quieter than an agent. */
-.agents-org .nav-item__label {
-  font-size: 13px;
-}
 /* Configurações › Aparência: what the sidebar shows, ticked while it's in it. */
 .sidebar-parts-row {
   align-items: flex-start;

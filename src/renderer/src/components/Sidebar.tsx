@@ -99,17 +99,6 @@ function TucaItem(): ReactNode {
   )
 }
 
-// The org chart, as the agents list's last row: quiet, like a way to see them rather than one of them.
-function OrgItem(): ReactNode {
-  const active = useStore((s) => s.view?.kind === 'org')
-  return (
-    <button className={`nav-item nav-item--quiet agents-org ${active ? 'is-active' : ''}`} title={L('ui.sidebar.orgChartWhoAnswersToWhom')} onClick={() => navigate({ kind: 'org' })}>
-      <Glyph name="org" size={16} />
-      <span className="nav-item__label">{L('ui.sidebar.orgChart')}</span>
-    </button>
-  )
-}
-
 function Section({ id, label, unread = 0, waiting, action, children }: { id: string; label: string; unread?: number; waiting?: boolean; action?: ReactNode; children: ReactNode }): ReactNode {
   const { open, toggle } = useFold(`section:${id}`)
   return (
@@ -728,6 +717,13 @@ export function Sidebar(): ReactNode {
           waiting={dmsWaiting}
           action={
             <span className="section__actions">
+              {/* Fork personal UI preference: the org chart is a header icon, beside the plus. Keep this
+                  action here through future upstream ingests. */}
+              {teamAgents.length > 1 && (
+                <button className="icon-btn icon-btn--sm" title={L('ui.sidebar.orgChartWhoAnswersToWhom')} aria-label={L('ui.sidebar.orgChart')} onClick={() => navigate({ kind: 'org' })}>
+                  <Glyph name="org" size={14} />
+                </button>
+              )}
               {admin && (
                 <button className="icon-btn icon-btn--sm" title={L('ui.sidebar.newAgent')} aria-label={L('ui.sidebar.newAgent')} onClick={makeAgent}>
                   <Icon name="plus" size={14} />
@@ -759,7 +755,6 @@ export function Sidebar(): ReactNode {
               <DropZone sort={agentSort} id="end:agents" className="agent-sector__drop" />
             </>
           )}
-          {teamAgents.length > 0 && <OrgItem />}
           {archived.length > 0 && (
             <SectorGroup id="archived" label={L('ui.sidebar.archived')} startFolded count={archived.length} unread={unreadIn(archived.map((a) => dmOf.get(a.id) ?? {}))} dms={archived.map((a) => dmOf.get(a.id)?.id ?? '').join(' ')}>
               {archived.map((a) => agentRow(a))}

@@ -141,17 +141,21 @@ describe("an agent's row in the sidebar", () => {
     expect(parts.findIndex((c) => c.includes('badge'))).toBeLessThan(parts.indexOf('nav-item__mac'))
   })
 
-  it('closes the list with the org chart as a row, from the first agent', async () => {
+  it('keeps the org chart in the AGENTS header actions, never as a bottom row', async () => {
     await render({ agents: [agent({})], conversations: [] })
     expect([...document.querySelectorAll('.nav-item__label')].map((x) => x.textContent)).not.toContain('Time')
     expect(section('Agentes').querySelector('.section__head [aria-label="Organograma"]')).toBeNull()
-    const org = section('Agentes').querySelector('.agents-org')!
-    expect(org.textContent).toBe('Organograma')
+    expect(section('Agentes').querySelector('.agents-org')).toBeNull()
+    await render({ agents: [agent({}), agent({ id: 'a2', name: 'Theo', handle: 'theo' })], conversations: [] })
+    const actions = section('Agentes').querySelector('.section__head .section__actions')!
+    const buttons = [...actions.querySelectorAll('button')]
+    const org = buttons.find((b) => b.getAttribute('aria-label') === 'Organograma')!
+    expect(buttons[0]).toBe(org)
+    expect(org.getAttribute('title')).toBe('Organograma: quem responde a quem')
+    expect(buttons.at(-1)?.getAttribute('aria-label')).toBe('Novo agente')
+    expect(section('Agentes').querySelector('.agents-org')).toBeNull()
     await click(org)
     expect(store.navigate).toHaveBeenCalledWith({ kind: 'org' })
-    // No agent yet, no org chart.
-    await render({ agents: [], conversations: [] })
-    expect(section('Agentes').querySelector('.agents-org')).toBeNull()
   })
 
   it('heads the list with the Tuca: his role on hover, his "•••", and the "+" opens the templates', async () => {
