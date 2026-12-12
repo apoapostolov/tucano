@@ -508,7 +508,7 @@ describe('the sidebar and the missions', () => {
   it('starts short on a new install: the Tuca, what waits on you, the channel, the agent, the missions; Conectores and the settings at the foot', async () => {
     fake = state({ agents: [lia], conversations: [geral], settings: { onboarding: { done: true, fresh: true } } })
     await render(<Sidebar />)
-    expect(labels()).toEqual(['Perguntas', 'Aprovações', 'geral', 'Tuca', 'Lia', 'Organograma'])
+    expect(labels()).toEqual(['Perguntas', 'Aprovações', 'geral', 'Tuca', 'Lia'])
     expect(text()).toContain('Missões')
     expect(text()).toContain('Próxima: fale com Lia')
     expect(document.querySelector('.sidebar__tool--connectors')?.textContent).toBe('Conectores')
@@ -537,7 +537,7 @@ describe('the sidebar and the missions', () => {
     const routine = { id: 'r1' } as State['routines'][number]
     fake = state({ agents: [lia], conversations: [geral], routines: [routine], settings: { onboarding: { done: true, fresh: true } } })
     await render(<Sidebar />)
-    expect(labels()).toEqual(['Perguntas', 'Aprovações', 'Operação', 'geral', 'Tuca', 'Lia', 'Organograma'])
+    expect(labels()).toEqual(['Perguntas', 'Aprovações', 'Operação', 'geral', 'Tuca', 'Lia'])
     expect(document.querySelector('[data-hub="operations"]')?.textContent).toContain('NOVO')
     await render(<Hub tab="routines">{null}</Hub>)
     expect(tabs()).toEqual(['RotinasNOVO', 'Boletim', 'Uso e limites'])
