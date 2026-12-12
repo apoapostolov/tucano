@@ -6,10 +6,12 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- **Wiki findings can go to an agent you pick.** Eight finding kinds offer an agent dropdown and an Ask agent button. The agent gets the exact pages, lines and tool instructions for the job. A Wiki manager in Settings > Wiki supplies the default agent, and the finding stays on the card with Asked @handle, Reassign and Cancel until a later review sees the pages changed. Git findings stay with the person.
 - **Wiki write tools for agents.** An agent's Tools tab gets a Wiki card with No access, Read only and Read and write. An agent that may write gets `wiki_write` to create a page or add to its end or under a section, and `wiki_edit` to replace one passage that still matches. Each write is a version with the agent as author, so it can be undone from the page history. Pages held for one person stay private to that person's DM.
 
 ### Fixed
 
+- **The Ask agent button and the dropdown share one height and vertical centre.** The aligned row holds at 1440 px and 420 px with the caption still visible.
 - **The things-to-look-after count appears once.** The active Wiki tab keeps the count chip, and the duplicate chip below the tabs is gone.
 
 ## [0.4.0] - 2026-12-11
