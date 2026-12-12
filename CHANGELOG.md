@@ -8,10 +8,13 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 
 - **Wiki findings can go to an agent you pick.** Eight finding kinds offer an agent dropdown and an Ask agent button. The agent gets the exact pages, lines and tool instructions for the job. A Wiki manager in Settings > Wiki supplies the default agent, and the finding stays on the card with Asked @handle, Reassign and Cancel until a later review sees the pages changed. Git findings stay with the person.
 - **Wiki write tools for agents.** An agent's Tools tab gets a Wiki card with No access, Read only and Read and write. An agent that may write gets `wiki_write` to create a page or add to its end or under a section, and `wiki_edit` to replace one passage that still matches. Each write is a version with the agent as author, so it can be undone from the page history. Pages held for one person stay private to that person's DM.
+- **An agent can close a finding it was handed.** The handoff gives the agent the finding id, and `wiki_finding_done` closes it only when that same agent calls it with write access. A finding with a change waiting for review stays until the change is decided.
 
 ### Fixed
 
 - **The Ask agent button and the dropdown share one height and vertical centre.** The aligned row holds at 1440 px and 420 px with the caption still visible.
+- **The handoff card shows only agents that can do the work.** Warning lines and empty notes are gone. When nobody can write, the picker and Ask agent button do not appear, and an asked finding keeps only Cancel.
+- **Dismiss sits with Reassign and Cancel.** It is on the same action row after Cancel. Findings already assigned to an agent sort below the open ones, so new problems stay on top.
 - **The things-to-look-after count appears once.** The active Wiki tab keeps the count chip, and the duplicate chip below the tabs is gone.
 
 ## [0.4.0] - 2026-12-11
