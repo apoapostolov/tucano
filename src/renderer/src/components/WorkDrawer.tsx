@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { L } from '../../../shared/lang'
 import type { Message } from '../../../shared/types'
-import { allWorkingIds, dropQueued, messagesIn, reorderQueued, sendMessage, startQueued, stopRun, useStore } from '../store'
+import { allWorkingIds, dropQueued, messagesIn, reorderQueued, repliesOf, sendMessage, startQueued, stopRun, useStore, workingIds } from '../store'
 import { Icon, type IconName, duration } from './ui'
 import { MarkdownSnippet } from './MarkdownPreview'
 import { normalizedFirstLine } from '../composer-markdown'
@@ -14,15 +14,18 @@ interface DrawerMemory {
   open?: boolean
   done: string[]
   working?: string // the replies at work when it was last drawn, so one that ends while you're elsewhere still counts
+  hidden?: string[] // rows taken off by their trash, so an ended thread root doesn't come back on reopen
 }
+const NO_MESSAGES: Message[] = []
 const drawerMemory = new Map<string, DrawerMemory>()
-const drawerFor = (conversationId: string): DrawerMemory => {
-  const had = drawerMemory.get(conversationId)
+const drawerFor = (key: string): DrawerMemory => {
+  const had = drawerMemory.get(key)
   if (had) return had
   const made: DrawerMemory = { done: [] }
-  drawerMemory.set(conversationId, made)
+  drawerMemory.set(key, made)
   return made
 }
+// A thread keeps its own memory, apart from the conversation it lives in and every other thread.
 // A reply that ended, as the drawer shows it: how it ended, in a glyph and a tone. The words stay in
 // the glyph's title, so the row has the room the Follow pill needs (the ended label was taking it).
 const endedAs = (status: string): { icon: IconName; tone: 'ok' | 'bad' | 'off'; said: string } =>
@@ -114,26 +117,34 @@ function RowPrompt({ icon, label, title, aria, placeholder, onSend }: {
 // each with a Steer, the prompts waiting their turn with their order and controls, and the replies
 // that already ended here — kept, marked with how they ended, with a Follow on the ones the core can
 // resume. A reply inside one of this conversation's threads counts as work here too: its row opens
-// that thread on it. It opens by itself when it gains something to show — a queued prompt, or a
-// second reply running at once — and can be closed; with nothing in it, it isn't there at all. Each
-// conversation has its own.
+// that thread on it. Given a thread id, the same drawer sits above that thread's field and shows only
+// that thread: its replies and its root when the root is itself a session. It opens by itself when it
+// gains something to show — a queued prompt, or a second reply running at once — and can be closed;
+// with nothing in it, it isn't there at all. Each conversation and each thread has its own.
 export function WorkDrawer({
   conversationId,
+  threadId,
   onJump,
   onThread
 }: {
   conversationId: string
+  threadId?: string
   onJump?: (messageId: string, threadId?: string) => void
   onThread?: (rootId: string) => void
 }): ReactNode {
-  // Ids, not the messages: a step streaming into one reply shouldn't redraw the list around it.
-  const ids = useStore((s) => allWorkingIds(s, conversationId))
+  // Ids, not the messages: a step streaming into one reply shouldn't redraw the list around it. A
+  // thread drawer sees its own replies; the root joins when it qualifies, below.
+  const storeIds = useStore((s) => (threadId ? workingIds(s, conversationId, threadId) : allWorkingIds(s, conversationId)))
+  const replies = useStore((s) => (threadId ? repliesOf(s, conversationId, threadId) : NO_MESSAGES))
   const messages = useStore((s) => messagesIn(s, conversationId))
-  const remember = drawerFor(conversationId)
-  const running = messages.filter((m) => ids.includes(m.id))
+  const root = threadId ? messages.find((m) => m.id === threadId) : undefined
+  const remember = drawerFor(threadId ? `${conversationId}::thread:${threadId}` : conversationId)
+  const ids = threadId && root?.run?.status === 'working' ? [...storeIds, root.id] : storeIds
+  const scoped = threadId ? (root ? [root, ...replies] : replies) : messages
+  const running = scoped.filter((m) => ids.includes(m.id))
   // In the order it will run in: the place a person dragged the rows into (runs.ts, `reorderQueued`),
   // and after those the order they were written in.
-  const queued = messages
+  const queued = scoped
     .filter((m) => m.sendMode === 'queue')
     .sort((a, b) => (a.queuePos ?? Number.MAX_SAFE_INTEGER) - (b.queuePos ?? Number.MAX_SAFE_INTEGER) || a.at - b.at)
   const busy = queued.length > 0 || running.length > 1
@@ -157,6 +168,9 @@ export function WorkDrawer({
   }
   const disarm = (): void => setArmed(null)
   const oneLine = (text: string, max: number): string => normalizedFirstLine(text, max)
+  // Inside a thread the row is already there: pass the root so Conversation focuses the message in
+  // the thread that is open, instead of trying to open another one.
+  const jumpTo = (m: Message): void => onJump?.(m.id, threadId ? (m.threadId ?? threadId) : m.threadId)
 
   // Which thread a row belongs to: the message that started it, in its own words. Nothing outside
   // threads has one, and those rows open a thread of their own.
@@ -209,9 +223,25 @@ export function WorkDrawer({
     if (at < 0 || into < 0 || at === into) return
     const next = [...order]
     next.splice(into, 0, ...next.splice(at, 1))
-    reorderQueued(conversationId, next)
+    // A thread drawer moves only its own rows. The core takes a whole-conversation order, so put
+    // those rows back into their old slots and leave the parent and other threads where they were.
+    if (!threadId) {
+      reorderQueued(conversationId, next)
+      return
+    }
+    const here = new Set(order)
+    let atThread = 0
+    const full = messages
+      .filter((m) => m.sendMode === 'queue')
+      .sort((a, b) => (a.queuePos ?? Number.MAX_SAFE_INTEGER) - (b.queuePos ?? Number.MAX_SAFE_INTEGER) || a.at - b.at)
+      .map((m) => (here.has(m.id) ? next[atThread++]! : m.id))
+    reorderQueued(conversationId, full)
   }
-  const finished = ended.map((id) => messages.find((m) => m.id === id)).filter((m): m is Message => !!m?.run && ENDED.includes(m.run.status))
+  // The root isn't one of the replies, but it can be a session in its own right. An ended root is a
+  // finished row here; a trash on that row hides it for good.
+  const rootEnded = !!root && !!root.run && ENDED.includes(root.run.status) && !remember.hidden?.includes(root.id) && !ended.includes(root.id)
+  const finishedIds = rootEnded ? [root.id, ...ended] : ended
+  const finished = finishedIds.map((id) => scoped.find((m) => m.id === id)).filter((m): m is Message => !!m?.run && ENDED.includes(m.run.status))
   if (!running.length && !queued.length && !finished.length) return null
   const counts = [
     running.length > 0 ? L('ui.workDrawer.runningcountReplying', { runningCount: running.length }) : '',
@@ -234,7 +264,7 @@ export function WorkDrawer({
         <div className="work-drawer__list">
           {running.map((m) => (
             <div className="work-row" key={m.id}>
-              <button type="button" className="work-row__go" onClick={() => onJump?.(m.id, m.threadId)} title={L('ui.workDrawer.goToThisReply')}>
+              <button type="button" className="work-row__go" onClick={() => jumpTo(m)} title={L('ui.workDrawer.goToThisReply')}>
                 {m.run?.sessionName && <span className="work-row__name">{m.run.sessionName}</span>}
                 <span className="work-row__dot" aria-hidden />
                 <span className="work-row__text"><MarkdownSnippet text={asked(m)} /></span>
@@ -253,14 +283,16 @@ export function WorkDrawer({
                   onSend={(text) => void sendMessage(m.conversationId, text, [], m.threadId, [], 'steer', m.id)}
                 />
               </div>
-              <button type="button"
-                className="icon-btn icon-btn--sm work-row__thread-btn"
-                title={into(m)}
-                aria-label={L('ui.workDrawer.openThisReplysThread')}
-                onClick={() => onThread?.(threadOf(m))}
-              >
-                <Icon name="thread" size={12} />
-              </button>
+              {!threadId && (
+                <button type="button"
+                  className="icon-btn icon-btn--sm work-row__thread-btn"
+                  title={into(m)}
+                  aria-label={L('ui.workDrawer.openThisReplysThread')}
+                  onClick={() => onThread?.(threadOf(m))}
+                >
+                  <Icon name="thread" size={12} />
+                </button>
+              )}
               <button type="button"
                 className={`icon-btn icon-btn--sm work-row__stop ${armed === `stop:${m.id}` ? 'is-armed' : ''}`}
                 title={armed === `stop:${m.id}` ? L('ui.workDrawer.clickAgainToStop') : L('ui.workDrawer.stopThisReply')}
@@ -322,19 +354,21 @@ export function WorkDrawer({
                   >
                     <Icon name="grip" size={11} />
                   </span>
-                  <button type="button" className="work-row__go" onClick={() => onJump?.(m.id, m.threadId)} title={L('ui.workDrawer.goToThisPrompt')}>
+                  <button type="button" className="work-row__go" onClick={() => jumpTo(m)} title={L('ui.workDrawer.goToThisPrompt')}>
                     <Icon name="clock" size={11} />
                     {/* The heading above already says it is waiting: the row is the prompt alone. */}
                     <span className="work-row__text"><MarkdownSnippet text={oneLine(m.text, 90) || L('ui.workDrawer.noText')} /></span>
                   </button>
-                  <button type="button"
-                    className="icon-btn icon-btn--sm work-row__thread-btn"
-                    title={into(m)}
-                    aria-label={L('ui.workDrawer.openThisPromptsThread')}
-                    onClick={() => onThread?.(threadOf(m))}
-                  >
-                    <Icon name="thread" size={12} />
-                  </button>
+                  {!threadId && (
+                    <button type="button"
+                      className="icon-btn icon-btn--sm work-row__thread-btn"
+                      title={into(m)}
+                      aria-label={L('ui.workDrawer.openThisPromptsThread')}
+                      onClick={() => onThread?.(threadOf(m))}
+                    >
+                      <Icon name="thread" size={12} />
+                    </button>
+                  )}
                   {/* Past the cap it would wait for a slot: pressing this sends it now, which is what
                       asking for it means (runs.ts, `startQueued`). */}
                   <button type="button"
@@ -373,7 +407,7 @@ export function WorkDrawer({
                 const followable = m.run?.status === 'done'
                 return (
                   <div className="work-row work-row--done" key={m.id}>
-                    <button type="button" className="work-row__go" onClick={() => onJump?.(m.id, m.threadId)} title={L('ui.workDrawer.goToThisReply')}>
+                    <button type="button" className="work-row__go" onClick={() => jumpTo(m)} title={L('ui.workDrawer.goToThisReply')}>
                       <span className={`work-row__state work-row__state--${how.tone}`} title={how.said}>
                         <Icon name={how.icon} size={11} />
                       </span>
@@ -394,19 +428,24 @@ export function WorkDrawer({
                         />
                       </div>
                     )}
-                    <button type="button"
-                      className="icon-btn icon-btn--sm work-row__thread-btn"
-                      title={into(m)}
-                      aria-label={L('ui.workDrawer.openThisReplysThread')}
-                      onClick={() => onThread?.(threadOf(m))}
-                    >
-                      <Icon name="thread" size={12} />
-                    </button>
+                    {!threadId && (
+                      <button type="button"
+                        className="icon-btn icon-btn--sm work-row__thread-btn"
+                        title={into(m)}
+                        aria-label={L('ui.workDrawer.openThisReplysThread')}
+                        onClick={() => onThread?.(threadOf(m))}
+                      >
+                        <Icon name="thread" size={12} />
+                      </button>
+                    )}
                     <button type="button"
                       className={`icon-btn icon-btn--sm work-row__remove ${armed === `remove:${m.id}` ? 'is-armed' : ''}`}
                       title={armed === `remove:${m.id}` ? L('ui.workDrawer.clickAgainToRemove') : L('ui.workDrawer.removeFromTheList')}
                       aria-label={L('ui.workDrawer.removeFromTheList')}
-                      onClick={() => arm(`remove:${m.id}`, () => keep(remember.done.filter((x) => x !== m.id)))}
+                      onClick={() => arm(`remove:${m.id}`, () => {
+                        keep(remember.done.filter((x) => x !== m.id))
+                        if (threadId && m.id === threadId) remember.hidden = [...(remember.hidden ?? []), m.id]
+                      })}
                       onBlur={disarm}
                       onMouseLeave={disarm}
                     >

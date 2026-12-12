@@ -50,14 +50,15 @@ let n = 0
 const nextConv = (): string => `conv${++n}`
 
 let root: Root
-const render = async (conversationId: string, messages: Message[]): Promise<void> => {
+const render = async (conversationId: string, messages: Message[], threadId?: string): Promise<void> => {
   fake = { ...getState(), ready: true, you: 'ana', people: [{ id: 'ana', name: 'Ana', role: 'owner', about: '' }], messages: { [conversationId]: messages } } as State
   await act(async () =>
     root.render(
       <WorkDrawer
-        key={conversationId}
+        key={`${conversationId}:${threadId ?? 'main'}`}
         conversationId={conversationId}
-        onJump={(id, threadId) => void stopped.push(`jump:${id}${threadId ? `@${threadId}` : ''}`)}
+        {...(threadId ? { threadId } : {})}
+        onJump={(id, jumpedThread) => void stopped.push(`jump:${id}${jumpedThread ? `@${jumpedThread}` : ''}`)}
         onThread={(rootId) => void stopped.push(`thread:${rootId}`)}
       />
     )
@@ -468,5 +469,108 @@ describe('the work drawer', () => {
     expect(stop.classList.contains('is-armed')).toBe(true)
     await act(async () => stop.click())
     expect(stopped).toEqual(['r1'])
+  })
+})
+
+describe('a thread\'s own work drawer', () => {
+  const agentRoot = (id: string, text: string, at = 1, status: 'working' | 'done' = 'done'): Message => ({
+    ...said(id, text, at),
+    author: { kind: 'agent', id: 'lia' },
+    run: { status, steps: [], work: text }
+  })
+  const queued = (text: string, at: number, queuePos: number): Message => ({ ...said(`q-${text}`, text, at), sendMode: 'queue', queuePos })
+  const rows = (): HTMLElement[] => [...document.querySelectorAll('.work-row')] as HTMLElement[]
+
+  it('lists only that thread\'s running, queued and finished rows, root included', async () => {
+    const conv = nextConv()
+    await render(conv, [
+      agentRoot('t-root', 'root que terminou', 1),
+      inThread(reply('t-run', 't-root'), 't-root'),
+      inThread(queued('fila da thread', 3, 1), 't-root'),
+      said('u-root', 'outra thread', 2),
+      inThread(reply('u-run', 'u-root'), 'u-root'),
+      said('p-prompt', 'pedido do canal', 4),
+      reply('p-run', 'p-prompt')
+    ], 't-root')
+    expect(text()).toContain('1 respondendo')
+    expect(text()).toContain('1 na fila')
+    expect(text()).toContain('1 terminada')
+    expect(text()).toContain('fila da thread')
+    expect(text()).toContain('root que terminou')
+    expect(text()).not.toContain('outra thread')
+    expect(text()).not.toContain('pedido do canal')
+    expect(rows().length).toBe(3)
+  })
+
+  it('counts the root as one session and jumps to it inside the open thread', async () => {
+    const conv = nextConv()
+    await render(conv, [said('origin', 'pedido que abriu a thread', 0), agentRoot('t-root', 'root que terminou', 1)], 't-root')
+    expect(text()).toContain('1 terminada')
+    await act(async () => button('1 terminada').click())
+    expect(rows().length).toBe(1)
+    expect(text()).toContain('root que terminou')
+    await act(async () => button('Ir para esta resposta').click())
+    expect(stopped).toEqual(['jump:t-root@t-root'])
+  })
+
+  it('jumps to a reply with the thread root, and shows no thread-open button', async () => {
+    const conv = nextConv()
+    await render(conv, [said('t-root', 'root da thread', 1), inThread(reply('t-run', 't-root'), 't-root')], 't-root')
+    await act(async () => button('1 respondendo').click())
+    expect(document.querySelectorAll('.work-row__thread-btn').length).toBe(0)
+    await act(async () => button('Ir para esta resposta').click())
+    expect(stopped).toEqual(['jump:t-run@t-root'])
+  })
+
+  it('leaves the parent drawer unchanged: it still shows both the channel and thread work', async () => {
+    const conv = nextConv()
+    const messages = [
+      said('t-root', 'root da thread', 1),
+      inThread(reply('t-run', 't-root'), 't-root'),
+      said('p-prompt', 'pedido do canal', 2),
+      reply('p-run', 'p-prompt')
+    ]
+    await render(conv, messages)
+    expect(text()).toContain('2 respondendo')
+    expect(document.querySelectorAll('.work-row__thread-btn').length).toBe(2)
+    await render(conv, messages, 't-root')
+    expect(text()).toContain('1 respondendo')
+    expect(text()).not.toContain('pedido do canal')
+    expect(document.querySelectorAll('.work-row__thread-btn').length).toBe(0)
+  })
+
+  it('reorders only the thread\'s queue slots, keeping the parent queue order', async () => {
+    const conv = nextConv()
+    await render(conv, [
+      said('t-root', 'root da thread', 1),
+      queued('pai um', 2, 0),
+      inThread(queued('thread um', 3, 1), 't-root'),
+      queued('pai dois', 4, 2),
+      inThread(queued('thread dois', 5, 3), 't-root'),
+      reply('runner', 't-root')
+    ], 't-root')
+    const queuedRows = [...document.querySelectorAll('.work-row--queued')] as HTMLElement[]
+    expect(queuedRows.map((r) => r.textContent)).toEqual(['thread um', 'thread dois'])
+    const grips = queuedRows.map((r) => r.querySelector('.work-row__grip') as HTMLElement)
+    const data = new Map<string, string>()
+    const transfer = { effectAllowed: '', setData: (k: string, v: string) => void data.set(k, v), getData: (k: string) => data.get(k) ?? '' }
+    await act(async () => grips[1]!.dispatchEvent(Object.assign(new window.Event('dragstart', { bubbles: true }), { dataTransfer: transfer }) as Event))
+    await act(async () => queuedRows[0]!.dispatchEvent(Object.assign(new window.Event('drop', { bubbles: true, cancelable: true }), { dataTransfer: transfer }) as Event))
+    expect(stopped).toContain(`order:${conv}:q-pai um,q-thread dois,q-pai dois,q-thread um`)
+  })
+
+  it('keeps a finished root off the list after its trash takes it off', async () => {
+    const conv = nextConv()
+    const messages = [said('origin', 'pedido da thread', 0), agentRoot('t-root', 'root que terminou', 1)]
+    await render(conv, messages, 't-root')
+    await act(async () => button('1 terminada').click())
+    const trash = button('Tirar da lista')
+    await act(async () => trash.click())
+    await act(async () => trash.click())
+    expect(document.querySelector('.work-drawer')).toBeNull()
+    act(() => root.unmount())
+    root = createRoot(document.getElementById('root')!)
+    await render(conv, messages, 't-root')
+    expect(document.querySelector('.work-drawer')).toBeNull()
   })
 })
