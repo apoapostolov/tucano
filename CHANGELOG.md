@@ -15,6 +15,9 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 - **The Ask agent button and the dropdown share one height and vertical centre.** The aligned row holds at 1440 px and 420 px with the caption still visible.
 - **The handoff card shows only agents that can do the work.** Warning lines and empty notes are gone. When nobody can write, the picker and Ask agent button do not appear, and an asked finding keeps only Cancel.
 - **Dismiss sits with Reassign and Cancel.** It is on the same action row after Cancel. Findings already assigned to an agent sort below the open ones, so new problems stay on top.
+- **Agent names in the work drawer are plain text again.** The yellow background around an @handle is gone, with no change to the name's colour or weight.
+- **Write the page sits at the top of a wiki finding.** The button shares the finding kind's row at the card's right edge, at wide and narrow widths.
+- **The org chart icon is back in the Agents header.** It sits beside the new agent button with its hover styling, and the hanging row at the end of the agents tree is gone.
 - **The things-to-look-after count appears once.** The active Wiki tab keeps the count chip, and the duplicate chip below the tabs is gone.
 
 ## [0.4.0] - 2026-12-11
