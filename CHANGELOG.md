@@ -6,6 +6,8 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- **The work drawer shows inside a thread.** An open thread gets the same drawer above its composer, limited to that thread's sessions. Running, queued and finished rows stay in scope, the thread's root message can appear there, and queue changes in the thread do not reorder the parent conversation. The thread button is hidden on rows that are already inside that thread.
+
 - **Wiki findings can go to an agent you pick.** Eight finding kinds offer an agent dropdown and an Ask agent button. The agent gets the exact pages, lines and tool instructions for the job. A Wiki manager in Settings > Wiki supplies the default agent, and the finding stays on the card with Asked @handle, Reassign and Cancel until a later review sees the pages changed. Git findings stay with the person.
 - **Wiki write tools for agents.** An agent's Tools tab gets a Wiki card with No access, Read only and Read and write. An agent that may write gets `wiki_write` to create a page or add to its end or under a section, and `wiki_edit` to replace one passage that still matches. Each write is a version with the agent as author, so it can be undone from the page history. Pages held for one person stay private to that person's DM.
 - **An agent can close a finding it was handed.** The handoff gives the agent the finding id, and `wiki_finding_done` closes it only when that same agent calls it with write access. A finding with a change waiting for review stays until the change is decided.
