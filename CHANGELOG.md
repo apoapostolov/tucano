@@ -22,6 +22,27 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 - **The org chart icon is back in the Agents header.** It sits beside the new agent button with its hover styling, and the hanging row at the end of the agents tree is gone.
 - **The things-to-look-after count appears once.** The active Wiki tab keeps the count chip, and the duplicate chip below the tabs is gone.
 
+## [0.4.1] - 2026-12-12
+
+> **Em português:**
+> - **Melhorado:** o app abre mais rápido e trocar de canal ficou bem mais leve em workspaces com muita conversa.
+> - **Corrigido:** agentes num Endpoint que repete o uso a cada pedaço da resposta (vLLM) contavam milhões de tokens numa resposta curta e paravam no limite. Agora cada chamada conta uma vez.
+> - **Corrigido:** backup e restauração mais seguros: uma restauração interrompida continua de onde parou e o workspace anterior fica guardado até terminar.
+> - **Corrigido:** rascunhos não se perdem quando o envio ou o upload falha, e documentos movidos de pasta continuam legíveis pelo agente.
+> - **Corrigido:** chamadas de webhook ficam guardadas até serem entregues, e rotinas não começam de novo com um pedido velho.
+
+### Changed
+
+- **Faster startup and channel switching in large workspaces.** History loads with indexed reads per conversation, the message list draws the latest 16 rows first and adds older ones as you scroll, and the production renderer is minified (main bundle 5.86 MB → 3.57 MB). On a Mac with 30,000 messages, switching channels went from about 60 ms to 24 ms. (#850)
+
+### Fixed
+
+- **Endpoint usage counted once per call.** A server that repeats the running usage on every streamed chunk (vLLM with continuous usage stats) had a short answer counted as millions of tokens, which stopped the agent at its limit. Each call now counts the last usage it sent. (#848)
+- **Safer backups and restores.** The swap plan is saved before files move, an interrupted restore resumes, the previous workspace is kept through recovery, daily snapshots are published only after they succeed, and archives are checked for size, length and CRC. (#844)
+- **Documents and drafts survive failures.** Documents stay readable after a folder move, uploads reserve their names and clean up partial writes, and a draft whose send or upload fails stays there to try again. (#845)
+- **Webhook deliveries and routine starts.** Deliveries are kept until handed to the agent and retried on temporary refusals, stale routine starts are cancelled, and outdated connector baselines are ignored. (#846)
+- **Weekly reports, ports and test runs.** Weekly reports read only their own window, MCP ports are reserved next to the Git and webhook ones, and the Helm chart's `appVersion` follows the app's version. (#847)
+
 ## [0.4.0] - 2026-12-11
 
 > **Em português:**
