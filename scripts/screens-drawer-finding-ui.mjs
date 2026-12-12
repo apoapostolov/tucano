@@ -268,7 +268,7 @@ for (const phase of ['before', 'after']) {
       selector: selectors.mark, phase, commit, viewport: size, state: 'finished and queued',
       expected: phase === 'before'
         ? { backgroundColor: 'rgb(255, 255, 0)', colorInherited: false }
-        : { backgroundColor: 'rgba(0, 0, 0, 0)', colorInherited: true, yellowPixels: 0, fontWeight: '600' },
+        : { backgroundColor: 'rgba(0, 0, 0, 0)', colorInherited: true, yellowPixels: 0, fontWeight: '400' },
       computed: mark, box: mark.box, frame: markFrame,
       data: { counts, proves: `${phase} finished and queued drawer rows with @librarian: ${JSON.stringify(counts)}; mark colour and yellow pixels` }
     })
@@ -299,7 +299,8 @@ for (const phase of ['before', 'after']) {
       await orgButton.click()
       await until(t.win, selectors.orgView)
       const open = await t.win.evaluate(() => ({ orgView: !!document.querySelector('.orgb'), title: document.title }))
-      const openFrame = await shot(t, `${phase}-1440-org-view`, selectors.orgView)
+      // A full window frame is enough here: the row's selector and computed value prove the view.
+      const openFrame = await shot(t, `${phase}-1440-org-view`)
       rows.push({
         selector: selectors.orgView, phase, commit, viewport: '1440x900',
         expected: { orgView: true }, computed: open, box: null, frame: openFrame,
@@ -373,7 +374,7 @@ const cards = (phase) => rows.filter((r) => r.selector === selectors.writeButton
 const orgs = (phase) => rows.filter((r) => r.selector === selectors.orgHeaderButton || r.selector === selectors.orgHangingRow).filter((r) => r.phase === phase)
 payload.assertions = {
   markBeforeYellow: marks('before').every((r) => r.computed.backgroundColor === 'rgb(255, 255, 0)' && r.computed.yellowPixels > 0),
-  markAfterPlainAndBold: marks('after').every((r) => r.computed.backgroundColor === 'rgba(0, 0, 0, 0)' && r.computed.colorInherited && r.computed.yellowPixels === 0 && r.computed.fontWeight === '600'),
+  markAfterPlain: marks('after').every((r) => r.computed.backgroundColor === 'rgba(0, 0, 0, 0)' && r.computed.colorInherited && r.computed.yellowPixels === 0 && r.computed.fontWeight === '400'),
   buttonMoved: cards('before').every((r) => r.computed.inActionsRow) && cards('after').every((r) => r.computed.inTopRow && r.computed.kindSharesButtonRow),
   orgBeforeHanging: orgs('before').every((r) => !r.computed.headerOrg && r.computed.bottomRows >= 1 && r.computed.bottomTitle === ORG_TITLE),
   orgAfterHeader: orgs('after').every((r) => r.computed.headerOrg && r.computed.bottomRows === 0 && r.computed.orgTitle === ORG_TITLE && r.computed.orgAria === ORG_LABEL && r.computed.orgGlyph && r.computed.buttonOrder[0] === ORG_LABEL),

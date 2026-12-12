@@ -1,4 +1,4 @@
-// The drawer keeps the bot's name bold, but a bare <mark> there must not carry the browser's yellow.
+// A drawer mark keeps the row's own text weight and colour, with the browser's yellow taken away.
 // Computed styles and pixels come from scripts/screens-drawer-finding-ui.mjs; this pins the rule that
 // those measurements read.
 import { readFileSync } from 'node:fs'
@@ -11,5 +11,5 @@ it('styles marks inside drawer rows without touching the composer mirror', () =>
   expect(rule).toContain('background-color: transparent')
   expect(rule).toContain('color: inherit')
   expect(rule).toContain('box-shadow: none')
-  expect(rule).toContain('font-weight: 600')
+  expect(rule).not.toContain('font-weight')
 })
