@@ -571,10 +571,10 @@ function ConversationRows({ messages: all, replies, older, conversationId, threa
   // Anchor by id, not distance from the end: arrivals must never push a row being read off the list.
   const [anchor, setAnchor] = useState(() => {
     const row = shown.at(-MESSAGE_BATCH)
-    return row && !lead && !focus ? rowKey(row) : undefined
+    return row && !lead && !leadNode && !focus ? rowKey(row) : undefined
   })
   // Finishing a reply can reorder it. Never let a moving anchor hide the latest batch.
-  const position = anchor && !focus && !lead ? shown.findIndex((row) => rowKey(row) === anchor) : 0
+  const position = anchor && !focus && !lead && !leadNode ? shown.findIndex((row) => rowKey(row) === anchor) : 0
   const start = Math.max(0, Math.min(position, shown.length - MESSAGE_BATCH))
   const visible = start ? shown.slice(start) : shown
   const first = visible[0] && rowKey(visible[0])
@@ -674,7 +674,7 @@ function ConversationRows({ messages: all, replies, older, conversationId, threa
   // With more than one person here, a group's agents act only when called with @: an empty one says so, and who is in it.
   if (messages.length === 0 && !lead && !leadNode && calledOnly) return <GroupStart conversationId={conversationId} />
 
-  if (messages.length === 0 && !lead) {
+  if (messages.length === 0 && !lead && !leadNode) {
     return (
       <div className="messages messages--empty">
         <div className="empty">
@@ -700,7 +700,7 @@ function ConversationRows({ messages: all, replies, older, conversationId, threa
     >
       {loading && <div className="messages__older muted small">{L('ui.conversation.loadingEarlierMessages')}</div>}
       {leadNode ?? (lead && <ThreadHead message={lead} replyKey={replyKey} divider={divider} quote={selection?.messageId === lead.id ? selection.quote : undefined} />)}
-      {shown.map((item, i) => {
+      {visible.map((item, i) => {
         if (item.kind === 'no-news') return <NoNewsLine key={item.key} line={item} focus={holder === item ? focus : undefined} replies={replies} />
         const m = item.message
         if (obvious.has(m.id)) return null
