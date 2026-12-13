@@ -14,6 +14,8 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- **Delegated work stays with the conversation or thread that requested it.** Agents no longer see completed requests as open work when you start a new task. Use Mark done or Cancel request on the Board or in the conversation to close a request.
+
 - **The Ask agent button and the dropdown share one height and vertical centre.** The aligned row holds at 1440 px and 420 px with the caption still visible.
 - **The handoff card shows only agents that can do the work.** Warning lines and empty notes are gone. When nobody can write, the picker and Ask agent button do not appear, and an asked finding keeps only Cancel.
 - **Dismiss sits with Reassign and Cancel.** It is on the same action row after Cancel. Findings already assigned to an agent sort below the open ones, so new problems stay on top.
