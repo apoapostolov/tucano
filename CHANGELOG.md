@@ -6,6 +6,8 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- **Jev can mark delegated work as completed.** Enable Mark as completed using Jev under Settings > Models > Classifiers. The option is off by default. When enabled, Jev closes a request only when it confidently judges that the reply satisfies it.
+
 - **The work drawer shows inside a thread.** An open thread gets the same drawer above its composer, limited to that thread's sessions. Running, queued and finished rows stay in scope, the thread's root message can appear there, and queue changes in the thread do not reorder the parent conversation. The thread button is hidden on rows that are already inside that thread.
 
 - **Wiki findings can go to an agent you pick.** Eight finding kinds offer an agent dropdown and an Ask agent button. The agent gets the exact pages, lines and tool instructions for the job. A Wiki manager in Settings > Wiki supplies the default agent, and the finding stays on the card with Asked @handle, Reassign and Cancel until a later review sees the pages changed. Git findings stay with the person.
