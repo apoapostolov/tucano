@@ -342,6 +342,7 @@ export interface Run {
   rounds?: RunRound[] // only on a reply that followed up; newest first is the last entry
   brief?: true // its steps came without what each sent and got back (src/shared/run-brief.ts): runSteps brings them whole
   endedAt?: number // when this reply ended, however it ended: where the conversation shows it (saidAt)
+  completionReviewedAt?: number // endedAt of the reply Jev left open for manual review
   startedAt?: number // when this attempt started, on a reply tried again (its message keeps the first `at`)
   receipt?: Receipt
   approvalId?: string
