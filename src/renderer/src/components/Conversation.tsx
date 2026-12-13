@@ -137,6 +137,7 @@ import { AskStrip } from './AskStrip'
 import { hasOpenSteps, questionsOf, type Answer, type Decision } from '../../../shared/questions'
 import { AgentCardButton } from './AgentCard'
 import { RequestRow, isRequestRow, requestState } from './RequestRows'
+import { DelegationActions } from './DelegationActions'
 import { toolName } from '../../../shared/tool-aliases'
 
 // Something exact a person may want to check (the raw error, a tool's arguments), folded until asked.
@@ -1239,7 +1240,10 @@ function ThreadResponseCard({ message, replies, asked }: { message: Message; rep
         {asked.length > 0 && (
           <div className="thread-reply__dels asked-here">
             {asked.map((d) => (
-              <DelegationTag key={d.id} d={d} />
+              <span className="delegation-actions" key={d.id}>
+                <DelegationTag d={d} />
+                <DelegationActions delegation={d} />
+              </span>
             ))}
           </div>
         )}
@@ -2251,6 +2255,7 @@ function PrivateHandoff({ at }: { at: DelegationRef }): ReactNode {
       ) : (
         <span className="muted small">{L('ui.conversation.onlyWhoeverAskedOpensIt', { person, hasPerson: person != null })}</span>
       )}
+      <DelegationActions delegation={d} />
     </div>
   )
 }
@@ -2322,6 +2327,7 @@ function HandedChip({ at, asked, from }: { at: DelegationRef; asked?: boolean; f
           </button>
         )}
       </div>
+      <DelegationActions delegation={d} />
       {approval && <ApprovalCard approval={approval} compact />}
     </>
   )
