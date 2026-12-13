@@ -92,6 +92,7 @@ export const NEEDS: Record<Method, Need> = {
   threadMessages: 'anyone',
   runSteps: 'anyone', // each id is checked against what the person reaches (reachMessage)
   stopRun: 'anyone',
+  closeDelegation: 'anyone',
   startQueued: 'anyone', // whoever may write in the conversation may move its queue on
   reorderQueued: 'anyone',
   dropQueued: 'anyone', // one's own prompt, or anyone's to whoever runs the channel: the core checks which
