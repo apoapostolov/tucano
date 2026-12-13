@@ -1467,6 +1467,8 @@ export const typing = (conversationId: string, threadId?: string, opened = false
 }
 
 export const stopRun = (messageId: string): void => void fire(L('ui.store.iCouldntStopTheReply'), 'stopRun', { messageId })
+export const closeDelegation = (id: string, next: 'done' | 'cancelled'): Promise<void> =>
+  fire(L('ui.delegationActions.couldNotClose'), 'closeDelegation', { id, state: next })
 // A prompt in the queue goes now, cap or no cap (Start on its row in the work drawer); the order a
 // person drags the rows into is what the queue runs in; and taking one back removes its message.
 export const startQueued = (messageId: string): void => void fire(L('ui.store.iCouldntStartThatPromptNow'), 'startQueued', { messageId })

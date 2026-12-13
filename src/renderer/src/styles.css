@@ -14946,7 +14946,7 @@ button.agent-card__now:hover {
   align-items: flex-end;
   gap: 6px;
 }
-.msg--me .asked-here .delegation-chip {
+.msg--me .asked-here > :is(.delegation-chip, .delegation-row--chip) {
   margin-top: 6px;
 }
 /* What a reply that only handed work on wrote anyway: behind a link, under its steps. */
@@ -14956,6 +14956,47 @@ button.agent-card__now:hover {
   font-size: 12.5px;
 }
 /* Under a request, where it was delivered: how it stands and where its answer goes. */
+.delegation-row,
+.delegation-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+}
+.delegation-row--chip {
+  margin-top: 8px;
+}
+.delegation-row--chip > .delegation-chip {
+  margin-top: 0;
+}
+
+.request-row > .delegation-actions {
+  padding: 0 12px 8px;
+}
+.delegation-actions > .link {
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+.delegation-actions > .link:hover {
+  color: var(--text);
+}
+
+.bd-card > .bd-close-actions {
+  display: flex;
+  margin-top: 6px;
+}
+.bd-close-actions__label {
+  flex-basis: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bd .bd-close-actions > .bd-btn.sm {
+  padding-inline: 8px;
+}
+
 .request-note {
   display: flex;
   align-items: center;
