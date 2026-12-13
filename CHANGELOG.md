@@ -21,7 +21,6 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 - **Write the page sits at the top of a wiki finding.** The button shares the finding kind's row at the card's right edge, at wide and narrow widths.
 - **The org chart icon is back in the Agents header.** It sits beside the new agent button with its hover styling, and the hanging row at the end of the agents tree is gone.
 - **The things-to-look-after count appears once.** The active Wiki tab keeps the count chip, and the duplicate chip below the tabs is gone.
-
 ## [0.4.1] - 2026-12-12
 
 > **Em português:**

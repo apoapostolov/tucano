@@ -70,6 +70,7 @@ import {
   type VoiceStatus,
   type ProposalsResult,
   type BackupSummary,
+  type RestorePreview,
   type NodeInfo,
   type FeedbackDraft
 } from '../../shared/types'
@@ -1343,7 +1344,7 @@ export const chatWith = (agentId: string): void =>
 // Asks an agent something from somewhere else (the organogram): it goes to its DM, and I stay where I am.
 export async function askAgent(agentId: string, text: string, images: ImageUpload[] = [], files: FileUpload[] = []): Promise<string> {
   const id = await call('openDm', { agentId })
-  sendMessage(id, text, images, undefined, files)
+  if (!(await sendMessage(id, text, images, undefined, files))) throw new Error(L('ui.store.iCouldntSendTheMessage'))
   return id
 }
 
@@ -1431,18 +1432,19 @@ let openNext: { conversationId: string; until: number } | null = null
 // `threadId`: a reply in the thread that message started. `mode` 'steer': from a running reply's own pill, for it (`steerTo`).
 // `reply`: the message, or the excerpt of it, this answer is to (src/shared/types.ts: ReplyTarget).
 // True once the core took it: a reply the core refuses leaves the field, and the quote, as they were.
-export const sendMessage = (conversationId: string, text: string, images: ImageUpload[] = [], threadId?: string, files: FileUpload[] = [], mode?: 'steer', steerTo?: string, reply?: ReplyTarget): Promise<boolean> => {
-  if (!(text.trim() || images.length || files.length)) return Promise.resolve(false)
+export const sendMessage = async (conversationId: string, text: string, images: ImageUpload[] = [], threadId?: string, files: FileUpload[] = [], mode?: 'steer', steerTo?: string, reply?: ReplyTarget): Promise<boolean> => {
+  if (!(text.trim() || images.length || files.length)) return false
   const threads = !threadId && state.conversations.find((c) => c.id === conversationId)?.threads
   openNext = threads ? { conversationId, until: Date.now() + 15_000 } : null
-  return call('sendMessage', { conversationId, text, ...(images.length ? { images } : {}), ...(files.length ? { files } : {}), ...(threadId ? { threadId } : {}), ...(mode ? { mode } : {}), ...(steerTo ? { steerTo } : {}), ...(reply ? { reply } : {}) }).then(
-    () => true,
-    (e: unknown) => {
-      if (openNext?.conversationId === conversationId) openNext = null
-      if (!state.coreDown) toast(`${L('ui.store.iCouldntSendTheMessage')} ${e instanceof Error ? e.message : L('ui.store.tryAgain')}`)
-      return false
-    }
-  )
+  const opening = openNext
+  try {
+    await call('sendMessage', { conversationId, text, ...(images.length ? { images } : {}), ...(files.length ? { files } : {}), ...(threadId ? { threadId } : {}), ...(mode ? { mode } : {}), ...(steerTo ? { steerTo } : {}), ...(reply ? { reply } : {}) })
+    return true
+  } catch (e) {
+    if (openNext === opening) openNext = null
+    if (!state.coreDown) toast(`${L('ui.store.iCouldntSendTheMessage')} ${e instanceof Error ? e.message : L('ui.store.tryAgain')}`)
+    return false
+  }
 }
 
 // What the composer answers where it is written, or nothing: the quote above the field.
@@ -1679,9 +1681,9 @@ export const unpairTelegram = (): void => void fire(L('ui.store.iCouldntDisconne
 export const exportTeam = (): Promise<string> => call('exportTeam')
 export const importTeam = (text: string): Promise<string> => call('importTeam', { text })
 export const exportBackup = (): Promise<{ path: string } & BackupSummary> => call('exportBackup')
-export const restoreCheck = (path: string): Promise<BackupSummary> => call('restoreCheck', { path })
-export const restoreApply = (): Promise<void> => call('restoreApply')
-export const restoreCancel = (): Promise<void> => call('restoreCancel')
+export const restoreCheck = (path: string): Promise<RestorePreview> => call('restoreCheck', { path })
+export const restoreApply = (restoreId: string): Promise<void> => call('restoreApply', { restoreId })
+export const restoreCancel = (restoreId: string): Promise<void> => call('restoreCancel', { restoreId })
 export const restoreInfo = (): Promise<{ at: number; routines: number } | null> => call('restoreInfo')
 export const importAgents = (p: { path?: string; data?: string }): Promise<string> => call('importAgents', p)
 export const hermesPreview = (path?: string): Promise<HermesPreview> => call('hermesPreview', { path })

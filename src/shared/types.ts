@@ -253,6 +253,8 @@ export type StepStatus = 'running' | 'done' | 'error'
 export type StepsMode = 'all' | 'latest'
 
 export interface Step {
+  action?: 'skill.read'
+  skillId?: string
   id: string
   label: string
   detail?: string
@@ -334,6 +336,7 @@ export interface RunRound {
 }
 
 export interface Run {
+  cutReason?: 'loop' | 'errors' | 'stall' | 'sleeping'
   status: RunStatus
   steps: Step[]
   rounds?: RunRound[] // only on a reply that followed up; newest first is the last entry
@@ -2044,6 +2047,11 @@ export interface WikiReview {
 
 // A whole Tucano in one .zip (Settings › General › Export everything), and what a server finds in
 // one before restoring it (src/core/restore.ts).
+export interface RestorePreview extends BackupSummary {
+  restoreId: string
+  databaseOnly: boolean
+}
+
 export interface BackupSummary {
   version: 1
   madeAt: number

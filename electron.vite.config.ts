@@ -39,6 +39,7 @@ export default defineConfig({
   renderer: {
     // Two pages: the app's window, and the cards over every window (src/renderer/notice.html).
     build: {
+      minify: true,
       rolldownOptions: {
         input: { index: 'src/renderer/index.html', notice: 'src/renderer/notice.html' }
       }

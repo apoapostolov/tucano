@@ -121,7 +121,7 @@ import { LeveAnswered, LeveApproval, LeveArranged, LeveHanded, LeveThinking, Lev
 import { LeveReplyLink } from './leve/team/ReplyLink'
 import { PersonAvatar } from './PersonPicture'
 import { PersonFace } from './leve/team/bits'
-import { AttachButton, AttachedList, DropOverlay, isFile, pastedFiles, touchScreen, uploadsOf, useAttachments, useFileDrop, type Attached } from './Attachments'
+import { AttachButton, AttachedList, DropOverlay, isFile, pastedFiles, touchScreen, MessageDraft, useAttachments, useFileDrop, type Attached } from './Attachments'
 import { AgentAvatar, Icon, MeAvatar, ago, ownColor, duration, time, tokens, usd, useJustEnded } from './ui'
 import { WhatsAppBody, WhatsAppTitle, whatsappCanAlways } from './WhatsAppApproval'
 import { KeyRequestCard } from './Vault'
@@ -466,7 +466,19 @@ export function GroupStart({ conversationId }: { conversationId: string }): Reac
   )
 }
 
-export function MessageList({ messages: all, replies, older, conversationId, threadId, empty, focus, focusKey, lead, leadNode, divider }: { messages: Message[]; replies?: Map<string, Message[]>; older?: boolean; conversationId: string; threadId?: string; empty?: boolean; focus?: string; focusKey?: number; lead?: Message; leadNode?: ReactNode; divider?: ReactNode }): ReactNode {
+// A snapshot may hold hundreds of rows. Mount a screenful plus a buffer, then
+// prepend small batches as the reader approaches the top. A thread keeps its lead
+// contiguous with its replies, and a jump must be able to find its row immediately.
+const MESSAGE_BATCH = 16
+const rowKey = (row: Shown): string => (row.kind === 'message' ? row.message.id : row.key)
+
+type MessageListProps = { messages: Message[]; replies?: Map<string, Message[]>; older?: boolean; conversationId: string; threadId?: string; empty?: boolean; focus?: string; focusKey?: number; lead?: Message; leadNode?: ReactNode; divider?: ReactNode }
+
+export function MessageList(props: MessageListProps): ReactNode {
+  return <ConversationRows key={props.conversationId} {...props} />
+}
+
+function ConversationRows({ messages: all, replies, older, conversationId, threadId, empty, focus, focusKey, lead, leadNode, divider }: MessageListProps): ReactNode {
   // An answer sent from a decisions card shows on the card, not again as a message (Decisions.asShown).
   const everything = useStore((s) => messagesIn(s, conversationId)) // a list: the store compares a Map as always equal
   const messages = useMemo(() => asShown(all, cardAnswers(everything)), [all, everything])
@@ -555,7 +567,20 @@ export function MessageList({ messages: all, replies, older, conversationId, thr
   // Opened on a message (a routine's run, say): scroll to it and flash it once. It may come a moment
   // later, from further back. Folded into a routine's line, the line opens on it and is what flashes.
   const holder = focus ? shown.find((x) => idsOf(x).includes(focus)) : undefined
-  const focusAt = holder ? (holder.kind === 'message' ? holder.message.id : holder.key) : undefined
+  const focusAt = holder && rowKey(holder)
+  // Anchor by id, not distance from the end: arrivals must never push a row being read off the list.
+  const [anchor, setAnchor] = useState(() => {
+    const row = shown.at(-MESSAGE_BATCH)
+    return row && !lead && !focus ? rowKey(row) : undefined
+  })
+  // Finishing a reply can reorder it. Never let a moving anchor hide the latest batch.
+  const position = anchor && !focus && !lead ? shown.findIndex((row) => rowKey(row) === anchor) : 0
+  const start = Math.max(0, Math.min(position, shown.length - MESSAGE_BATCH))
+  const visible = start ? shown.slice(start) : shown
+  const first = visible[0] && rowKey(visible[0])
+  useEffect(() => {
+    if (focus) setAnchor(undefined)
+  }, [focus])
   useEffect(() => {
     const el = focusAt ? ref.current?.querySelector<HTMLElement>(`:scope > [data-id="${CSS.escape(focusAt)}"]`) : null
     if (!el) return
@@ -566,12 +591,6 @@ export function MessageList({ messages: all, replies, older, conversationId, thr
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focus, conversationId, focusAt, focusKey])
-
-  useEffect(() => {
-    if (!lead) stick.current = true
-    setFarFromBottom(false)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conversationId])
 
   // To the end when a message arrives or changes there; the rows growing on their own (a reply
   // streaming, an image loading) are watched below, so a word streamed doesn't lay the list out again.
@@ -591,7 +610,6 @@ export function MessageList({ messages: all, replies, older, conversationId, thr
   })
 
   // Older messages came in above: what was on screen stays where it was (unless the browser kept it already).
-  const first = messages[0]?.id
   useLayoutEffect(() => {
     const el = ref.current
     const was = before.current
@@ -602,18 +620,23 @@ export function MessageList({ messages: all, replies, older, conversationId, thr
   }, [first])
 
   const more = (el: HTMLDivElement): void => {
-    if (!older || loading || el.scrollTop > 800) return
-    setLoading(true)
+    if (loading || el.scrollTop > 800 || (!start && !older)) return
     before.current = { height: el.scrollHeight, top: el.scrollTop }
+    if (start > 0) {
+      setAnchor(rowKey(shown[Math.max(0, start - MESSAGE_BATCH)]!))
+      return
+    }
+    setLoading(true)
     void loadOlder(conversationId).finally(() => setLoading(false))
   }
   // Too little to scroll: the page before comes without waiting for a scroll (once per page, so a
   // failure doesn't ask again and again).
-  const tried = useRef<string | undefined>(undefined)
+  const tried = useRef<{ first?: string; oldest?: string } | null>(null)
   useEffect(() => {
     const el = ref.current
-    if (!el || tried.current === first) return
-    tried.current = first
+    const oldest = messages[0]?.id
+    if (!el || loading || (tried.current?.first === first && tried.current?.oldest === oldest)) return
+    tried.current = { first, oldest }
     more(el)
   })
 
@@ -681,7 +704,7 @@ export function MessageList({ messages: all, replies, older, conversationId, thr
         if (item.kind === 'no-news') return <NoNewsLine key={item.key} line={item} focus={holder === item ? focus : undefined} replies={replies} />
         const m = item.message
         if (obvious.has(m.id)) return null
-        const above = shown[i - 1]
+        const above = visible[i - 1]
         const prev = above?.kind === 'message' ? above.message : undefined
         const grouped =
           !!prev &&
@@ -3641,24 +3664,31 @@ export { pastedFiles }
 
 // One draft per conversation (and per thread), kept while the app runs: leaving a
 // channel doesn't lose the message you were typing.
-const drafts = new Map<string, { text: string; images: Attached[] }>()
+const drafts = new Map<string, MessageDraft>()
+function draftFor(key: string): MessageDraft {
+  let draft = drafts.get(key)
+  if (!draft) {
+    draft = new MessageDraft()
+    drafts.set(key, draft)
+  }
+  return draft
+}
 // On a server the page reloads to reconnect (src/server's bridge): the texts are kept in this
 // tab for that moment, and come back once. Images aren't: attach them again.
 const RELOAD_KEY = 'tucano-drafts'
 try {
   const kept = JSON.parse(sessionStorage.getItem(RELOAD_KEY) ?? '{}') as Record<string, string>
-  for (const [k, text] of Object.entries(kept)) if (typeof text === 'string' && text.trim()) drafts.set(k, { text, images: [] })
+  for (const [k, text] of Object.entries(kept)) if (typeof text === 'string' && text.trim()) draftFor(k).setText(text)
   sessionStorage.removeItem(RELOAD_KEY)
 } catch {
   // A payload that won't parse is a draft nobody can read: it is dropped, and there is nothing to say.
 }
 // What a conversation's field starts with next time it opens (the introduction leaves the first message there, unsent).
-export const setComposerDraft = (key: string, text: string): void => void drafts.set(key, { text, images: [] })
-export const composerDraft = (key: string): string => drafts.get(key)?.text ?? ''
-const keepForReload = (current?: { key: string; text: string }): void => {
+export const setComposerDraft = (key: string, text: string): void => draftFor(key).setText(text)
+export const composerDraft = (key: string): string => drafts.get(key)?.read().text ?? ''
+const keepForReload = (): void => {
   const texts: Record<string, string> = {}
-  for (const [k, d] of drafts) if (d.text.trim()) texts[k] = d.text
-  if (current?.text.trim()) texts[current.key] = current.text
+  for (const [k, d] of drafts) if (d.read().text.trim()) texts[k] = d.read().text
   try {
     sessionStorage.setItem(RELOAD_KEY, JSON.stringify(texts))
   } catch {
@@ -3913,11 +3943,7 @@ export function Composer({ conversationId, threadId, members, placeholder, tools
   const key = threadId ?? conversationId // the draft's
   // The field starts with the conversation's draft, not empty: StrictMode (in dev) unmounts
   // and mounts again at once, and saving an empty first render would wipe the draft.
-  const [text, setText] = useState(() => drafts.get(key)?.text ?? '')
-  const [sending, setSending] = useState(false)
-  const submitting = useRef(false)
-  const currentKey = useRef(key)
-  currentKey.current = key
+  const draft = draftFor(key)
   const replyTarget = useStore((s) => s.replyTo[key])
   const replyId = replyTarget?.messageId
   const reply = useStore((s) => (replyId ? messagesIn(s, conversationId).find((m) => m.id === replyId) : undefined))
@@ -3933,7 +3959,7 @@ export function Composer({ conversationId, threadId, members, placeholder, tools
   const committed = useRef<{ start: number; handle: string } | null>(null)
   const ref = useRef<HTMLTextAreaElement>(null)
   const focusField = useCallback((): void => void (touchScreen() || ref.current?.focus()), [])
-  const { items: images, setItems: setImages, note, setNote, add: addFiles } = useAttachments(focusField, setText, drafts.get(key)?.images)
+  const { text, setText, items: images, setItems: setImages, note, setNote, add: addFiles, uploading } = useAttachments(focusField, draft)
   const mirror = useRef<HTMLDivElement>(null)
   const platform = useStore((s) => s.platform)
   // A reply chosen under a message: the field is where the answer goes.
@@ -3979,13 +4005,11 @@ export function Composer({ conversationId, threadId, members, placeholder, tools
 
   // What's typed but not sent, per conversation, so leaving a channel and coming
   // back keeps it (like a draft). In memory: closing the app drops the drafts.
-  const live = useRef({ text, images })
-  live.current = { text, images }
   useEffect(() => {
-    const save = (): void => keepForReload({ key, text: live.current.text })
+    const save = (): void => keepForReload()
     window.addEventListener('tucano:reloading', save)
     return () => window.removeEventListener('tucano:reloading', save)
-  }, [key])
+  }, [])
   // Opened: the agent that answers here gets its process up while the person reads.
   useEffect(() => typing(conversationId, threadId, true), [conversationId, threadId])
   // A picture right-clicked in a reply, "copy to prompt": it lands here as if it had been dropped,
@@ -3999,7 +4023,6 @@ export function Composer({ conversationId, threadId, members, placeholder, tools
           const pics = all.filter((a) => !isFile(a))
           if (pics.length > MAX_IMAGES_PER_MESSAGE) setNote(L('ui.conversation.upToMaximagespermessageImages', { maxImagesPerMessage: MAX_IMAGES_PER_MESSAGE }))
           const room = [...pics.slice(0, MAX_IMAGES_PER_MESSAGE), ...all.filter(isFile)]
-          drafts.set(key, { text: live.current.text, images: room })
           return room
         })
         ref.current?.focus()
@@ -4007,19 +4030,10 @@ export function Composer({ conversationId, threadId, members, placeholder, tools
     [key]
   )
   useEffect(() => {
-    const draft = drafts.get(key)
-    setText(draft?.text ?? '')
-    setImages(draft?.images ?? [])
-    setNote('')
     setMention(null)
     setRotation(null)
     committed.current = null
     if (!touchScreen()) ref.current?.focus()
-    return () => {
-      const { text, images } = live.current
-      if (text.trim() || images.length) drafts.set(key, { text, images })
-      else drafts.delete(key)
-    }
   }, [key])
 
   // A file dropped anywhere in the window comes here (and never opens in place of the app).
@@ -4201,36 +4215,14 @@ export function Composer({ conversationId, threadId, members, placeholder, tools
 
   // A prompt starts its own reply beside what runs here, up to the replies at once the workspace allows;
   // past them it waits its turn (see `send` in src/core/runs.ts). A running reply is steered from its own pill.
-  const submit = async (): Promise<void> => {
-    const { images: pics, files } = uploadsOf(images)
-    if (submitting.current || (!text.trim() && images.length === 0)) return
-    submitting.current = true
-    setSending(true)
-    try {
-      const sent = await sendMessage(
-        conversationId,
-        text,
-        pics,
-        threadId,
-        files,
-        undefined, // not a steer: this is a prompt, or the reply to the quoted message
-        undefined,
-        replyTarget
-      )
-      if (!sent) return
-      if (getState().replyTo[key] === replyTarget) setReplyTo(key)
-      drafts.delete(key)
-      if (currentKey.current !== key) return
-      live.current = { text: '', images: [] } // gone with the message, even if the field goes before it draws again
-      setText('')
-      setImages([])
-      setNote('')
-      setMention(null)
-    } finally {
-      submitting.current = false
-      setSending(false)
-      if (currentKey.current === key && !touchScreen()) requestAnimationFrame(() => ref.current?.focus())
-    }
+  const submit = (): void => {
+    if (uploading) return
+    void draft.send(async (body, { images, files }) => {
+      const sent = await sendMessage(conversationId, body, images, threadId, files, undefined, undefined, replyTarget)
+      if (sent && getState().replyTo[key] === replyTarget) setReplyTo(key)
+      return sent
+    })
+    setMention(null)
   }
 
   // Review goes back to the oldest request, in this conversation, and puts the cursor's focus on the
@@ -4349,7 +4341,7 @@ export function Composer({ conversationId, threadId, members, placeholder, tools
               <strong>{replyLabel}</strong>
               <span>{replyTarget?.quote ?? (reply?.text || L('ui.conversation.attachment'))}</span>
             </div>
-            <button className="icon-btn icon-btn--sm" title={L('ui.conversation.cancelReply')} aria-label={L('ui.conversation.cancelReply')} disabled={sending} onClick={() => setReplyTo(key)}><Icon name="x" size={14} /></button>
+            <button className="icon-btn icon-btn--sm" title={L('ui.conversation.cancelReply')} aria-label={L('ui.conversation.cancelReply')} disabled={uploading} onClick={() => setReplyTo(key)}><Icon name="x" size={14} /></button>
           </div>
         )}
         <AttachedList items={images} onRemove={(i) => setImages(images.filter((_, j) => j !== i))} />
@@ -4360,7 +4352,7 @@ export function Composer({ conversationId, threadId, members, placeholder, tools
           </div>
           <textarea
             ref={ref}
-            disabled={sending}
+            disabled={uploading}
             rows={1}
             onScroll={followField}
             value={text}
@@ -4423,7 +4415,7 @@ export function Composer({ conversationId, threadId, members, placeholder, tools
               <Icon name="stop" size={12} /> {L('ui.conversation.stop')}
             </button>
           ) : null}
-          <button className="btn btn--primary btn--sm btn--icon composer__send" disabled={!text.trim() && images.length === 0} onClick={() => submit()} title={L('ui.conversation.sendEnter')}>
+          <button className="btn btn--primary btn--sm btn--icon composer__send" disabled={uploading || (!text.trim() && images.length === 0)} onClick={() => submit()} title={L('ui.conversation.sendEnter')}>
             <Icon name={plain ? 'up' : 'send'} size={plain ? 16 : 14} />
           </button>
         </div>

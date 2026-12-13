@@ -464,7 +464,7 @@ export function BoardPage(): ReactNode {
   }
 
   const renderCard = (c: BoardTask): ReactNode => (
-    <CardView key={c.id} c={c} ctx={ctx} focus={focus === c.id} fresh={fresh.has(c.id)} fam={!!hover?.has(c.id)} onOpen={() => (justDragged.current ? undefined : openCard(c.id))} onDecide={decide} onAnswer={answerOne} />
+    <CardView key={c.id} c={c} ctx={ctx} focus={focus === c.id} fresh={fresh.has(c.id)} fam={!!hover?.has(c.id)} onOpen={() => (justDragged.current ? undefined : openCard(c.id))} onDecide={decide} onCancel={(id) => void cancelQuestion(id)} onAnswer={answerOne} />
   )
   const renderTask = (t: Task): ReactNode => {
     const a = t.agentId ? agents.get(t.agentId) : undefined
@@ -590,7 +590,7 @@ export function BoardPage(): ReactNode {
         )}
       </div>
       <div className="bd-wrap" onPointerDown={(e) => open && !(e.target as HTMLElement).closest('[data-card], button, input, a') && setOpen(null)}>
-        <div className={`bd-cols ${hover ? 'hovering' : ''}`} ref={colsRef}>
+        <div className="bd-cols" ref={colsRef}>
           {COLS.map((col) => {
             const n = col.id === 'todo' ? shownTasks.length + shownRoutines.length : shownCards.filter((c) => c.column === col.id).length
             return (
@@ -793,11 +793,11 @@ function Crew({ c, ctx, live }: { c: BoardTask; ctx: Ctx; live?: boolean }): Rea
   )
 }
 
-function CardView({ c, ctx, focus, fresh, fam, onOpen, onDecide }: { c: BoardTask; ctx: Ctx; focus: boolean; fresh: boolean; fam: boolean; onOpen: () => void; onDecide: (id: string, d: 'approved' | 'refused') => void; onAnswer?: (messageId: string, i: number) => void }): ReactNode {
+function CardView({ c, ctx, focus, fresh, fam, onOpen, onDecide, onCancel }: { c: BoardTask; ctx: Ctx; focus: boolean; fresh: boolean; fam: boolean; onOpen: () => void; onDecide: (id: string, d: 'approved' | 'refused') => void; onCancel: (messageId: string) => void; onAnswer?: (messageId: string, i: number) => void }): ReactNode {
   const a = ctx.agents.get(c.agentId)
   const conv = ctx.convs.get(c.conversationId)
   const live = c.column === 'doing' && c.crew.some((m) => m.state === 'working')
-  const cls = `bd-card ${live ? 'live' : ''} ${c.column === 'you' ? 'wait' : ''} ${c.column === 'done' ? 'done' : ''} ${fresh ? 'fresh' : ''} ${focus ? 'focus' : ''} ${fam ? 'fam' : ''}`
+  const cls = `bd-card ${live ? 'live' : ''} ${c.column === 'you' ? 'wait' : ''} ${c.column === 'done' ? 'done' : ''} ${fresh ? 'fresh' : ''} ${focus ? 'focus' : ''}`
   const stop = (e: ReactMouseEvent): void => e.stopPropagation()
   const parts = c.family.length - 1
   const ready = c.family.slice(1).filter((k) => k.column === 'done').length

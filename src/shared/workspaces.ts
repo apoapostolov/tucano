@@ -32,6 +32,7 @@ export interface Workspace {
   dataDir: string
   webhookPort: number
   gitPort: number
+  mcpPort: number
   isDefault: boolean
   // This workspace's own picture, as a data URL or a safe https address; unset is the default tile.
   picture?: string
