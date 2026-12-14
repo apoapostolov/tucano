@@ -4,6 +4,8 @@ import { parseHTML } from 'linkedom'
 import { act } from 'react'
 import type { Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+// Upstream 0.5.0 pulls MiniApp into Conversation, which imports useDark from Intro and so Splash and gsap: stub it so a synchronous rAF stub cannot spin gsap's ticker.
+vi.mock('../src/renderer/src/components/Splash', () => ({ Splash: () => null }))
 import type { Conversation } from '../src/shared/types'
 import type { State } from '../src/renderer/src/store'
 
@@ -14,7 +16,7 @@ Object.assign(globalThis, {
 })
 Object.assign(window, { tucano: {} })
 Object.assign(globalThis, { ResizeObserver: class { observe(): void {} unobserve(): void {} disconnect(): void {} } })
-Object.assign(globalThis, { requestAnimationFrame: (cb: () => void): number => setTimeout(cb, 0) as unknown as number, cancelAnimationFrame: (id: number) => clearTimeout(id) })
+Object.assign(globalThis, { requestAnimationFrame: (cb: () => void): number => (cb(), 0), cancelAnimationFrame: () => {} })
 
 let fake: State
 vi.mock('../src/renderer/src/store', async (original) => {

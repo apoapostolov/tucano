@@ -6,6 +6,8 @@ import { parseHTML } from 'linkedom'
 import { act } from 'react'
 import type { Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+// Upstream 0.5.0 pulls MiniApp into Conversation, which imports useDark from Intro and so Splash and gsap: stub it so a synchronous rAF stub cannot spin gsap's ticker.
+vi.mock('../src/renderer/src/components/Splash', () => ({ Splash: () => null }))
 import { setLang } from '../src/shared/lang'
 import type { Agent, Conversation, Person } from '../src/shared/types'
 import type { State } from '../src/renderer/src/store'
@@ -18,8 +20,7 @@ Object.assign(globalThis, {
   Node: window.Node,
   IS_REACT_ACT_ENVIRONMENT: true,
   matchMedia: () => ({ matches: false }),
-  requestAnimationFrame: (fn: () => void): number => setTimeout(fn, 0) as unknown as number,
-  cancelAnimationFrame: (id: number): void => void clearTimeout(id)
+  requestAnimationFrame: (fn: () => void): number => (fn(), 1)
 })
 Object.assign(window, { tucano: {} })
 Object.assign(document, { oninput: null }) // React listens for typing on the document; linkedom has no oninput.

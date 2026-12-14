@@ -2,6 +2,8 @@ import { parseHTML } from 'linkedom'
 import { act } from 'react'
 import type { Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+// Upstream 0.5.0 pulls MiniApp into Conversation, which imports useDark from Intro and so Splash and gsap: stub it so a synchronous rAF stub cannot spin gsap's ticker.
+vi.mock('../src/renderer/src/components/Splash', () => ({ Splash: () => null }))
 import type { Conversation, Message } from '../src/shared/types'
 import type { State } from '../src/renderer/src/store'
 
@@ -9,7 +11,7 @@ const { window, document } = parseHTML('<!doctype html><html><body><div id="root
 Object.assign(globalThis, { window, document, HTMLElement: window.HTMLElement, Element: window.Element, Node: window.Node, IS_REACT_ACT_ENVIRONMENT: true, matchMedia: () => ({ matches: false }) })
 Object.assign(window, { tucano: {} })
 Object.assign(globalThis, { ResizeObserver: class { observe(): void {} unobserve(): void {} disconnect(): void {} } })
-Object.assign(globalThis, { requestAnimationFrame: (cb: () => void): number => setTimeout(cb, 0) as unknown as number, cancelAnimationFrame: (id: number) => clearTimeout(id) })
+Object.assign(globalThis, { requestAnimationFrame: (cb: () => void): number => (cb(), 0), cancelAnimationFrame: () => {} })
 const actions = vi.hoisted(() => ({ navigate: vi.fn(), openThread: vi.fn(), loadThread: vi.fn(), toast: vi.fn(), setReplyTo: vi.fn(), sendMessage: vi.fn() }))
 
 let fake: State
