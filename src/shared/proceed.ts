@@ -1,46 +1,6 @@
-// A finished reply that ends with one action offered in words ("say the word and I'll…") gets a
-// single approval button. The detector reads the last paragraphs of the reply, not a tool call:
-// there is no card to ask the agent for, because the proposal is already what it said.
-import { L } from './lang'
-
-// The visible label is one phrase per message, picked from this list by the message id. It never
-// reshuffles when the window redraws the conversation. Each phrase is a thunk so L() runs when the
-// label is shown, after the renderer has set the person's language. Translating at module load
-// would freeze every phrase in Portuguese, which is what made an English reply show "Sinal verde".
-export const PROCEED_LABELS: readonly (() => string)[] = [
-  () => L('shared.proceed.yes'),
-  () => L('shared.proceed.ofCourse'),
-  () => L('shared.proceed.goOn'),
-  () => L('shared.proceed.pleaseDo'),
-  () => L('shared.proceed.absolutely'),
-  () => L('shared.proceed.doIt'),
-  () => L('shared.proceed.letsGo'),
-  () => L('shared.proceed.goForIt'),
-  () => L('shared.proceed.sureThing'),
-  () => L('shared.proceed.goAhead'),
-  () => L('shared.proceed.byAllMeans'),
-  () => L('shared.proceed.countOnMe'),
-  () => L('shared.proceed.iApprove'),
-  () => L('shared.proceed.agreed'),
-  () => L('shared.proceed.rightAway'),
-  () => L('shared.proceed.makeItSo'),
-  () => L('shared.proceed.imIn'),
-  () => L('shared.proceed.leadTheWay'),
-  () => L('shared.proceed.affirmative'),
-  () => L('shared.proceed.soundsGood'),
-  () => L('shared.proceed.letsDoIt'),
-  () => L('shared.proceed.approved'),
-  () => L('shared.proceed.greenLight')
-]
-
-export function proceedLabel(messageId: string): string {
-  let hash = 2166136261 // FNV-1a: stable across processes, locales and re-renders
-  for (let i = 0; i < messageId.length; i++) {
-    hash ^= messageId.charCodeAt(i)
-    hash = Math.imul(hash, 16777619)
-  }
-  return PROCEED_LABELS[(hash >>> 0) % PROCEED_LABELS.length]!()
-}
+// A finished reply that ends with one action offered in words ("say the word and I'll…") gets one
+// approval row with two choices. The detector reads the last paragraphs of the reply, not a tool
+// call: there is no card to ask the agent for, because the proposal is already what it said.
 
 // The family the agent actually writes, in both languages. One match per paragraph and one
 // action clause: two invitations or two things it offers to do are a menu, not one proposal.

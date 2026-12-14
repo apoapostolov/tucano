@@ -5236,10 +5236,10 @@ ${note}`,
   }
 
   // Sends the decisions answered on the card as the person's message, as if they wrote them.
-  async submitDecisions(messageId: string, by: Person): Promise<void> {
+  async submitDecisions(messageId: string, by: Person, alternative = false): Promise<void> {
     if (this.lateOnReplaced(messageId)) return
     const asked = this.decidable(messageId, by)
-    if (hasOpenProceed(asked.run)) return this.approveProposal(asked, by)
+    if (hasOpenProceed(asked.run)) return alternative ? this.proposeAlternative(asked, by) : this.approveProposal(asked, by)
     await this.send(asked.conversationId, '', [], asked.threadId, by.id, { answers: asked.id })
   }
 
@@ -5256,6 +5256,23 @@ ${note}`,
     const conv = db.conversation(asked.conversationId)
     if (!agent || agent.archived || !conv || this.paused) return
     const task = L('core.runs.personApprovedTheProposal', { proposal })
+    void this.startReply(agent, conv, { depth: 1, threadId: asked.threadId, task }, { urgent: true })
+  }
+
+  // The other choice on a one-action proposal: the same card closes, and the agent works on a
+  // different solution to the very same paragraph. Like approval, it is a click, not a person
+  // message in the conversation.
+  private proposeAlternative(asked: Message, by: Person): void {
+    const { db } = this.deps
+    const question = questionsOf(asked.run)[0]
+    const proposal = question && isProceed(question) ? question.question : undefined
+    if (!proposal || asked.author.kind !== 'agent') return
+    const { proceedOpen: _open, answers: _answer, ...run } = asked.run!
+    this.update(asked, { run: { ...run, status: 'done', proceedAlternative: true as const, answers: [{ text: L('core.runs.alternativeProposed') }], answeredBy: by.id } })
+    const agent = db.agent(asked.author.id)
+    const conv = db.conversation(asked.conversationId)
+    if (!agent || agent.archived || !conv || this.paused) return
+    const task = L('core.runs.personWantsADifferentProposal', { proposal })
     void this.startReply(agent, conv, { depth: 1, threadId: asked.threadId, task }, { urgent: true })
   }
 

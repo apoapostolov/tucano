@@ -118,6 +118,30 @@ describe('one-action proposals in the core', () => {
     expect(generated.at(-1)).toContain(PROPOSAL)
   })
 
+  it('an alternative closes the same card and asks for one different solution without a person message', async () => {
+    const r = runner(PROPOSAL)
+    await r.send('d1', '@lia prepare the restore')
+    await r.idle()
+    const card = proposalCard()!
+    const people = db.messages().filter((m) => m.author.kind === 'person')
+    const replies = db.messages().filter((m) => m.author.kind === 'agent')
+    prompts.length = 0
+
+    await r.submitDecisions(card.id, db.owner(), true)
+    await r.idle()
+
+    expect(db.messages().filter((m) => m.author.kind === 'person')).toHaveLength(people.length)
+    expect(db.messages().filter((m) => m.author.kind === 'agent')).toHaveLength(replies.length + 1)
+    expect(db.message(card.id)!.run).toMatchObject({ status: 'done', answeredBy: db.owner().id, proceedAlternative: true })
+    expect(hasOpenProceed(db.message(card.id)!.run)).toBe(false)
+    expect(db.message(card.id)!.run?.answers?.[0]?.text).toBe('Alternativa proposta')
+    const generated = prompts.filter((p) => p.includes(PROPOSAL))
+    expect(generated.length).toBeGreaterThan(0)
+    expect(generated.at(-1)).toContain('A pessoa não aceitou a proposta abaixo')
+    expect(generated.at(-1)).toContain('exatamente uma próxima ação')
+    expect(generated.at(-1)).toContain(PROPOSAL)
+  })
+
   it('a second click on the settled card wakes no one', async () => {
     const r = runner(PROPOSAL)
     await r.send('d1', '@lia prepare the restore')

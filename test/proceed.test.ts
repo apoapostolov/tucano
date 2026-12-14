@@ -1,10 +1,7 @@
-// One-action proposals: the detector reads what a finished reply already said, and the button
-// keeps one phrase per message instead of changing on every redraw.
-import { afterEach, describe, expect, it } from 'vitest'
-import { setLang } from '../src/shared/lang'
-import { oneActionProposal, proceedLabel, PROCEED_LABELS } from '../src/shared/proceed'
-
-afterEach(() => setLang('pt'))
+// One-action proposals: the detector reads what a finished reply already said. Its wording
+// rules are the guards here; the buttons that act on a hit are covered in proceed-ui and proceed-core.
+import { describe, expect, it } from 'vitest'
+import { oneActionProposal } from '../src/shared/proceed'
 
 const proposals: [string, string][] = [
   ['say the word and I’ll get Wrench or the WSL side to install beautifulsoup4', 'install beautifulsoup4'],
@@ -50,46 +47,5 @@ describe('one-action proposals in a finished reply', () => {
   it('keeps the paragraph that carries the proposal, not the surrounding reply', () => {
     const reply = 'Revisei os quatro commits e deixei a nota de lançamento pronta.\n\nSe quiser, eu abro a PR agora.\n\nO resto segue amanhã.'
     expect(oneActionProposal(reply)?.paragraph).toBe('Se quiser, eu abro a PR agora.')
-  })
-})
-
-describe('the approval word', () => {
-  it('offers a list of 20 to 30 phrases', () => {
-    expect(PROCEED_LABELS.length).toBeGreaterThanOrEqual(20)
-    expect(PROCEED_LABELS.length).toBeLessThanOrEqual(30)
-    setLang('pt')
-    const pt = PROCEED_LABELS.map((label) => label())
-    expect(new Set(pt).size).toBe(PROCEED_LABELS.length)
-  })
-
-  it('uses approvals of the action, not words that hand the turn over', () => {
-    setLang('pt')
-    const pt = PROCEED_LABELS.map((label) => label())
-    expect(pt).not.toContain('Você tem a palavra')
-    expect(pt).not.toContain('Com prazer')
-    expect(pt).not.toContain('Pronto quando você estiver')
-    expect(pt).toEqual(expect.arrayContaining(['Pode seguir', 'Eu aprovo', 'Vamos fazer']))
-  })
-
-  it('picks the same phrase for the same message every time', () => {
-    const first = proceedLabel('msg-3f82c1')
-    expect(first).toBe(proceedLabel('msg-3f82c1'))
-    setLang('pt')
-    expect(PROCEED_LABELS.map((label) => label())).toContain(first)
-    expect(proceedLabel('msg-3f82c2')).toBe(proceedLabel('msg-3f82c2'))
-  })
-
-  it('translates at use time, after the language has been set to English', () => {
-    // The module is already imported here with Portuguese still current, as in the renderer.
-    const ids = ['m1', 'm2', 'm3', 'm4', 'm5', 'msg-3f82c1']
-    setLang('pt')
-    const before = ids.map(proceedLabel)
-    setLang('en')
-    const after = ids.map(proceedLabel)
-    expect(after).not.toEqual(before)
-    for (const word of after) expect(word).not.toBe('Sinal verde')
-    // Same chosen phrase per message, now from the English side: no reshuffle on language change.
-    setLang('pt')
-    expect(ids.map(proceedLabel)).toEqual(before)
   })
 })

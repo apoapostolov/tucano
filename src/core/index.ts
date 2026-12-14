@@ -4916,8 +4916,8 @@ const api: Handlers = {
   dismissQuestion: ({ id }, ctx) => runner.dismiss(id, ctx.person), // leave an ask unanswered: it closes and the reply goes on
   // A question's decisions, answered on the card one at a time and then sent: by whoever may answer it (Runner.decidable).
   answerDecision: ({ messageId, index, answer }, ctx) => runner.answerDecision(messageId, index, answer, ctx.person),
-  submitDecisions: async ({ messageId }, ctx) => {
-    const r = await runner.submitDecisions(messageId, ctx.person)
+  submitDecisions: async ({ messageId, alternative }, ctx) => {
+    const r = await runner.submitDecisions(messageId, ctx.person, alternative)
     usageAction(ctx.person.id, 'answer', usagePlaceOfMessage(messageId))
     return r
   },
