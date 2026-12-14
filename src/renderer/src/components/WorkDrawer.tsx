@@ -1,3 +1,4 @@
+import { useVisibleClock as useTick } from '../visible-clock'
 import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { L } from '../../../shared/lang'
 import type { Message } from '../../../shared/types'
@@ -36,18 +37,6 @@ const endedAs = (status: string): { icon: IconName; tone: 'ok' | 'bad' | 'off'; 
       : { icon: 'pause', tone: 'off', said: L('ui.workDrawer.stopped') }
 // What counts as ended: a reply waiting on a person (a question, an approval) is still in flight.
 const ENDED = ['done', 'stopped', 'interrupted', 'failed', 'limit_reached', 'paused']
-
-// Counts up while something is running, so each row's duration moves without a redraw from elsewhere
-// (the frame the drawer wore when it first shipped, in #282).
-function useTick(on: boolean): number {
-  const [now, setNow] = useState(Date.now())
-  useEffect(() => {
-    if (!on) return
-    const t = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(t)
-  }, [on])
-  return now
-}
 
 // The one-line field a drawer row opens for Steer (a reply at work) and Follow (one that ended).
 // The pill keeps the row it is on; the field is that row's second line, one line tall, from where the

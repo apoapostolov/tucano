@@ -18,7 +18,8 @@ Object.assign(globalThis, {
   Node: window.Node,
   IS_REACT_ACT_ENVIRONMENT: true,
   matchMedia: () => ({ matches: false }),
-  requestAnimationFrame: (fn: () => void): number => (fn(), 1)
+  requestAnimationFrame: (fn: () => void): number => setTimeout(fn, 0) as unknown as number,
+  cancelAnimationFrame: (id: number): void => void clearTimeout(id)
 })
 Object.assign(window, { tucano: {} })
 Object.assign(document, { oninput: null }) // React listens for typing on the document; linkedom has no oninput.
