@@ -459,8 +459,8 @@ export function transcriptBlocks(opts: TranscriptOpts): { blocks: string[]; bloc
   const proceedLine = (m: Message): string => {
     const proposal = questionsOf(m.run).find(isProceed)?.question ?? ''
     return hasOpenProceed(m.run)
-      ? L(`(ação que você propôs, ainda sem resposta da pessoa, não faça sem ela pedir: ${proposal})`, `(one action you proposed, not approved by the person yet, don't do it unless they ask: ${proposal})`)
-      : L(`(ação que a pessoa aprovou e pediu para você fazer: ${proposal})`, `(one action the person approved and asked you to do: ${proposal})`)
+      ? L('core.context.proceedOpenLine', { proposal })
+      : L('core.context.proceedApprovedLine', { proposal })
   }
 
   // A question asked with ask_user is part of what the agent said.

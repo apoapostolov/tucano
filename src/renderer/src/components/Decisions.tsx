@@ -499,15 +499,15 @@ export function ProceedCard({ message }: { message: Message }): ReactNode {
   if (!enabled || !mine) return null
   const chosen = clicked ?? (message.run?.proceedAlternative ? 'alternative' : 'proceed')
   const done = !open || clicked !== null
-  const doneLabel = chosen === 'alternative' ? L('Alternativa proposta', 'Alternative proposed') : L('Aprovado', 'Approved')
+  const doneLabel = chosen === 'alternative' ? L('ui.decisions.alternativeProposed') : L('ui.decisions.approved')
   const doneAria = doneLabel
-  const approveAria = L('Aprovar a próxima etapa proposta', 'Approve the proposed next step')
-  const alternativeAria = L('Propor uma solução alternativa', 'Propose an alternative solution')
+  const approveAria = L('ui.decisions.approveProposedNextStep')
+  const alternativeAria = L('ui.decisions.proposeAlternativeSolution')
   const choose = (alternative: boolean): void => {
     if (!open || done || sending) return
     setClicked(alternative ? 'alternative' : 'proceed')
     setSending(true)
-    answerDecision(message.id, 0, { text: alternative ? L('Alternativa proposta', 'Alternative proposed') : L('Aprovado', 'Approved') })
+    answerDecision(message.id, 0, { text: alternative ? L('ui.decisions.alternativeProposed') : L('ui.decisions.approved') })
     void submitDecisions(message.id, alternative).finally(() => setSending(false))
   }
   if (done) return (
@@ -519,10 +519,10 @@ export function ProceedCard({ message }: { message: Message }): ReactNode {
     <div className="proceed">
       <button type="button" className="btn btn--primary proceed__button" aria-label={approveAria} title={approveAria} onClick={() => choose(false)}>
         <Icon name="check" size={14} />
-        {L('Prosseguir', 'Proceed')}
+        {L('ui.decisions.proceed')}
       </button>
       <button type="button" className="btn proceed__button proceed__button--alt" aria-label={alternativeAria} title={alternativeAria} onClick={() => choose(true)}>
-        {L('Propor alternativa', 'Propose alternative')}
+        {L('ui.decisions.proposeAlternative')}
       </button>
     </div>
   )

@@ -57,6 +57,7 @@ describe('one-action proposals in the core', () => {
       grok: fakeEngine('grok'),
       cline: fakeEngine('cline'),
       hermes: fakeEngine('hermes'),
+      copilot: fakeEngine('copilot'),
       endpoint: fakeEngine('endpoint')
     })
     return new Runner({
@@ -71,7 +72,7 @@ describe('one-action proposals in the core', () => {
 
   beforeEach(async () => {
     db = new Db(join(mkdtempSync(join(tmpdir(), 'proceed-')), 'test.db'))
-    settings = { workspaceName: 'Edu', context: '', engines: { claude: ready, codex: ready, opencode: ready, pi: ready, antigravity: ready, cursor: ready, grok: ready, cline: ready, hermes: ready, endpoint: ready }, routerModel: 'haiku', memoryModel: 'haiku', memoryLearning: 'approve', defaultLimit: 1000, approvalTtlHours: 24, theme: 'system', language: 'pt' }
+    settings = { workspaceName: 'Edu', context: '', engines: { claude: ready, codex: ready, opencode: ready, pi: ready, antigravity: ready, cursor: ready, grok: ready, cline: ready, hermes: ready, copilot: ready, endpoint: ready }, routerModel: 'haiku', memoryModel: 'haiku', memoryLearning: 'approve', defaultLimit: 1000, approvalTtlHours: 24, theme: 'system', language: 'pt' }
     db.saveAgent(agent())
     db.createConversation({ id: 'd1', kind: 'dm', name: 'a1', members: ['a1'] })
     gateway = new Gateway()
@@ -168,7 +169,7 @@ describe('one-action proposals in the core', () => {
       db,
       engines: {
         claude: inner,
-        codex: fakeEngine('codex'), opencode: fakeEngine('opencode'), pi: fakeEngine('pi'), antigravity: fakeEngine('antigravity'), cursor: fakeEngine('cursor'), grok: fakeEngine('grok'), cline: fakeEngine('cline'), hermes: fakeEngine('hermes'), endpoint: fakeEngine('endpoint')
+        codex: fakeEngine('codex'), opencode: fakeEngine('opencode'), pi: fakeEngine('pi'), antigravity: fakeEngine('antigravity'), cursor: fakeEngine('cursor'), grok: fakeEngine('grok'), cline: fakeEngine('cline'), hermes: fakeEngine('hermes'), copilot: fakeEngine('copilot'), endpoint: fakeEngine('endpoint')
       },
       settings: async () => settings,
       emit: () => {},

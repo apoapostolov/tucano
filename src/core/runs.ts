@@ -4728,14 +4728,11 @@ ${note}`,
     const proposal = question && isProceed(question) ? question.question : undefined
     if (!proposal || asked.author.kind !== 'agent') return
     const { proceedOpen: _open, answers: _answer, ...run } = asked.run!
-    this.update(asked, { run: { ...run, status: 'done', answers: [{ text: L('Aprovado', 'Approved') }], answeredBy: by.id } })
+    this.update(asked, { run: { ...run, status: 'done', answers: [{ text: L('core.runs.approved') }], answeredBy: by.id } })
     const agent = db.agent(asked.author.id)
     const conv = db.conversation(asked.conversationId)
     if (!agent || agent.archived || !conv || this.paused) return
-    const task = L(
-      `A pessoa aprovou a proposta abaixo e pediu para você seguir. Faça só esta ação e traga o resultado.\n\n${proposal}`,
-      `The person approved the proposal below and asked you to go ahead. Carry out only this action and bring back the result.\n\n${proposal}`
-    )
+    const task = L('core.runs.approveProposalTask', { proposal })
     void this.startReply(agent, conv, { depth: 1, threadId: asked.threadId, task }, { urgent: true })
   }
 
@@ -4748,14 +4745,11 @@ ${note}`,
     const proposal = question && isProceed(question) ? question.question : undefined
     if (!proposal || asked.author.kind !== 'agent') return
     const { proceedOpen: _open, answers: _answer, ...run } = asked.run!
-    this.update(asked, { run: { ...run, status: 'done', proceedAlternative: true as const, answers: [{ text: L('Alternativa proposta', 'Alternative proposed') }], answeredBy: by.id } })
+    this.update(asked, { run: { ...run, status: 'done', proceedAlternative: true as const, answers: [{ text: L('core.runs.alternativeProposed') }], answeredBy: by.id } })
     const agent = db.agent(asked.author.id)
     const conv = db.conversation(asked.conversationId)
     if (!agent || agent.archived || !conv || this.paused) return
-    const task = L(
-      `A pessoa não aceitou a proposta abaixo e pediu uma solução diferente para o mesmo problema. Não realize essa proposta. Proponha uma solução diferente e encerre sua resposta com exatamente uma próxima ação oferecida em palavras, para que a pessoa possa aprová-la.\n\n${proposal}`,
-      `The person did not accept the proposal below and asked for a different solution to the same problem. Do not carry out that proposal. Propose one different solution and end your reply with exactly one next action offered in words, so the person can approve it.\n\n${proposal}`
-    )
+    const task = L('core.runs.proposeAlternativeTask', { proposal })
     void this.startReply(agent, conv, { depth: 1, threadId: asked.threadId, task }, { urgent: true })
   }
 

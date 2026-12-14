@@ -4193,8 +4193,8 @@ export function SettingsPage(): ReactNode {
               <div className="key-row">
                 <Icon name="check" />
                 <div className="grow">
-                  <strong>{L('Botão de aprovar com um clique', 'One-click approval button')}</strong>
-                  <p className="muted small">{L('Mostra um botão para aprovar com um clique quando um agente oferece uma só ação. Desligado por padrão. Muda só pra você.', 'Shows a button to approve with one click when an agent offers one action. Off by default. This affects only you.')}</p>
+                  <strong>{L('ui.pages.oneClickApprovalButton')}</strong>
+                  <p className="muted small">{L('ui.pages.oneClickApprovalButtonHint')}</p>
                 </div>
                 <Toggle on={settings.proceedButton === true} onChange={(v) => updateSettings({ proceedButton: v })} />
               </div>
