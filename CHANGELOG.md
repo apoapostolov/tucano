@@ -6,6 +6,7 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- **The Proceed button has a fixed label and a way to ask for another plan.** A finished reply that offers one action shows Proceed (Prosseguir in Portuguese) beside an outlined Propose alternative button of the same size. Proceed starts the next turn from the proposal. Propose alternative asks the agent for a different solution with one remaining next action. Both buttons close after either choice, and no prompt is added to the conversation.
 - **Jev can mark delegated work as completed.** Enable Mark as completed using Jev under Settings > Models > Classifiers. The option is off by default. When enabled, Jev closes a request only when it confidently judges that the reply satisfies it.
 
 - **The work drawer shows inside a thread.** An open thread gets the same drawer above its composer, limited to that thread's sessions. Running, queued and finished rows stay in scope, the thread's root message can appear there, and queue changes in the thread do not reorder the parent conversation. The thread button is hidden on rows that are already inside that thread.
