@@ -8,7 +8,6 @@ import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { L } from '../../../shared/lang'
 import { answerLabel, draftAnswer, firstUnanswered, hasOpenProceed, isAnswered, isNextSteps, MAX_QUESTION_LENGTH, questionsOf, recommendedAnswers, type Answer, type AnswerDraft, type Decision } from '../../../shared/questions'
-import { proceedLabel } from '../../../shared/proceed'
 import { covers } from '../../../shared/access'
 import { amAdmin, answerDecision, cancelQuestion, personById, submitDecisions, teamMode, useStore, type Message } from '../store'
 import { Icon } from './ui'
@@ -481,9 +480,10 @@ export function NextStepsCard({ message, agentName }: { message: Message; agentN
   return <AskCard id={message.id} questions={questionsOf(message.run)} saved={message.run?.answers} mode={mine ? 'answer' : 'view'} badge={L('ui.decisions.optional')} {...(byline ? { byline } : {})} />
 }
 
-// A one-action proposal on a finished reply: one accent button, nothing else. The click sends the
-// approval through the same answer RPC as a card, but the core starts the next turn from the proposal
-// instead of writing a prompt in the conversation.
+// A one-action proposal on a finished reply: approve it, or ask for a different solution. Both
+// clicks go through the same answer RPC as a card, but the core starts the next turn from the
+// proposal instead of writing a prompt in the conversation. Either click closes the row into one
+// done state.
 export function ProceedCard({ message }: { message: Message }): ReactNode {
   const team = useStore(teamMode)
   const you = useStore((s) => s.you)
@@ -493,24 +493,36 @@ export function ProceedCard({ message }: { message: Message }): ReactNode {
   const mine = !team || !target || target.id === you || admin || covers(target, me)
   const enabled = useStore((s) => s.settings.proceedButton === true)
   const open = hasOpenProceed(message.run)
-  const [approved, setApproved] = useState(!open)
+  const [clicked, setClicked] = useState<'proceed' | 'alternative' | null>(null)
   const [sending, setSending] = useState(false)
-  useEffect(() => setApproved(!hasOpenProceed(message.run)), [message.run?.proceedOpen])
+  useEffect(() => setClicked(null), [message.run?.proceedOpen])
   if (!enabled || !mine) return null
-  const label = approved ? L('Aprovado', 'Approved') : proceedLabel(message.id)
-  const ariaLabel = approved ? 'Approved' : 'Approve the proposed next step'
-  const approve = (): void => {
-    if (!open || approved || sending) return
-    setApproved(true)
+  const chosen = clicked ?? (message.run?.proceedAlternative ? 'alternative' : 'proceed')
+  const done = !open || clicked !== null
+  const doneLabel = chosen === 'alternative' ? L('Alternativa proposta', 'Alternative proposed') : L('Aprovado', 'Approved')
+  const doneAria = doneLabel
+  const approveAria = L('Aprovar a próxima etapa proposta', 'Approve the proposed next step')
+  const alternativeAria = L('Propor uma solução alternativa', 'Propose an alternative solution')
+  const choose = (alternative: boolean): void => {
+    if (!open || done || sending) return
+    setClicked(alternative ? 'alternative' : 'proceed')
     setSending(true)
-    answerDecision(message.id, 0, { text: L('Aprovado', 'Approved') })
-    void submitDecisions(message.id).finally(() => setSending(false))
+    answerDecision(message.id, 0, { text: alternative ? L('Alternativa proposta', 'Alternative proposed') : L('Aprovado', 'Approved') })
+    void submitDecisions(message.id, alternative).finally(() => setSending(false))
   }
+  if (done) return (
+    <div className="proceed">
+      <button type="button" className="btn btn--primary proceed__button" disabled aria-label={doneAria} title={doneAria}>{doneLabel}</button>
+    </div>
+  )
   return (
     <div className="proceed">
-      <button type="button" className="btn btn--primary proceed__button" disabled={approved || sending} aria-label={ariaLabel} title={ariaLabel} onClick={approve}>
+      <button type="button" className="btn btn--primary proceed__button" aria-label={approveAria} title={approveAria} onClick={() => choose(false)}>
         <Icon name="check" size={14} />
-        {label}
+        {L('Prosseguir', 'Proceed')}
+      </button>
+      <button type="button" className="btn proceed__button proceed__button--alt" aria-label={alternativeAria} title={alternativeAria} onClick={() => choose(true)}>
+        {L('Propor alternativa', 'Propose alternative')}
       </button>
     </div>
   )
