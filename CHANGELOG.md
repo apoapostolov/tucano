@@ -26,6 +26,26 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 - **Write the page sits at the top of a wiki finding.** The button shares the finding kind's row at the card's right edge, at wide and narrow widths.
 - **The org chart icon is back in the Agents header.** It sits beside the new agent button with its hover styling, and the hanging row at the end of the agents tree is gone.
 - **The things-to-look-after count appears once.** The active Wiki tab keeps the count chip, and the duplicate chip below the tabs is gone.
+## [0.6.0] - 2026-12-15
+
+> **Em português:**
+> - **Novo:** a Loja, na barra lateral. Agentes e times prontos, de graça, que você revisa antes de adicionar: quem entra, as rotinas, o canal e o que precisa ligar. Começa com o Otto, que confere a segurança das dependências dos seus repositórios e abre o pull request da correção. Agentes novos chegam pela Loja, sem precisar atualizar o app.
+> - **Novo:** publique os seus agentes e times na Loja. Eles passam por revisão antes de aparecer, com o seu nome e as suas redes, e você acompanha tudo em Loja › Minhas.
+> - **Novo:** a conta do Tucano, opcional, só pra publicar. Entra com um código por e-mail, sem senha, e mostra os seus Tucanos. Nada dos seus agentes, conversas ou chaves vai pra ela.
+> - **Novo:** o GitLab na loja de conectores.
+> - **Melhorado:** as contas de assinatura conectadas podem ser renomeadas e mostram quais agentes usam cada uma.
+
+### Added
+
+- **The Loja, a store of ready-made agents and teams.** In the sidebar, after Operação, and in Leve from "Alguém novo": free official and community items, one kind at a time, each with a page that says how the work goes, what has to be connected and what stays with you; a team's member can be taken alone. Nothing is created before a review that shows who comes in (an agent whose @ is taken gets another, never touching the one that exists), the routines and the channel, and which services are already connected. "Já ligar as rotinas" is on by default for official items and off for community items. A service that isn't connected yet doesn't hold anything back: the agent remembers what it needs, and the day a connector for it is added the access comes in by itself. A service that needs no sign-in comes in as an ordinary connector. An official item's agent that comes with a computer uses yours, as you (no Docker); a community item's gets an isolated Linux one. It starts with Otto (dependency security on GitHub or GitLab with cve.now: opens the fix as a pull request, never merges). New items, official ones included, come from tucano.sh's catalog with no app update; an item this version can't read is left out on its own, and the last catalog stays available offline. With people in a Tucano, only admins see it. (#873)
+- **Publishing in the Loja.** "Publicar na Loja" picks agents from your Tucano, writes the page, shows it as it will look and asks you to agree to the Loja's rules before it goes to review; keys and passwords are caught before anything leaves. Loja › Minhas shows each publication's status and versions, sends a new version (also brought up to date from the agent as it is now) and takes an item out. Your name and handles on X, LinkedIn, Instagram, YouTube, GitHub and TikTok show by your items; only handles are kept. (#873)
+- **An optional Tucano account.** Configurações › Geral › Conta do Tucano signs in with an email code, no password; nothing needs it except publishing. When a Tucano's owner signs in, that Tucano is linked to the account and the card lists the account's Tucanos, each of which can be taken out (which signs it out there). Linking sends only a random id made for it (never the usage telemetry id), the Tucano's name, platform and version: no agents, conversations, memories or keys. Someone else on a team's server signs in for themselves, and a copied workspace never carries the session or the link. (#873)
+- **GitLab in the connector store.** GitLab's own MCP server (free on every tier): the sign-in registers Tucano by itself and asks only for the `mcp` scope, and agents read files, create branches, commit and open merge requests. On gitlab.com a group owner has to allow MCP access in the top-level group's settings once. (#873)
+
+### Changed
+
+- **Connected subscription accounts can be renamed** in Configurações › Modelos › Contas, and each one shows which agents use it. (#874)
+
 ## [0.5.0] - 2026-12-14
 
 > **Em português:**
