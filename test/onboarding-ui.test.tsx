@@ -21,6 +21,8 @@ Object.assign(globalThis, { requestAnimationFrame: (cb: () => void) => setTimeou
 Object.assign(document, { oninput: null })
 
 vi.mock('open-bot-avatar/dom', () => ({ mountAvatar: () => new Proxy({}, { get: () => () => {} }) }))
+// The Loja over the test catalog: the one the app ships is empty while its items are chosen (test/fixtures/store.ts).
+vi.mock('../src/shared/store', async (original) => ({ ...(await original<typeof import('../src/shared/store')>()), ...(await import('./fixtures/store')).fixtureStore() }))
 // The opening animation: done at once.
 vi.mock('../src/renderer/src/components/Splash', () => ({
   Splash: ({ onDone }: { onDone: () => void }) => {
@@ -508,7 +510,7 @@ describe('the sidebar and the missions', () => {
   it('starts short on a new install: the Tuca, what waits on you, the channel, the agent, the missions; Conectores and the settings at the foot', async () => {
     fake = state({ agents: [lia], conversations: [geral], settings: { onboarding: { done: true, fresh: true } } })
     await render(<Sidebar />)
-    expect(labels()).toEqual(['Perguntas', 'Aprovações', 'geral', 'Tuca', 'Lia'])
+    expect(labels()).toEqual(['Perguntas', 'Aprovações', 'Loja', 'geral', 'Tuca', 'Lia'])
     expect(text()).toContain('Missões')
     expect(text()).toContain('Próxima: fale com Lia')
     expect(document.querySelector('.sidebar__tool--connectors')?.textContent).toBe('Conectores')
@@ -537,7 +539,7 @@ describe('the sidebar and the missions', () => {
     const routine = { id: 'r1' } as State['routines'][number]
     fake = state({ agents: [lia], conversations: [geral], routines: [routine], settings: { onboarding: { done: true, fresh: true } } })
     await render(<Sidebar />)
-    expect(labels()).toEqual(['Perguntas', 'Aprovações', 'Operação', 'geral', 'Tuca', 'Lia'])
+    expect(labels()).toEqual(['Perguntas', 'Aprovações', 'Operação', 'Loja', 'geral', 'Tuca', 'Lia'])
     expect(document.querySelector('[data-hub="operations"]')?.textContent).toContain('NOVO')
     await render(<Hub tab="routines">{null}</Hub>)
     expect(tabs()).toEqual(['RotinasNOVO', 'Boletim', 'Uso e limites'])
@@ -593,7 +595,7 @@ describe('taking items out of the top of the sidebar', () => {
   it('takes an item out from itself: a right click, or its "•••", then "Tirar da barra"', async () => {
     fake = state({ agents: [lia], conversations: [geral], settings: { onboarding: settled } })
     await render(<Sidebar />)
-    expect(labels()).toEqual(['Perguntas', 'Aprovações', 'Quadro', 'Conhecimento', 'Operação'])
+    expect(labels()).toEqual(['Perguntas', 'Aprovações', 'Quadro', 'Conhecimento', 'Operação', 'Loja'])
     await act(async () => {
       const e = new window.Event('contextmenu', { bubbles: true, cancelable: true })
       Object.assign(e, { clientX: 40, clientY: 120 })
@@ -615,7 +617,7 @@ describe('taking items out of the top of the sidebar', () => {
   it('leaves out what was taken out, and lists everything in the settings to bring it back', async () => {
     fake = state({ agents: [lia], conversations: [geral], settings: { onboarding: settled, sidebarHidden: ['board', 'operations'] } })
     await render(<Sidebar />)
-    expect(labels()).toEqual(['Perguntas', 'Aprovações', 'Conhecimento'])
+    expect(labels()).toEqual(['Perguntas', 'Aprovações', 'Conhecimento', 'Loja'])
     // What was taken out also sits where it was, in the quiet line under the top items.
     expect(document.querySelector('.tucked__toggle')?.textContent).toContain('2 escondidos')
     // The workspace menu no longer has the list, nor the theme (both in Configurações › Aparência).
@@ -623,7 +625,7 @@ describe('taking items out of the top of the sidebar', () => {
     expect(document.querySelectorAll('[role="menuitemcheckbox"]')).toHaveLength(0)
     expect(text()).not.toMatch(/Tema escuro|Tema claro|Na barra/)
     await render(<SidebarParts />)
-    expect(parts()).toEqual([['Tuca', true], ['Perguntas', true], ['Aprovações', true], ['Quadro', false], ['Conhecimento', true], ['Operação', false]])
+    expect(parts()).toEqual([['Tuca', true], ['Perguntas', true], ['Aprovações', true], ['Quadro', false], ['Conhecimento', true], ['Operação', false], ['Loja', true]])
     expect(text()).toContain('Volta quando algo espera por você')
     // Ticking brings it back; unticking takes it out, without the toast: it's done where it comes back from.
     await click(boxes()[3]!)

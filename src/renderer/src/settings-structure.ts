@@ -35,7 +35,8 @@ export function settingsStructure({ admin, owner, team, servers, extensions = fa
   return [
     { id: 'workspace-context', page: 'geral', label: L('ui.settingsStructure.general'), icon: 'gear', color: 'var(--c-graphite)', keys: ['workspaceLabel', 'workspaceName', 'context', 'onboarding'], scope: 'workspace', visible: admin },
     { id: 'app-sidebar', page: 'geral', label: L('ui.settingsStructure.sidebar'), icon: 'layers', color: 'var(--c-teal)', keys: ['hideEmptyAsks', 'hideEmptyApprovals'], scope: 'personal', visible: true },
-    { id: 'app-appearance', page: 'geral', label: L('ui.settingsStructure.appearance'), icon: 'sun', color: 'var(--c-amber)', keys: ['theme', 'holidayDecor', 'language', 'viewMode', 'clock', 'menuBarOnly', 'sidebarHidden'], scope: 'mixed', visible: true },
+    { id: 'app-account', page: 'geral', label: L('ui.settingsStructure.tucanoAccount'), icon: 'user', color: 'var(--c-indigo)', keys: [], scope: 'personal', visible: admin },
+    { id: 'app-appearance', page: 'geral', label: L('ui.settingsStructure.appearance'), icon: 'sun', color: 'var(--c-amber)', keys: ['theme', 'holidayDecor', 'language', 'viewMode', 'menuBarOnly', 'sidebarHidden'], scope: 'mixed', visible: true },
     { id: 'app-notifications', page: 'geral', label: L('ui.settingsStructure.notifications'), icon: 'bell', color: 'var(--c-rose)', keys: ['sounds'], scope: 'personal', visible: true },
     { id: 'app-dictation', page: 'geral', label: L('ui.settingsStructure.dictation'), icon: 'mic', color: 'var(--c-sky)', keys: ['voice'], scope: 'mixed', visible: admin },
     { id: 'app-conversation', page: 'geral', label: L('ui.settingsStructure.conversations'), icon: 'thread', color: 'var(--c-indigo)', keys: ['stepsOpen', 'steps', 'stepsLatest', 'showThinking', 'thinkingSize', 'replyShortcut', 'proceedButton'], scope: 'personal', visible: true },
@@ -80,7 +81,7 @@ export type SettingsPageId = SettingsSection['page']
 // The groups in the order they sit at the top of the page, with their subjects in reading order:
 // what most people change first, what can't be undone last.
 const tabSections: Readonly<Record<string, readonly SettingsSectionId[]>> = {
-  geral: ['workspace-context', 'app-sidebar', 'app-appearance', 'app-notifications', 'app-dictation', 'app-conversation'],
+  geral: ['workspace-context', 'app-sidebar', 'app-account', 'app-appearance', 'app-notifications', 'app-dictation', 'app-conversation'],
   agentes: ['agents-permissions', 'agents-replies', 'agents-limits', 'agents-routines', 'agents-tuca', 'agents-browser', 'agents-addons', 'agents-proton-pass'],
   modelos: ['models-agents', 'models-runtimes', 'models-reserve', 'models-accounts', 'models-classifiers', 'models-router', 'knowledge-memory', 'models-session-names'],
   conexoes: ['connections-phone', 'connections-servers', 'connections-traces', 'harnesses-keys'],
@@ -110,7 +111,8 @@ export const settingsTabAliases: Readonly<Record<string, SettingsSectionId>> = {
   servidores: 'connections-servers',
   harnesses: 'harnesses-keys',
   pessoas: 'workspace-people',
-  atividade: 'workspace-activity'
+  atividade: 'workspace-activity',
+  conta: 'app-account'
 }
 
 // What the search finds besides a subject's name: the controls in it, as a person would call them.
@@ -118,6 +120,7 @@ function settingsTerms(): Readonly<Record<SettingsSectionId, readonly string[]>>
   return {
     'workspace-context': [L('ui.settingsStructure.workspaceName'), L('ui.settingsStructure.whatTheAgentsCallYou'), L('ui.settingsStructure.language'), L('ui.settingsStructure.context'), L('ui.settingsStructure.seeTheIntroductionAgain'), L('ui.settingsStructure.showTheMissions'), L('ui.settingsStructure.showTheWholeSidebar')],
     'app-sidebar': [L('ui.settingsStructure.hideEmptyAsks'), L('ui.settingsStructure.hideEmptyApprovals')],
+    'app-account': [L('ui.settingsStructure.signIn2'), L('ui.settingsStructure.signOut'), L('ui.settingsStructure.email'), L('ui.settingsStructure.yourTucanos'), L('ui.settingsStructure.store'), L('ui.settingsStructure.publish')],
     'app-appearance': [L('ui.settingsStructure.lightOrDarkTheme'), L('ui.desktop.density'), L('ui.settingsStructure.christmasDecoration'), L('ui.settingsStructure.language'), L('ui.settingsStructure.timeFormat'), L('ui.settingsStructure.n24Hour'), L('ui.settingsStructure.n12Hour'), L('ui.settingsStructure.howItLooksSimpleOrComplete'), L('ui.settingsStructure.simpleMode'), L('ui.settingsStructure.menuBar'), 'Dock', L('ui.settingsStructure.inTheSidebar'), L('ui.settingsStructure.takeOutOfTheSidebar'), L('ui.settingsStructure.hiddenItems')],
     'app-notifications': [L('ui.settingsStructure.sounds'), L('ui.settingsStructure.testANotification')],
     'app-dictation': [L('ui.settingsStructure.dictationModel'), L('ui.settingsStructure.microphone'), L('ui.settingsStructure.detectTheLanguage'), 'whisper'],
