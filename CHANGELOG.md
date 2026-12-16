@@ -7,7 +7,6 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 ### Added
 
 - **The Proceed button has a fixed label and a way to ask for another plan.** A finished reply that offers one action shows Proceed (Prosseguir in Portuguese) beside an outlined Propose alternative button of the same size. Proceed starts the next turn from the proposal. Propose alternative asks the agent for a different solution with one remaining next action. Both buttons close after either choice, and no prompt is added to the conversation.
-- **Jev can mark delegated work as completed.** Enable Mark as completed using Jev under Settings > Models > Classifiers. The option is off by default. When enabled, Jev closes a request only when it confidently judges that the reply satisfies it.
 
 - **The work drawer shows inside a thread.** An open thread gets the same drawer above its composer, limited to that thread's sessions. Running, queued and finished rows stay in scope, the thread's root message can appear there, and queue changes in the thread do not reorder the parent conversation. The thread button is hidden on rows that are already inside that thread.
 
@@ -17,7 +16,8 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
-- **Delegated work stays with the conversation or thread that requested it.** Agents no longer see completed requests as open work when you start a new task. Use Mark done or Cancel request on the Board or in the conversation to close a request.
+- **Delegated requests follow upstream's scoped implementation.** An agent only goes on with the requests open in the conversation and subject that started them, and no longer re-sends completed ones as open work. Its older open requests here are listed apart in its prompt, so a new message can cancel or answer one without the agent taking it on by itself.
+- **A request ends with its answer or with the doer's reason.** An agent that cannot do a request handed to it says why (`cant_do`), and the request comes back as Não conseguiu · reason instead of a done with nothing in it. Cancel request on the request line is the person's way to stop one; Mark done and the optional Jev completion review are gone.
 
 - **The Ask agent button and the dropdown share one height and vertical centre.** The aligned row holds at 1440 px and 420 px with the caption still visible.
 - **The handoff card shows only agents that can do the work.** Warning lines and empty notes are gone. When nobody can write, the picker and Ask agent button do not appear, and an asked finding keeps only Cancel.
