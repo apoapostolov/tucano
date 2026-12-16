@@ -1,0 +1,44 @@
+{
+  "story": "delegation-request-row",
+  "script": "scripts/screens-delegation-request-row.mjs",
+  "lib": "scripts/screens/lib.mjs",
+  "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+  "mode": "library",
+  "tag": "after",
+  "size": "1440x900",
+  "app": ".",
+  "out": "C:\\git-ext\\_wt\\tucano-delegation-upstream\\state\\proof-frames",
+  "head": "4e2519806c42ad2e51c69e93d4fe827de08dcdb5",
+  "dirty": false,
+  "at": "2026-12-16T23:16:03.885Z",
+  "data": null,
+  "rows": [
+    {
+      "story": "delegation-request-row",
+      "script": "scripts/screens-delegation-request-row.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 0,
+      "frame": "01-request-row-with-cancel.png",
+      "selector": ".asked-here .delegation-row",
+      "props": {
+        "opacity": "1",
+        "visibility": "visible",
+        "display": "flex",
+        "gap": "4px 10px",
+        "align-items": "center"
+      },
+      "box": {
+        "x": 637,
+        "y": 226,
+        "w": 328,
+        "h": 23
+      },
+      "data": {
+        "before": "1",
+        "after": "1",
+        "button": "Cancelar pedido"
+      },
+      "note": null
+    }
+  ]
+}
