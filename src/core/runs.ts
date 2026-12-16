@@ -264,6 +264,18 @@ export const askUserFor = (names: string[]): ToolDef =>
         }
       }
 
+// On a request handed to it: saying it couldn't do it, and why ("sem acesso ao PostHog"). Whoever asked hears
+// it didn't get done, and the line under the request says so, instead of a "done" that delivered nothing.
+export const CANT_DO: ToolDef = {
+  name: 'cant_do',
+  get description() {
+    return L('core.runs.saysYouCouldntDoTheRequest')
+  },
+  get inputSchema() {
+    return { type: 'object' as const, properties: { reason: { type: 'string', maxLength: 160, description: L('core.runs.whyInAFewPlainWords') } }, required: ['reason'] }
+  }
+}
+
 // What the agent proposes as the work that comes after this reply: a card with a box per step, all
 // clear, so nobody has to go hunting for the follow-up inside the text and nothing goes ahead
 // unless the person ticks it.
@@ -497,7 +509,7 @@ type TurnStats = { engine: EngineId; model: string; runAt?: number; firstEventAt
 // Studying to be a specialist: held back from every reply but the study's own.
 const studying = (a: Agent): boolean => a.specialty?.state === 'studying'
 
-type ReplyOpts = { routineCurrent?: () => boolean; study?: boolean; webhook?: boolean; askedIn?: string; depth: number; job?: string; autoContinued?: number; existing?: Message; task?: string; work?: string; routine?: boolean; routineAsk?: string; threadId?: string; trigger?: string; replyTo?: string; for?: Person; outside?: boolean; whatsapp?: string; handed?: string; followUp?: string } // for: whom it's for, when it isn't read from the conversation (an answer back); whatsapp: woken by messages of that WhatsApp conversation (chatKey); followUp: the instruction a finished reply goes on with
+type ReplyOpts = { routineCurrent?: () => boolean; study?: boolean; webhook?: boolean; askedIn?: string; depth: number; job?: string; autoContinued?: number; existing?: Message; task?: string; work?: string; routine?: boolean; routineAsk?: string; continues?: string; threadId?: string; trigger?: string; replyTo?: string; for?: Person; outside?: boolean; whatsapp?: string; handed?: string; followUp?: string } // for: whom it's for, when it isn't read from the conversation (an answer back); whatsapp: woken by messages of that WhatsApp conversation (chatKey); followUp: the instruction a finished reply goes on with; continues: the reply this one goes on from
 
 // What a person wrote into a reply that was already running (`send` with mode 'steer'): the agent
 // reads it with its next tool result, and the reply's own chain carries it, in their words, from the
@@ -2175,6 +2187,7 @@ export class Runner {
     const job = this.jobOf(jobId) ?? this.startJob(jobId, conv, msg.threadId, replyTo, task)
     // A routine's run, tried again by the routine or by hand, still answers the routine's message.
     const routineAskId = opts.routineAsk ?? opts.existing?.run?.routineAsk
+    const continuesId = opts.continues ?? opts.existing?.run?.continues
     // Tried again, it stays linked to who asked, however it was asked.
     const linkedTo = tracing() ? (this.askingSpan(opts.askedIn ?? (handedId ? db.delegation(handedId)?.originMessageId : undefined)) ?? opts.existing?.run?.trace?.linkedTo) : undefined
     const replyTrace = (traced.reply = traceReply({ agent: { id: agent.id, name: agent.name }, engine: engineId, model: modelName, effort: agent.effort, conversationId: conv.id, jobId, ...(linkedTo ? { linkedTo } : {}) }))
@@ -2185,7 +2198,7 @@ export class Runner {
     const opening = thinking()
     const openingSteps = [...(instruction ? [instruction] : []), opening]
     if (rounds) rounds.push({ id: instruction?.id ?? opening.id, steps: [...openingSteps], text: '' })
-    msg.run = { status: 'working', depth: opts.depth, steps: [...pastSteps, ...openingSteps], ...again, ...(rounds ? { rounds } : {}), ...(replyTo ? { replyTo } : {}), ...(routineAskId ? { routineAsk: routineAskId } : {}), job: jobId, ...spanOn, ...decidedCards(opts.existing?.run) }
+    msg.run = { status: 'working', depth: opts.depth, steps: [...pastSteps, ...openingSteps], ...again, ...(rounds ? { rounds } : {}), ...(replyTo ? { replyTo } : {}), ...(routineAskId ? { routineAsk: routineAskId } : {}), ...(continuesId ? { continues: continuesId } : {}), job: jobId, ...spanOn, ...decidedCards(opts.existing?.run) }
     // Only a new execution replaces this reply's reasoning; tool/steering updates do not.
     let attemptStart = true
     const save = (patch: Partial<Message> = {}): void => {
@@ -2560,6 +2573,7 @@ export class Runner {
 
     // Tools for this turn, served by the gateway under a URL only this turn knows:
     // ask_user plus the connector tools this agent's grants allow.
+    let blocked: string | undefined // cant_do: why it couldn't do the request handed to it
     let question: string | undefined // what ask_user asked, as text (every decision)
     let questions: Decision[] | undefined // the same, structured
     let askedTo: Person = requester // whom the question is for
@@ -2571,7 +2585,7 @@ export class Runner {
     const services: string[] = []
     const routineIds: string[] = []
     const exposed = new Map<string, Exposed>()
-    const taken = new Set<string>([ASK_USER.name, NEXT_STEPS.name, DELIVER_RESULT.name, DO_IT_MYSELF.name, VIEW_IMAGE.name, READ_ATTACHMENT.name, ACCESS_REQUEST, REQUEST_KEY, REQUEST_ACCOUNT, CONTINUE_IN_DM, REMEMBER.name, SEARCH_THREADS.name, READ_THREAD.name, ...COMPUTER_TOOL_NAMES, ...BROWSER_TOOL_NAMES, ...APP_TOOL_NAMES, ...WHATSAPP_TOOL_NAMES, ...ROUTINE_TOOL_NAMES, ...SKILL_TOOL_NAMES, ...DOCS_TOOL_NAMES, ...DELEGATION_TOOL_NAMES, ...MINI_APP_TOOL_NAMES])
+    const taken = new Set<string>([ASK_USER.name, NEXT_STEPS.name, DELIVER_RESULT.name, DO_IT_MYSELF.name, VIEW_IMAGE.name, READ_ATTACHMENT.name, ACCESS_REQUEST, REQUEST_KEY, REQUEST_ACCOUNT, CONTINUE_IN_DM, CANT_DO.name, REMEMBER.name, SEARCH_THREADS.name, READ_THREAD.name, ...COMPUTER_TOOL_NAMES, ...BROWSER_TOOL_NAMES, ...APP_TOOL_NAMES, ...WHATSAPP_TOOL_NAMES, ...ROUTINE_TOOL_NAMES, ...SKILL_TOOL_NAMES, ...DOCS_TOOL_NAMES, ...DELEGATION_TOOL_NAMES, ...MINI_APP_TOOL_NAMES])
     // How far this agent goes on its own (src/shared/actions.ts): read again at each call, since it may change mid-turn.
     const kindsOf = (t: Pick<ConnectorTool, 'cls' | 'name'>): ActionKind[] => (t.cls === 'read' ? [] : toolActions(t.name))
     const policy: Policy = policyOf(agent, settings)
@@ -2767,6 +2781,7 @@ ${note}`,
       askUserFor(others.map((p) => (p.id === db.ownerId() ? ownerName || p.name : p.name))),
       // Only where a person reads the reply: a routine's run has no one there, and handed work goes back to an agent.
       ...(boss || opts.routine || routineAskId ? [] : [NEXT_STEPS, DELIVER_RESULT]),
+      ...(boss ? [CANT_DO] : []),
       // A mini-app runs under the reply, in the full view and in Leve (the phone doesn't show one yet).
       ...(makesApps ? [APP_GUIDE, CREATE_APP, ...(myApps.length ? [UPDATE_APP.tool(myApps), READ_APP.tool(myApps), EDIT_APP_DATA.tool(myApps)] : [])] : []),
       ...(accessTool ? [accessTool] : []),
@@ -3077,6 +3092,14 @@ ${note}`,
           return textResult(L('core.miniApps.appIsUnderYourReply', { id: out.app.id, made: out.made ? 'yes' : 'no' }))
         }
 
+        if (name === CANT_DO.name) {
+          const why = typeof args['reason'] === 'string' ? args['reason'].replace(/\s+/g, ' ').trim().slice(0, 160) : ''
+          if (!why) return textResult(L('core.runs.sayWhyInAFewWords'), true)
+          blocked = why
+          addSteps({ id: randomUUID(), label: L('core.runs.couldntDoIt'), detail: why, status: 'error' })
+          return textResult(L('core.runs.notedWhoeverAskedHears'))
+        }
+
         if (name === NEXT_STEPS.name) {
           const parsed = parseNextSteps(args)
           if ('error' in parsed) return textResult(parsed.error, true)
@@ -3091,7 +3114,11 @@ ${note}`,
         }
 
         if ((name === ANSWER_DELEGATION.name || name === CANCEL_DELEGATION.name) && team.length) {
-          const mine = db.openDelegationsFrom(agent.id, conv.id, this.originThread(msg)).filter((d) => !isTuca || d.requestedBy === requester.id)
+          // This message's requests first; then its others still open here, which the person may bring up
+          // from a new message ("cancele aquele pedido"): listed apart in its prompt, never gone on with alone.
+          const scoped = (x: Delegation): boolean => !isTuca || x.requestedBy === requester.id
+          const here = db.openDelegationsFrom(agent.id, conv.id, this.originThread(msg)).filter(scoped)
+          const mine = [...here, ...db.openDelegations().filter((x) => x.from === agent.id && x.originConversationId === conv.id && !x.private && scoped(x) && !here.some((h) => h.id === x.id))]
           const d = byCode(mine, args['id'])
           const codes = mine.map((x) => `[${codeOf(x)}]`).join(', ')
           if (!d) return textResult(mine.length ? L('core.runs.iCouldntFindThatRequestAmong', { codes }) : L('core.runs.youHaveNoOpenRequests'), true)
@@ -4291,7 +4318,7 @@ ${note}`,
       github,
       people,
       // The Tuca is told of the team even with no one on it yet: that is when he builds the first colleague.
-      team: team.length || isTuca ? teamSection({ agent, agents: agentsFor(db, requester, db.agents(), agent.id), conversations: db.conversations().filter((c) => sees.canSeeConversation(requester, c)), connectors: this.deps.connectors?.list() ?? [], open: db.openDelegationsFrom(agent.id, conv.id, delegationOrigin).filter(inScope), ended: db.delegationsFrom(agent.id, conv.id, delegationOrigin).filter(inScope), me: settings.workspaceName }) : undefined,
+      team: team.length || isTuca ? teamSection({ agent, agents: agentsFor(db, requester, db.agents(), agent.id), conversations: db.conversations().filter((c) => sees.canSeeConversation(requester, c)), connectors: this.deps.connectors?.list() ?? [], open: db.openDelegationsFrom(agent.id, conv.id, delegationOrigin).filter(inScope), ended: db.delegationsFrom(agent.id, conv.id, delegationOrigin).filter(inScope), elsewhere: db.openDelegations().filter((d) => d.from === agent.id && d.originConversationId === conv.id && d.originThreadId !== delegationOrigin && inScope(d)), me: settings.workspaceName }) : undefined,
       builder: proposes
         ? [builderSection(settings, { models: this.deps.models?.() ?? availableModels(settings), connectors: this.deps.connectors?.list() ?? [], team: agentsFor(db, requester, db.agents()).filter((a) => !a.archived && a.kind !== 'tuca'), own: agent.modelId }), leaveAsks && leaveSection(leaves, { me: settings.workspaceName, conversationId: conv.id, connectors: this.deps.connectors?.list() ?? [] })].filter(Boolean).join('\n\n')
         : undefined,
@@ -4520,7 +4547,7 @@ ${note}`,
 
     // Handed work, as it stands now (cancelled meanwhile, it's no one's any more).
     const handedNow = handed ? this.handedIn(msg) : undefined
-    const base = { endedAt, ...attempt, depth: opts.depth, work, receipt, question, questions, ...(delegated.length ? { delegations: delegated } : {}), ...(question && (askedTo.id !== requester.id || db.people().length > 1) ? { askedTo: askedTo.id } : {}), approvalId: approval?.id, memoryIds: memoryIds.length ? memoryIds : undefined, artifactIds: artifactIds.length ? artifactIds : undefined, services: services.length ? services : undefined, routineIds: routineIds.length ? routineIds : undefined, browser: msg.run?.browser, agentDraft: msg.run?.agentDraft, ...(msg.run?.result ? { result: msg.run.result } : {}), ...(msg.run?.appId ? { appId: msg.run.appId } : {}), feedbackDraft: msg.run?.feedbackDraft, ...(msg.run?.leave ? { leave: msg.run.leave } : {}), proposal: msg.run?.proposal, proposals: msg.run?.proposals, ...(outside ? { outside: true, ...(!outsideElse && chatsRead.size ? { outsideChats: [...chatsRead] } : {}) } : {}), ...(readPrivate && agent.kind === 'tuca' ? { readService: true as const } : {}), ...(replyTo ? { replyTo } : {}), ...(handedId ? { handed: handedId } : {}), ...(routineAskId ? { routineAsk: routineAskId } : {}), job: jobId, ...spanOn }
+    const base = { endedAt, ...attempt, depth: opts.depth, work, receipt, question, questions, ...(delegated.length ? { delegations: delegated } : {}), ...(question && (askedTo.id !== requester.id || db.people().length > 1) ? { askedTo: askedTo.id } : {}), approvalId: approval?.id, memoryIds: memoryIds.length ? memoryIds : undefined, artifactIds: artifactIds.length ? artifactIds : undefined, services: services.length ? services : undefined, routineIds: routineIds.length ? routineIds : undefined, browser: msg.run?.browser, agentDraft: msg.run?.agentDraft, ...(msg.run?.result ? { result: msg.run.result } : {}), ...(msg.run?.appId ? { appId: msg.run.appId } : {}), feedbackDraft: msg.run?.feedbackDraft, ...(msg.run?.leave ? { leave: msg.run.leave } : {}), proposal: msg.run?.proposal, proposals: msg.run?.proposals, ...(outside ? { outside: true, ...(!outsideElse && chatsRead.size ? { outsideChats: [...chatsRead] } : {}) } : {}), ...(readPrivate && agent.kind === 'tuca' ? { readService: true as const } : {}), ...(replyTo ? { replyTo } : {}), ...(handedId ? { handed: handedId } : {}), ...(routineAskId ? { routineAsk: routineAskId } : {}), ...(continuesId ? { continues: continuesId } : {}), ...(blocked ? { blocked } : {}), job: jobId, ...spanOn }
     if (control.reason === 'stopped') {
       save({ text: kept(msg.text), run: { ...base, ...again, status: 'stopped', steps: closeThinking('error', L('core.runs.stopped')) } })
     } else if (control.reason === 'loop' || control.reason === 'errors' || control.reason === 'stall' || control.reason === 'sleeping') {
@@ -4618,7 +4645,7 @@ ${note}`,
           // It handed parts of it on and they haven't all come back: it isn't done. It gets the turn again
           // when they do, and the reply it ends with then is the request's end.
           if (mine && db.delegationsFrom(agent.id, conv.id, msg.threadId).some((x) => x.state === 'open')) return
-          if (mine) return this.settle(mine, 'done', msg)
+          if (mine) return this.settle(mine, msg.run?.blocked ? 'failed' : 'done', msg)
           // A reply that only handed work on isn't done: whoever asked hears when the work comes back. One
           // that only answered its team's question, saying nothing, has nothing for the person either.
           if (delegated.length || (answeredUp && !msg.text.trim())) return
@@ -4640,7 +4667,7 @@ ${note}`,
         const turn = this.jobReply(job, agent, msg, requester, ending, answers, handedOn)
         if (turn === 'stop') {
           const mine = this.handedIn(msg)
-          if (mine) this.settle(mine, 'done', msg)
+          if (mine) this.settle(mine, msg.run?.blocked ? 'failed' : 'done', msg)
         } else if (next.length) void this.handOff(conv, msg, agent, next, opts.depth, finished, job.id)
         else if (handedNow || delegated.length || answeredUp || opts.routine || turn === 'end') finished()
         else {
@@ -4995,7 +5022,7 @@ ${note}`,
       task += L('core.runs.requestWasNameSTellNameThe', { name: behalf.name, me })
     const handed = msg && this.requestWorkedOn(msg)
     if (agent && conv && !agent.archived && (!handed || handed.state === 'open')) {
-      void this.startReply(agent, conv, { depth: 1, task, work: msg?.run?.work, threadId: msg?.threadId, ...(behalf ? { for: behalf } : {}), ...(handed ? { handed: handed.id } : {}) }, { urgent: true })
+      void this.startReply(agent, conv, { depth: 1, task, work: msg?.run?.work, threadId: msg?.threadId, ...(msg ? { continues: msg.id } : {}), ...(behalf ? { for: behalf } : {}), ...(handed ? { handed: handed.id } : {}) }, { urgent: true })
     }
   }
 
@@ -5800,7 +5827,7 @@ ${note}`,
   }
 
   private closedDelegation(d: Delegation, state: 'done' | 'failed' | 'cancelled', last?: Message): Delegation {
-    return { ...d, state, endedAt: Date.now(), asking: undefined, askingTold: false, approval: undefined, parkedTold: false, result: last?.id }
+    return { ...d, state, endedAt: Date.now(), asking: undefined, askingTold: false, approval: undefined, parkedTold: false, result: last?.id, ...(state === 'failed' && last?.run?.blocked ? { blocked: last.run.blocked } : {}) }
   }
 
   // How a request ended: `last` is the reply it ended with (the answer, or the one that failed or was stopped).
@@ -5879,7 +5906,7 @@ ${note}`,
         if (d.state !== 'open') {
           if (d.told) return []
           const end = d.result ? db.message(d.result) : undefined
-          return [{ ...place(d), what: d.state, ...(d.state === 'failed' && end?.run?.error ? { why: end.run.error } : {}), ...((d.state === 'done' || d.state === 'failed') && end?.text.trim() ? { text: end.text } : {}) }]
+          return [{ ...place(d), what: d.state, ...(d.state === 'failed' && (end?.run?.error || d.blocked) ? { why: end?.run?.error || d.blocked } : {}), ...((d.state === 'done' || d.state === 'failed') && end?.text.trim() ? { text: end.text } : {}) }]
         }
         if (d.asking && !d.askingTold) {
           const q = db.message(d.asking)
@@ -5908,7 +5935,7 @@ ${note}`,
       const requester = behalf ?? requesterOf(db, conv, [], threadId)
       const me = requester.id === db.ownerId() ? undefined : requester.name
       this.followups.reserve(key)
-      this.enqueue(async () => this.execute(agent, conv, { depth: 1, threadId, task: returnTask(returned, open.map((d) => ({ ...place(d), parked: this.onApproval(d) })), me ?? (await this.deps.settings()).workspaceName, agent.kind === 'tuca'), reserved: true, ...(behalf ? { for: behalf } : {}), ...(jobId ? { job: jobId } : {}) }), true, agent)
+      this.enqueue(async () => this.execute(agent, conv, { depth: 1, threadId, task: returnTask(returned, open.map((d) => ({ ...place(d), parked: this.onApproval(d) })), me ?? (await this.deps.settings()).workspaceName, agent.kind === 'tuca'), reserved: true, continues: returned[0]!.d.originMessageId, ...(behalf ? { for: behalf } : {}), ...(jobId ? { job: jobId } : {}) }), true, agent)
     }
     if (this.followups.busy(key)) this.tells.set(key, go)
     else go()
@@ -5950,21 +5977,13 @@ ${note}`,
     return {}
   }
 
-  closeDelegation(id: string, state: 'done' | 'cancelled', person: Person): void {
-    const { db } = this.deps
-    const d = db.delegation(id)
+  // Whoever asked for a request (or an admin) gives up on it: whoever was on it stops, and so does what they
+  // had asked further down. How a request ends otherwise is the doer's to say: its answer, or cant_do.
+  cancelRequest(id: string, person: Person): void {
+    const d = this.deps.db.delegation(id)
     if (!d || (d.requestedBy !== person.id && !isAdmin(person))) throw new UserError(L('core.runs.cannotCloseDelegation'))
     if (d.state !== 'open') return
-    if (state === 'cancelled') return this.cancelDelegation(d, person, L('core.runs.delegationCancelledByPerson'))
-    const last = this.lastOf(d)
-    if (this.delegationBusy(d, last) || last?.run?.status === 'working' || last?.run?.status === 'waiting_input'
-      || last?.run?.status === 'waiting_approval' || last?.run?.retryAt || d.asking
-      || this.delegationApproval(d, last)?.state === 'pending' || this.hasOpenParts(d)) {
-      throw new UserError(L('core.runs.delegationStillActive'))
-    }
-    const result = last?.run?.status === 'done' ? last : undefined
-    if (db.conversation(d.conversationId)) this.post(d.conversationId, workThread(d), L('core.runs.delegationAccepted', { name: person.name }))
-    this.settle(d, 'done', result)
+    this.cancelDelegation(d, person, L('core.runs.delegationCancelledByPerson'))
   }
 
   private delegationBusy(d: Delegation, last?: Message): boolean {
@@ -6087,7 +6106,7 @@ ${note}`,
       // ends with the last reply that did, and whoever asked hears of it.
       const ended = this.endedWell(d, now)
       if (ended) {
-        this.settle(d, 'done', ended)
+        this.settle(d, ended.run?.blocked ? 'failed' : 'done', ended)
         continue
       }
       if (last.author.kind !== 'agent' || !last.run || !SHORT.includes(last.run.status) || this.controllers.has(last.id)) continue

@@ -3188,7 +3188,7 @@ const api: Handlers = {
   },
 
   stopRun: ({ messageId }, ctx) => (reachMessage(ctx, messageId), runner.stop(messageId)),
-  closeDelegation: ({ id, state }, ctx) => runner.closeDelegation(id, state, ctx.person),
+  cancelRequest: ({ id }, ctx) => runner.cancelRequest(id, ctx.person),
 
   // A prompt waiting in the queue (the work drawer): Start sends it now, cap or no cap; the order is
   // the one a person made by dragging the rows. Anyone who may write in the conversation may do both.

@@ -935,6 +935,8 @@ const COLUMNS: [string, string, string][] = [
   ['conversations', 'team_up', 'TEXT'],
   // The doer and the silent witnesses of a request (src/shared/types.ts).
   ['delegations', 'participants', 'TEXT'],
+  // Why the one asked couldn't do a request (Delegation.blocked).
+  ['delegations', 'blocked', 'TEXT'],
   // What the agent checked before asking, and where it got that from (JSON), shown on the approval (src/core/result-card.ts).
   ['approvals', 'checked', 'TEXT'],
   ['approvals', 'sources', 'TEXT'],
@@ -3760,6 +3762,7 @@ export class Db {
       rootId: str(r['root_id']),
       ...(r['thread_id'] ? { threadId: str(r['thread_id']) } : {}),
       originConversationId: str(r['origin_conversation_id']),
+      ...(r['blocked'] ? { blocked: str(r['blocked']) } : {}),
       ...(r['origin_thread_id'] ? { originThreadId: str(r['origin_thread_id']) } : {}),
       originMessageId: str(r['origin_message_id']),
       requestedBy: str(r['requested_by']),
@@ -3790,6 +3793,7 @@ export class Db {
          ON CONFLICT (id) DO UPDATE SET origin_conversation_id = excluded.origin_conversation_id, origin_thread_id = excluded.origin_thread_id, origin_message_id = excluded.origin_message_id, requested_by = excluded.requested_by, text = excluded.text, done = excluded.done, due_at = excluded.due_at, state = excluded.state, asking = excluded.asking, asking_told = excluded.asking_told, parked_told = excluded.parked_told, nudges = excluded.nudges, result = excluded.result, told = excluded.told, late_told = excluded.late_told, approval = excluded.approval, participants = excluded.participants, private = excluded.private, created_at = excluded.created_at, ended_at = excluded.ended_at`
       )
       .run(d.id, d.from, d.to, d.conversationId, d.rootId, d.threadId ?? null, d.originConversationId, d.originThreadId ?? null, d.originMessageId, d.requestedBy, d.text, d.done ?? null, d.dueAt ?? null, d.state, d.asking ?? null, d.asking && d.askingTold ? 1 : 0, d.parkedTold ? 1 : 0, d.nudges ?? 0, d.result ?? null, d.told ? 1 : 0, d.lateTold ? 1 : 0, d.approval ?? null, d.participants ? JSON.stringify(d.participants) : null, d.private ? 1 : 0, d.createdAt, d.endedAt ?? null)
+    this.db.prepare('UPDATE delegations SET blocked = ? WHERE id = ?').run(d.blocked?.trim() || null, d.id)
   }
 
   delegation(id: string): Delegation | undefined {

@@ -72,7 +72,7 @@ export interface Api {
   sendMessage(p: { conversationId: string; text: string; images?: ImageUpload[]; files?: FileUpload[]; threadId?: string; mode?: 'steer'; steerTo?: string; reply?: ReplyTarget }): void // threadId: a reply in the thread that message started; mode 'steer': from a running reply's own pill, for that reply (steerTo), not a prompt; reply: to that message, or to the excerpt of it I selected
   typing(p: { conversationId: string; threadId?: string; opened?: boolean }): void // the person is writing there (or just opened it): what will answer gets ready
   stopRun(p: { messageId: string }): void
-  closeDelegation(p: { id: string; state: 'done' | 'cancelled' }): void
+  cancelRequest(p: { id: string }): void // whoever asked for a request (or an admin) stops it, and what it set off
   startQueued(p: { messageId: string }): void // a prompt waiting in the queue starts now, cap or no cap (the Start on its row in the work drawer)
   reorderQueued(p: { conversationId: string; ids: string[] }): void // the order the queue runs in, as a person put it in the work drawer
   dropQueued(p: { messageId: string }): void // a prompt waiting in the queue is taken back: its row leaves the drawer and its message leaves the conversation

@@ -1491,7 +1491,9 @@ function DelegationTag({ d }: { d: Delegation }): ReactNode {
           ? L('ui.conversation.doneInTheDm')
           : d.state === 'cancelled'
             ? L('ui.conversation.cancelled')
-            : L('ui.conversation.didNotFinish')
+            : d.blocked
+              ? `${L('ui.conversation.couldntDoIt')} · ${d.blocked}`
+              : L('ui.conversation.didNotFinish')
     const tone = d.state === 'open' ? 'is-live' : d.state === 'done' ? 'is-done' : d.state === 'cancelled' ? 'is-muted' : 'is-warn'
     const inner = (
       <>
@@ -2641,7 +2643,9 @@ function PrivateHandoff({ at }: { at: DelegationRef }): ReactNode {
         ? { tone: 'is-done', text: L('ui.conversation.doneInTheDm') }
         : d.state === 'cancelled'
           ? { tone: '', text: L('ui.conversation.cancelled') }
-          : { tone: 'is-warn', text: L('ui.conversation.didNotFinish') }
+          : d.blocked
+            ? { tone: 'is-bad', text: `${L('ui.conversation.couldntDoIt')} · ${d.blocked}` }
+            : { tone: 'is-warn', text: L('ui.conversation.didNotFinish') }
   return (
     <div className="memory-chip delegation-chip delegation-chip--private">
       <Icon name="lock" size={13} />
@@ -2701,7 +2705,9 @@ function HandedChip({ at, asked, from }: { at: DelegationRef; asked?: boolean; f
         ? { tone: 'is-done', text: d.endedAt ? L('ui.conversation.doneInRoughly', { roughly: roughly(Math.max(1000, d.endedAt - d.createdAt)) }) : L('ui.conversation.done') }
         : d.state === 'cancelled'
           ? { tone: '', text: L('ui.conversation.cancelled') }
-          : { tone: 'is-warn', text: L('ui.conversation.didNotFinish') }
+          : d.blocked
+            ? { tone: 'is-bad', text: `${L('ui.conversation.couldntDoIt')} · ${d.blocked}` }
+            : { tone: 'is-warn', text: L('ui.conversation.didNotFinish') }
   const answer = d && d.state !== 'open' && d.originThreadId ? d.originThreadId : undefined
   const pill = (
     <div className="memory-chip delegation-chip">

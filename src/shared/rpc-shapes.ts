@@ -18,7 +18,7 @@ export const SHAPES: Record<Method, Record<string, string>> = {
   threadMessages: { rootId: 's' },
   runSteps: { ids: 'S' },
   stopRun: { messageId: 's' },
-  closeDelegation: { id: 's', state: '[done,cancelled]' },
+  cancelRequest: { id: 's' },
   startQueued: { messageId: 's' },
   reorderQueued: { conversationId: 's', ids: 'S' },
   dropQueued: { messageId: 's' },

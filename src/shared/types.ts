@@ -362,6 +362,10 @@ export interface Run {
   depth?: number // 1 when a human message triggered it, +1 for each agent-to-agent hop
   replyTo?: string // the message (a person's) it answers, when one did
   handed?: string // the request (Delegation) this reply works on: what it ends with goes back to whoever asked
+  // On handed work: why it couldn't do what was asked, in its own words (cant_do). The request goes back as not done.
+  blocked?: string
+  // The reply this one goes on from: woken by an approval it asked for, or by work it handed on coming back.
+  continues?: string
   answeredBy?: string // who answered its question (another person than the one asked, maybe)
   question?: string // asked with ask_user, as plain text (every decision, numbered); answered by the next human message here
   questions?: Decision[] // the same decisions, structured (one to four, with options): read them with questionsOf
@@ -468,6 +472,7 @@ export interface Delegation {
   // The agent going on, by itself, in its DM with whoever asked (continue_in_dm), for what needs that person's own
   // account: nothing it writes there goes back to where it was asked, only a fixed line that it ended.
   private?: true
+  blocked?: string // why the one asked couldn't do it (cant_do): it ended without what was asked
   createdAt: number
   endedAt?: number
 }
@@ -1894,6 +1899,8 @@ export interface ExecutionRow {
   tools: number
   routine?: true // a routine's run: what the team did alone (Leve counts it apart)
   noWork?: true // it stopped to ask (an ok, a question) or had nothing new: Leve doesn't count it as work done
+  askedBy?: string // work another agent handed it: that agent's id
+  blocked?: string // it said it couldn't do that work, and why (cant_do)
 }
 
 // A step as Execuções shows it: what ran, how long and how it ended, without what the agent said or got back.
