@@ -952,6 +952,8 @@ const COLUMNS: [string, string, string][] = [
   ['conversations', 'kept_at', 'INTEGER'],
   // The kinds of action an agent leaves to whoever asked to approve (JSON; src/shared/actions.ts REQUESTER_KINDS).
   ['agents', 'ask_requester', 'TEXT'],
+  // The connectors whose every change waits for an approval for this agent (JSON ids; Agent.askFirst).
+  ['agents', 'ask_first', 'TEXT'],
   // Whose a connector's account is: 'team' (one, as always) or 'person' (each person connects their own).
   ['connectors', 'scope', "TEXT NOT NULL DEFAULT 'team'"],
   // The person whose own account an approval's call runs on: theirs alone to see and decide.
@@ -1117,7 +1119,7 @@ export class Db {
           UPDATE conversations SET summary = NULL, summary_until = NULL, summary_at = NULL, title = NULL;
           DELETE FROM settings WHERE key IN ('quota', 'codexQuota', 'opencodeQuota', 'accountQuotas', 'telegram', 'accounts');
           UPDATE agents SET account = NULL, fallback_account = NULL, more_reserves = ${RESERVES_NO_ACCOUNT};
-          DELETE FROM secrets WHERE key LIKE 'telegram:%' OR key = 'github:proxy-key' OR key LIKE '%:oauth_verifier';
+          DELETE FROM secrets WHERE key LIKE 'telegram:%' OR key LIKE 'whatsapp:%' OR key = 'github:proxy-key' OR key LIKE '%:oauth_verifier';
           DELETE FROM connector_accounts WHERE person_id <> (SELECT id FROM people WHERE role = 'owner');
           DELETE FROM browser_sites;
           DELETE FROM secrets WHERE key LIKE 'connector:%:person:%' AND key NOT LIKE 'connector:%:person:' || (SELECT id FROM people WHERE role = 'owner') || ':%';
@@ -1420,6 +1422,7 @@ export class Db {
       ...(r['avatar'] && AVATAR_FINISHES.includes(str(r['avatar_finish']) as AvatarFinish) ? { avatarFinish: str(r['avatar_finish']) as AvatarFinish } : {}),
       ...(r['wiki'] === 'none' || r['wiki'] === 'read' || r['wiki'] === 'read_write' ? { wiki: r['wiki'] } : {}),
       autoApprove: (JSON.parse(str(r['auto_approve']) || '[]') as string[]).map(toolKey),
+      ...(r['ask_first'] && (JSON.parse(str(r['ask_first'])) as string[]).length ? { askFirst: JSON.parse(str(r['ask_first'])) as string[] } : {}),
       ...(r['ask_requester'] && cleanAskRequester(JSON.parse(str(r['ask_requester']))).length ? { askRequester: cleanAskRequester(JSON.parse(str(r['ask_requester']))) } : {}),
       ...(str(r['action_rules']) && str(r['action_rules']) !== '{}' ? { actionRules: cleanRules(JSON.parse(str(r['action_rules']))) } : {}),
       ...(isAutonomy(r['autonomy']) ? { autonomy: r['autonomy'] } : {}),
@@ -1473,6 +1476,7 @@ export class Db {
       .run(a.id, a.name, a.handle, a.role, a.color, a.instructions, a.modelId, a.fallbackModelId || null, a.fallbackAccountId || null, a.accountId || null, a.effort, safeLimit(a.limit), routineCap(a.maxRoutines), JSON.stringify(a.grants), a.memory ?? 'auto', a.computer ? 1 : 0, a.computerKind === 'mac' ? 'mac' : 'linux', a.web === false ? 0 : 1, a.browser ? 1 : 0, JSON.stringify(a.apps ?? []), JSON.stringify(a.autoApprove ?? []), JSON.stringify(cleanRules(a.actionRules)), isAutonomy(a.autonomy) ? a.autonomy : null, a.outsideGuard === undefined ? null : a.outsideGuard ? 1 : 0, cleanRetentionDays(a.retentionDays) ?? null, a.archived ? 1 : 0, a.kind ?? null, a.customColor ?? null, a.picture ?? null, a.avatar ? JSON.stringify(a.avatar) : null, a.wiki === 'none' || a.wiki === 'read' || a.wiki === 'read_write' ? a.wiki : null, Date.now())
     // An agent made without one belongs to the Tucano's owner; a save that doesn't say keeps it.
     this.db.prepare('UPDATE agents SET owner = COALESCE(?, owner, (SELECT id FROM people WHERE role = ?)) WHERE id = ?').run(a.owner ?? null, 'owner', a.id)
+    this.db.prepare('UPDATE agents SET ask_first = ? WHERE id = ?').run(a.askFirst?.length ? JSON.stringify([...new Set(a.askFirst)]) : null, a.id)
     this.db.prepare('UPDATE agents SET ask_requester = ? WHERE id = ?').run(cleanAskRequester(a.askRequester).length ? JSON.stringify(cleanAskRequester(a.askRequester)) : null, a.id)
     this.db.prepare('UPDATE agents SET reports_to = ?, sector_name = ?, sector_does = ?, entry = ?, proactive = ?, one_at_a_time = ?, avatar_finish = ?, more_reserves = ? WHERE id = ?').run(a.reportsTo || null, a.sectorName || null, a.sectorDoes || null, a.entry ? 1 : null, a.proactive === false ? 0 : null, a.oneAtATime ? 1 : null, a.avatar && a.avatarFinish && AVATAR_FINISHES.includes(a.avatarFinish) ? a.avatarFinish : null, a.fallbackModelId && a.moreReserves?.length ? JSON.stringify(cleanReserves(a.moreReserves)) : null, a.id)
   }
@@ -1536,7 +1540,8 @@ export class Db {
       summaryUntil: r['summary_until'] ? Number(r['summary_until']) : undefined,
       summaryAt: r['summary_at'] ? Number(r['summary_at']) : undefined,
       ...(r['wiki_capture'] === 0 ? { wikiCapture: false } : {}),
-      ...(r['threads'] === 1 ? { threads: true } : {}),
+      // A DM is a chat: its answers come right below, whatever it was set to before (its old threads stay).
+      ...(r['threads'] === 1 && str(r['kind']) === 'channel' ? { threads: true } : {}),
       ...(r['owner'] ? { owner: str(r['owner']) } : {}),
       ...(r['created_by'] ? { createdBy: str(r['created_by']) } : {}),
       ...(r['proactive'] === 0 ? { proactive: false } : {}),
@@ -1911,8 +1916,9 @@ export class Db {
     if (phase !== 'message' && !['working', 'done', 'failed', 'limit_reached', 'waiting_input', 'waiting_approval'].includes(phase)) return false
     // Work one agent asked of another, where it is done: the request and what is said in its thread are
     // between the two, so nobody's count goes up: a question there is for whoever asked, who brings it to
-    // the person where they talk. An approval is a person's to give, so that one still counts.
-    if (phase !== 'waiting_approval' && this.inRequest(message)) return false
+    // the person where they talk. An approval it waits on is shown where it was asked, and in Aprovações:
+    // a mark on the doer too would be one more red dot for the same yes.
+    if (this.inRequest(message)) return false
     return this.tx(() => {
       const r = this.db.prepare('INSERT OR IGNORE INTO message_notifications (message_id, phase) VALUES (?, ?)').run(message.id, phase)
       if (Number(r.changes) === 0) return false

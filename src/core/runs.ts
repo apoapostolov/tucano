@@ -73,6 +73,8 @@ import { carriedText, inheritedAudience, pickCarried, reusable, teamUpName, team
 import { passes } from '../shared/errors'
 import { APP_GUIDE, CREATE_APP, EDIT_APP_DATA, editMiniAppData, makeMiniApp, MINI_APP_GUIDE, MINI_APP_TOOL_NAMES, READ_APP, readMiniApp, UPDATE_APP } from './mini-apps'
 
+// How long the use an access was approved for may still go without its own card (Runner.passOnce).
+const PASS_ONCE_MS = 10 * 60_000
 const refOf = (d: Delegation): DelegationRef => ({ id: d.id, to: d.to, conversationId: d.conversationId, rootId: d.rootId, ...(d.threadId ? { threadId: d.threadId } : {}), ...(d.private ? { private: true as const, person: d.requestedBy } : {}) })
 // The thread a request is worked in: its own, or the one it was asked inside.
 const workThread = (d: Pick<Delegation, 'rootId' | 'threadId'>): string => d.threadId ?? d.rootId
@@ -575,6 +577,9 @@ export class Runner {
   private routing = 0
   private spent = new Spent() // logins that ran out lately, by harness: see shared/primary-login
   private controllers = new Map<string, Control>()
+  // "agentId:connectorId" → until when its next change goes without a card: the use an access "asking
+  // before each use" was approved for (decide), so that yes isn't followed by a second card for the same thing.
+  private passOnce = new Map<string, number>()
   private held = new Map<string, Promise<void>>() // by agent: its replies on an engine that keeps the MCP connection
   private paused = false // "Pausar tudo": nobody starts working until it's off
   private idleWaiters: (() => void)[] = []
@@ -4017,6 +4022,13 @@ ${note}`,
           const level = args['level'] === 'read_write' ? 'read_write' : 'read'
           if (!c) return textResult(L('core.runs.thatConnectorDoesntExist'), true)
           if (questions || approval) return textResult(L('core.runs.thereIsAlreadyARequestWaiting'), true)
+          // An access that would give nothing is never asked for: a reading on a connector whose every tool
+          // changes things (PostHog's one `exec`) would be approved and leave the agent with no tool at all.
+          const usable = (at: 'read' | 'read_write'): string[] => db.tools(c.id).filter((t) => allowed(t, at, forReaders(c.url, t.name))).map((t) => t.name)
+          if (!usable(level).length) {
+            const all = usable('read_write')
+            return textResult(level === 'read' && all.length ? L('core.runs.readingGivesNothingOnName', { name: c.name, tools: all.slice(0, 5).join(', ') }) : L('core.runs.nameHasNoToolOnNow', { name: c.name }), true)
+          }
           const why = typeof args['reason'] === 'string' ? args['reason'].trim() : ''
           approval = {
             id: randomUUID(),
@@ -4027,7 +4039,8 @@ ${note}`,
             connectorId: c.id,
             connectorName: c.name,
             tool: ACCESS_REQUEST,
-            args: { level },
+            // Nothing in it only reads: the card says reading and changing come together there.
+            args: { level, ...(level === 'read_write' && !usable('read').length ? { noReadOnly: true } : {}) },
             why,
             highRisk: false,
             state: 'pending',
@@ -4095,13 +4108,21 @@ ${note}`,
         const kinds: ActionKind[] = risky ? [risky] : inner ? inner.flatMap((a) => (a.kind === 'tool' ? toolActions(a.slug) : [])) : nodeShell ? shellActions(String(callArgs['command'] ?? '')) : kindsOf({ cls, name: current.name })
         const unplaced = perCall && cls === 'sensitive' && !runnerRules(hit.connector.id, current.name, callArgs)
         // How far it goes on its own, read now: the rules may have changed since the turn started.
-        const judgedNow = risky
+        let judgedNow = risky
           ? verdict({ cls: 'write', kinds, p: await policyNow(), highRisk: current.highRisk || readerLink, outside, askByDefault: true })
           : nodeShell
             ? verdict({ cls: shellCls(kinds), kinds, p: await policyNow(), highRisk: current.highRisk || readerLink, alwaysAllowed: always && shellClass(kinds) === 'write', outside })
             : // A sensitive action on someone's own account asks them at every level, as a high-risk tool does.
               verdict({ cls, kinds, p: await policyNow(), highRisk: current.highRisk || unplaced || readerLink || (!!hit.account && cls === 'sensitive'), alwaysAllowed: always, outside })
         if (judgedNow.off) return textResult(L('core.runs.iDidntRunItKindsIsTurned', { kinds: judgedNow.kinds.map((k) => kindLabel(k).toLowerCase()).join(', ') }), true)
+        // A connector given "asking before each use": every change waits for a yes, whatever the class and the
+        // level say, but one allowed for good from a card, and the use its access was just approved for.
+        const askKey = `${agent.id}:${hit.connector.id}`
+        if (judgedNow.run && cls !== 'read' && !always && db.agent(agent.id)?.askFirst?.includes(hit.connector.id)) {
+          const pass = this.passOnce.get(askKey)
+          if (pass && pass > Date.now()) this.passOnce.delete(askKey)
+          else judgedNow = { run: false, why: 'rule', kinds: judgedNow.kinds }
+        }
         if (!judgedNow.run) {
           if (question || approval) return textResult(L('core.runs.thereIsAlreadyARequestWaiting'), true)
           approval = {
@@ -4719,7 +4740,7 @@ ${note}`,
   // checking the grant again); either way the agent gets a new turn with the outcome.
   // `always` ("Sempre permitir"): from now on this agent uses that tool without asking; never a high-risk one.
   // `by`: the person deciding (the owner when left out: the phone); the agent hears it in their name.
-  async decide(id: string, decision: 'approved' | 'refused' | 'expired', reason?: string, always?: boolean, by?: string): Promise<void> {
+  async decide(id: string, decision: 'approved' | 'refused' | 'expired', reason?: string, always?: boolean, by?: string, askEach?: boolean): Promise<void> {
     const { db } = this.deps
     const ap = db.approval(id)
     const decider = decision === 'expired' ? undefined : (by ?? db.ownerId())
@@ -4737,13 +4758,13 @@ ${note}`,
     if (!ap || ap.state !== 'pending' || !db.decideApproval(id, decision, reason, decider)) return
     this.decidingApprovals.add(id)
     try {
-      await this.finishApproval(ap, decision, reason, always, decider)
+      await this.finishApproval(ap, decision, reason, always, decider, askEach)
     } finally {
       this.decidingApprovals.delete(id)
     }
   }
 
-  private async finishApproval(ap: Approval, decision: 'approved' | 'refused' | 'expired', reason: string | undefined, always: boolean | undefined, decider: string | undefined): Promise<void> {
+  private async finishApproval(ap: Approval, decision: 'approved' | 'refused' | 'expired', reason: string | undefined, always: boolean | undefined, decider: string | undefined, askEach?: boolean): Promise<void> {
     const { db, emit } = this.deps
     const { id } = ap
     // Everyone who sees the card learns it's decided (and by whom) now, not after the call it allowed.
@@ -4944,11 +4965,16 @@ ${note}`,
       const label = level === 'read' ? L('core.runs.read') : L('core.runs.readAndWrite')
       if (decision === 'approved' && agent) {
         const fresh = db.agent(agent.id)!
-        db.saveAgent({ ...fresh, grants: { ...fresh.grants, [ap.connectorId]: level } })
+        // "Asking before each use": the level asked for, and every change on that connector waits for a yes. The
+        // use it asked for is the one just approved: its first change in the next few minutes goes without a card.
+        const asks = level === 'read_write' && !!askEach
+        const askFirst = asks ? [...new Set([...(fresh.askFirst ?? []), ap.connectorId])] : (fresh.askFirst ?? []).filter((x) => x !== ap.connectorId)
+        db.saveAgent({ ...fresh, grants: { ...fresh.grants, [ap.connectorId]: level }, ...(askFirst.length ? { askFirst } : { askFirst: [] }) })
+        if (asks) this.passOnce.set(`${agent.id}:${ap.connectorId}`, Date.now() + PASS_ONCE_MS)
         emit({ type: 'agent', agent: db.agent(agent.id)! })
         ok = true
-        outcome = L('core.runs.accessGrantedLabel', { label })
-        task = L('core.runs.meGrantedYouAccessToConnectorname', { me, connectorName: ap.connectorName, label })
+        outcome = asks ? L('core.runs.accessGrantedAskingEachUse') : L('core.runs.accessGrantedLabel', { label })
+        task = L('core.runs.meGrantedYouAccessToConnectorname', { me, connectorName: ap.connectorName, label }) + (asks ? L('core.runs.eachChangeAsksFirstThisOneGoes') : '')
       } else {
         outcome = decision === 'refused' ? L('core.runs.accessNotGranted') : expired
         task = L('core.runs.meDidntAnswerTheRequestFor5', { me, decision, connectorName: ap.connectorName, hasReason: (decision === 'refused') ? (!!reason) : undefined, reason })

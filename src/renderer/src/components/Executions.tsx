@@ -165,9 +165,16 @@ export function Executions({ filter, refresh }: { filter?: { agentId?: string; d
   }, [])
 
   // Brought here by a link: straight to the list.
+  // Once its rows are in, so the page above (still laying out its charts) doesn't push it back down.
+  const arrived = useRef(false)
   useEffect(() => {
     if (filter) toExecutions()
   }, [filter])
+  useEffect(() => {
+    if (!filter || !page || arrived.current) return
+    arrived.current = true
+    setTimeout(toExecutions, 0)
+  }, [filter, page])
 
   useEffect(() => {
     paged.current = false

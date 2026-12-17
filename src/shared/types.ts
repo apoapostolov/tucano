@@ -112,6 +112,7 @@ export interface Agent {
   apps?: AgentApp[] // the person's own apps it may use (Notes, Mail…), each to read or to read and change
   askRequester?: ActionKind[] // kinds of action whose ok the person who asked gives themselves; the rest (and paying, always) waits for whoever looks after the agent
   autoApprove?: string[] // "connectorId:tool" sensitive tools approved for good ("sempre permitir"), never high-risk ones
+  askFirst?: string[] // connector ids whose every call that changes something waits for an approval, whatever its class: a connector with no read-only tool given "asking before each use"
   actionRules?: ActionRules // what it does about a commit, a push, a PR…: over settings.actionRules, kind by kind; unset kinds follow them
   autonomy?: Autonomy // how far it goes on its own (src/shared/actions.ts); unset: Settings' level
   outsideGuard?: boolean // false: what goes out (a send, a post, a payment) runs on its rules even after reading something from outside; unset: Settings'
@@ -1315,6 +1316,7 @@ export interface Connector {
   people?: string[]
   status: ConnectorStatus
   error?: string
+  setupRequired?: boolean // The service needs a settings change before reconnecting.
   errorDetail?: string // the raw error and its causes (a certificate's code, the DNS's), under "Ver detalhes"
   tools: ConnectorTool[]
 }
@@ -1815,9 +1817,11 @@ export interface SkillAssignment {
   on: boolean
 }
 
-// A skill only this agent follows: taking it off would leave the list empty, which means everyone. The
-// agent page doesn't let it be unticked (the last one keeps it in the library); archiving it is the way out.
-export const lastFollower = (k: { agents: string[] }, agentId: string): boolean => k.agents.length === 1 && k.agents[0] === agentId
+// A skill this agent can't be taken off: what would be left is an empty list, which means everyone. That's
+// the last one who follows it, and also a skill for all when this agent is the whole team. The agent page
+// and the Tuca's card both ask this, so they refuse the same cases; archiving the skill is the way out.
+export const lastFollower = (k: { agents: string[] }, agentId: string, everyone: string[]): boolean =>
+  (k.agents.length === 0 || k.agents.includes(agentId)) && skillAgentsFor(k, agentId, false, everyone).length === 0
 export const lastFollowerError = (agent: string, skill: string): string =>
   L('shared.types.onlyAgentFollowsTheSkill', { agent, skill })
 

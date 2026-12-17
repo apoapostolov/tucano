@@ -50,8 +50,9 @@ describe('a long reply’s steps', () => {
     const html = renderToStaticMarkup(<RunSteps message={reply(8)} />)
     expect(html.match(/<li class="step /g)?.length).toBe(5)
     expect(html).toContain('3 passos mais antigos fora da lista') // the window's own line, in the app's language
-    // The line above the list still names every step the reply took, not the five on screen.
-    expect(renderToStaticMarkup(<RunSteps message={reply(8, 'done')} />)).toContain('8 passos')
+    // The line above the list still reads from every step the reply took, not the five on screen:
+    // the three hidden oldest steps are still named in its summary.
+    expect(renderToStaticMarkup(<RunSteps message={reply(8, 'done')} />)).toContain('passo 1 · passo 2 · passo 3')
   })
 
   it('clamp the number to what the window can hold', () => {
