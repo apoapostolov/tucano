@@ -23028,16 +23028,16 @@ input.onb-card__name:focus, input.onb-card__role:focus { border-color: var(--acc
 .conversation .steps__live.is-blocked .steps__now {
   color: var(--text-2);
 }
-/* Steer and Stop: their room kept, faded in under the pointer or the keyboard, so nothing moves. */
-.conversation :is(.steps__steer-pill, .steps__stop) {
+/* Steer and Stop: their room kept, faded in under the pointer or the keyboard, so nothing moves.
+   Only in a message: the work drawer's own Steer and Follow pills stay visible in their rows. */
+.conversation .msg :is(.steps__steer-pill, .steps__stop) {
   display: inline-flex;
   opacity: 0;
   visibility: hidden;
   transition: opacity 120ms var(--ease-out), visibility 120ms;
 }
 .conversation .msg:hover :is(.steps__steer-pill, .steps__stop),
-.conversation .steps__live:focus-within :is(.steps__steer-pill, .steps__stop),
-.conversation .steps__steer-pill[aria-expanded='true'] {
+.conversation .msg .steps__steer-pill[aria-expanded='true'] {
   opacity: 1;
   visibility: visible;
 }
@@ -23083,8 +23083,9 @@ input.onb-card__name:focus, input.onb-card__role:focus { border-color: var(--acc
     animation: none;
   }
 }
-/* The strip over the field is the field's own top: full width, one border with it, no tab. */
-.composer-wrap :is(.ask-strip, .approval-reminder, .team-work) {
+/* The strip over the field is the field's own top: full width, one border with it, no tab.
+   The fork's work drawer is one of these strips too. */
+.composer-wrap :is(.ask-strip, .approval-reminder, .team-work, .work-drawer) {
   margin: 0;
   padding: 8px 16px;
   border: 1px solid var(--border);
@@ -23092,7 +23093,7 @@ input.onb-card__name:focus, input.onb-card__role:focus { border-color: var(--acc
   border-radius: 20px 20px 0 0;
   background: var(--panel);
 }
-.composer-wrap:has(> :is(.ask-strip, .approval-reminder, .team-work)) .composer {
+.composer-wrap:has(> :is(.ask-strip, .approval-reminder, .team-work, .work-drawer)) .composer {
   border-top-left-radius: 0;
   border-top-right-radius: 0;
   border-top-color: color-mix(in srgb, var(--border) 60%, transparent);
