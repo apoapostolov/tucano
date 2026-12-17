@@ -98,7 +98,7 @@ describe('what waits on me', () => {
     expect(html).toContain('Paginar')
     // The app's own asking card, inside the notice: its option rows, its free answer and its skip.
     expect(html).toContain('ask-option')
-    expect(html).toContain('Something else')
+    expect(html).toContain('Another answer…')
     expect(html).toContain('Skip')
     expect(html).toContain('Waiting for you')
   })

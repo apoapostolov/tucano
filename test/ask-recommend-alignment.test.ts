@@ -15,7 +15,7 @@ const FOOT = `
       <div class="ask__title">Check before sending</div>
       <div class="ask__foot">
         <div class="ask__recommend ask__recommend--foot">
-          <button class="btn btn--sm">Go with the recommendation</button>
+          <button class="btn btn--sm">Use the recommended one</button>
         </div>
         <span class="ask__hint">Click an answer to change it</span>
         <button class="btn btn--primary btn--sm">Send</button>
@@ -29,7 +29,7 @@ it('keeps one recommendation action in the review footer', () => {
   expect(review).toContain('ask__recommend--foot')
   expect(review).toContain('{recommend}')
   expect(source.split('ui.decisions.goWithTheRecommendation').length - 1).toBe(1)
-  expect(en['ui.decisions.goWithTheRecommendation']).toBe('Go with the recommendation')
+  expect(en['ui.decisions.goWithTheRecommendation']).toBe('Use the recommended one')
   expect(review).not.toContain('ask__recommend--inline')
   expect(review).not.toContain('type="checkbox"')
 })
