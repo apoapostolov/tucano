@@ -33,9 +33,9 @@ let root: Root
 const render = async (node: React.ReactNode): Promise<void> => {
   await act(async () => root.render(node))
 }
-const sidebar = async (hidden: string[] = []): Promise<void> => {
+const sidebar = async (hidden: string[] = [], extra: Partial<State['settings']> = {}): Promise<void> => {
   const base = realGetState()
-  fake = { ...base, ready: true, people: [], you: 'ana', settings: { ...base.settings, sidebarHidden: hidden } } as State
+  fake = { ...base, ready: true, people: [], you: 'ana', settings: { ...base.settings, sidebarHidden: hidden, ...extra } } as State
   await render(<Sidebar />)
 }
 const click = async (el: Element): Promise<void> => act(async () => { el.dispatchEvent(new window.Event('click', { bubbles: true })) })
@@ -103,5 +103,57 @@ describe('a section taken out of the sidebar', () => {
     await render(<Sidebar />)
     expect([...document.querySelectorAll('.top-row')].some((row) => row.className.includes('is-back'))).toBe(true)
     expect(document.querySelector('.tucked')).toBeNull()
+  })
+})
+
+describe('the hidden options dropdown setting', () => {
+  it('shows the hidden-items line by default, with the setting untouched', async () => {
+    await sidebar(['asks'])
+    expect(fake.settings.hiddenOptionsInDropdown).toBeUndefined()
+    expect(document.querySelector('.tucked')).not.toBeNull()
+    expect(document.querySelector('.tucked__toggle')?.textContent).toContain('1 hidden')
+  })
+
+  it('hides the line and the hidden options when off, and brings the line back when on again', async () => {
+    await sidebar(['asks'], { hiddenOptionsInDropdown: false })
+    expect(document.querySelector('.tucked')).toBeNull()
+    expect(text()).not.toContain('1 hidden')
+    expect([...document.querySelectorAll('.top-row')].some((row) => (row.textContent ?? '').includes('Asks'))).toBe(false)
+    await sidebar(['asks'], { hiddenOptionsInDropdown: true })
+    expect(document.querySelector('.tucked__toggle')?.textContent).toContain('1 hidden')
+  })
+
+  it('closes an open dropdown at once when the setting turns off', async () => {
+    await sidebar(['asks'])
+    await click(document.querySelector('.tucked__toggle')!)
+    expect(document.querySelectorAll('.tucked__item')).toHaveLength(1)
+    await sidebar(['asks'], { hiddenOptionsInDropdown: false })
+    expect(document.querySelector('.tucked')).toBeNull()
+    expect(document.querySelector('.tucked__item')).toBeNull()
+  })
+
+  it('still brings an item back by itself while something waits, even when the setting is off', async () => {
+    const base = realGetState()
+    fake = {
+      ...base,
+      ready: true,
+      people: [],
+      you: 'ana',
+      settings: { ...base.settings, sidebarHidden: ['approvals'], hiddenOptionsInDropdown: false },
+      approvals: [{ id: 'p1', state: 'pending' }]
+    } as unknown as State
+    await render(<Sidebar />)
+    expect([...document.querySelectorAll('.top-row')].some((row) => row.className.includes('is-back'))).toBe(true)
+    expect(document.querySelector('.tucked')).toBeNull()
+  })
+
+  it('still restores a hidden item from Appearance when the setting is off', async () => {
+    await sidebar(['asks'], { hiddenOptionsInDropdown: false })
+    await render(<><Sidebar /><SidebarParts /></>)
+    const item = [...document.querySelectorAll('.sidebar-parts [role="checkbox"]')].find((el) => (el.textContent ?? '').includes('Asks'))
+    expect(item, 'the hidden section is not in Appearance').toBeDefined()
+    expect(item!.getAttribute('aria-checked')).toBe('false')
+    await click(item!)
+    expect(updateSettings).toHaveBeenCalledWith({ sidebarHidden: [] })
   })
 })

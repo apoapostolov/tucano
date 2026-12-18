@@ -7856,6 +7856,8 @@
   "ui.pages.handleAlreadyExists": "@{handle} already exists.",
   "ui.pages.harnessModelAndThinkingLevel": "Harness, model and thinking level, just like the memory model.",
   "ui.pages.hatOnTucaAndTheAgentsLights": "A hat on Tuca and the agents, lights across the top of the conversation and a light snow now and then. It stays until January 6th, then goes away on its own.",
+  "ui.pages.hiddenOptionsInDropdown": "Hidden options available in a dropdown",
+  "ui.pages.hiddenOptionsInDropdownHint": "When off, hidden items stay out of the sidebar and no hidden-items line shows.",
   "ui.pages.hideEmptyApprovals": "Hide empty Approvals",
   "ui.pages.hideEmptyAsks": "Hide empty Asks",
   "ui.pages.hideEmptyForYou": "Hide empty For you",

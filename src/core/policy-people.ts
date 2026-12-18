@@ -14,7 +14,7 @@ export const ownerError = (): string => L('core.policyPeople.onlyTheTucanosOwner
 
 // What a person may change of the settings without being an admin: how the app looks to them.
 // Each person's own (kept on them, see People.settingsFor); the owner's are the settings themselves.
-export const PERSONAL_SETTINGS: readonly (keyof Settings)[] = ['theme', 'sounds', 'stepsOpen', 'steps', 'stepsLatest', 'showThinking', 'proceedButton', 'thinkingSize', 'replyShortcut', 'clock', 'notice', 'channelLayout', 'folded', 'hideEmptyAsks', 'hideEmptyApprovals', 'sidebarHidden', 'navOrder', 'agentOrder', 'sectorOrder', 'language', 'viewMode', 'seenVersion', 'onboarding', 'lastImageFolder', 'holidayDecor']
+export const PERSONAL_SETTINGS: readonly (keyof Settings)[] = ['theme', 'sounds', 'stepsOpen', 'steps', 'stepsLatest', 'showThinking', 'proceedButton', 'thinkingSize', 'replyShortcut', 'clock', 'notice', 'channelLayout', 'folded', 'hideEmptyAsks', 'hideEmptyApprovals', 'sidebarHidden', 'hiddenOptionsInDropdown', 'navOrder', 'agentOrder', 'sectorOrder', 'language', 'viewMode', 'seenVersion', 'onboarding', 'lastImageFolder', 'holidayDecor']
 export const isPersonalSetting = (k: string): boolean => (PERSONAL_SETTINGS as readonly string[]).includes(k)
 
 export type Action =

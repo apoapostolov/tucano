@@ -7856,6 +7856,8 @@
   "ui.pages.handleAlreadyExists": "@{handle} já existe.",
   "ui.pages.harnessModelAndThinkingLevel": "Harness, modelo e nível de pensamento, como o da memória.",
   "ui.pages.hatOnTucaAndTheAgentsLights": "Gorro no Tuca e nos agentes, luzinhas no alto da conversa e uma neve fininha de vez em quando. Fica até 6 de janeiro e depois sai sozinha.",
+  "ui.pages.hiddenOptionsInDropdown": "Opções ocultas disponíveis num menu suspenso",
+  "ui.pages.hiddenOptionsInDropdownHint": "Desligado, os itens ocultos ficam fora da barra e a linha de ocultos não aparece.",
   "ui.pages.hideEmptyApprovals": "Esconder Aprovações quando não há nenhuma",
   "ui.pages.hideEmptyAsks": "Esconder Perguntas quando não há nenhuma",
   "ui.pages.hideEmptyForYou": "Esconder Pra você quando não há nada",

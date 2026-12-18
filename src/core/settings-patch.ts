@@ -62,6 +62,7 @@ const RULES: Partial<Record<keyof Settings, { kind: Kind; max: number; nullable?
   hideEmptyAsks: { kind: 'boolean', max: 10, nullable: true },
   hideEmptyApprovals: { kind: 'boolean', max: 10, nullable: true },
   sidebarHidden: { kind: 'array', max: 20_000, nullable: true }, // the top items and the channels taken out (by id)
+  hiddenOptionsInDropdown: { kind: 'boolean', max: 10, nullable: true }, // unset or null: on
   navOrder: { kind: 'array', max: 500, nullable: true },
   agentOrder: { kind: 'array', max: 100_000, nullable: true },
   sectorOrder: { kind: 'array', max: 100_000, nullable: true },
