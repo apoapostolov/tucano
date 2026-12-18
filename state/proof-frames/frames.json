@@ -1,42 +1,288 @@
 {
-  "story": "delegation-request-row",
-  "script": "scripts/screens-delegation-request-row.mjs",
+  "story": "hidden-options-dropdown",
+  "script": "scripts/screens-hidden-options-dropdown.mjs",
   "lib": "scripts/screens/lib.mjs",
   "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
   "mode": "library",
   "tag": "after",
-  "size": "1440x900",
+  "size": "1440x900 + 420x900",
   "app": ".",
-  "out": "C:\\git-ext\\_wt\\tucano-delegation-upstream\\state\\proof-frames",
-  "head": "4e2519806c42ad2e51c69e93d4fe827de08dcdb5",
-  "dirty": false,
-  "at": "2026-12-16T23:16:03.885Z",
-  "data": null,
+  "out": "C:\\git-ext\\_wt\\tucano-hidden-dropdown\\state\\proof-frames",
+  "head": "19b84c5c1abc578fbf29ffa30aae82b118cd2e22",
+  "dirty": true,
+  "at": "2026-12-18T16:05:59.923Z",
+  "data": "C:\\Users\\theap\\AppData\\Local\\Temp\\tucano-hidden-dropdown-uxGbAb",
   "rows": [
     {
-      "story": "delegation-request-row",
-      "script": "scripts/screens-delegation-request-row.mjs",
+      "story": "hidden-options-dropdown",
+      "script": "scripts/screens-hidden-options-dropdown.mjs",
       "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
       "index": 0,
-      "frame": "01-request-row-with-cancel.png",
-      "selector": ".asked-here .delegation-row",
+      "frame": "01-appearance-on-1440x900.png",
+      "selector": ".key-row",
       "props": {
-        "opacity": "1",
-        "visibility": "visible",
-        "display": "flex",
-        "gap": "4px 10px",
-        "align-items": "center"
+        "checked": "true",
+        "tucked": true,
+        "tuckedItems": 0,
+        "rowIndex": 7,
+        "partsIndex": 8,
+        "scroll": {
+          "width": 1440,
+          "client": 1440
+        }
       },
-      "box": {
-        "x": 637,
-        "y": 226,
-        "w": 328,
-        "h": 23
-      },
+      "box": null,
       "data": {
-        "before": "1",
-        "after": "1",
-        "button": "Cancelar pedido"
+        "claim": "New switch directly above \"In the sidebar\", on by default",
+        "setting": "unset (on)",
+        "surface": "settings",
+        "width": "1440x900",
+        "env": "TUCANO_FAKE_ENGINES=1 TUCANO_SEED=1 TUCANO_LOCALE=en-US",
+        "url": "file:///C:/git-ext/_wt/tucano-hidden-dropdown/out/renderer/index.html",
+        "row": "Hidden options available in a dropdownWhen off, hidden items stay out of the sidebar and no hidden-items line shows.",
+        "tuckedText": "2 hidden",
+        "topRows": [
+          "Board",
+          "Knowledge",
+          "Operations",
+          "StoreNEW",
+          "Tucaroutes your requests"
+        ],
+        "bootUrl": "file:///C:/git-ext/_wt/tucano-hidden-dropdown/out/renderer/index.html"
+      },
+      "note": null
+    },
+    {
+      "story": "hidden-options-dropdown",
+      "script": "scripts/screens-hidden-options-dropdown.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 1,
+      "frame": "02-tucked-open-1440x900.png",
+      "selector": ".tucked",
+      "props": {
+        "checked": "true",
+        "tucked": true,
+        "tuckedItems": 2,
+        "rowIndex": 7,
+        "partsIndex": 8,
+        "scroll": {
+          "width": 1440,
+          "client": 1440
+        }
+      },
+      "box": null,
+      "data": {
+        "claim": "Hidden-items line opens to the two taken-out options",
+        "setting": "unset (on)",
+        "surface": "sidebar",
+        "width": "1440x900",
+        "env": "TUCANO_FAKE_ENGINES=1 TUCANO_SEED=1 TUCANO_LOCALE=en-US",
+        "url": "file:///C:/git-ext/_wt/tucano-hidden-dropdown/out/renderer/index.html",
+        "row": "Hidden options available in a dropdownWhen off, hidden items stay out of the sidebar and no hidden-items line shows.",
+        "tuckedText": "2 hiddenAsksput backApprovalsput back",
+        "topRows": [
+          "Board",
+          "Knowledge",
+          "Operations",
+          "StoreNEW",
+          "Tucaroutes your requests"
+        ],
+        "bootUrl": "file:///C:/git-ext/_wt/tucano-hidden-dropdown/out/renderer/index.html"
+      },
+      "note": null
+    },
+    {
+      "story": "hidden-options-dropdown",
+      "script": "scripts/screens-hidden-options-dropdown.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 2,
+      "frame": "03-appearance-off-1440x900.png",
+      "selector": ".key-row",
+      "props": {
+        "checked": "false",
+        "tucked": false,
+        "tuckedItems": 0,
+        "rowIndex": 7,
+        "partsIndex": 8,
+        "scroll": {
+          "width": 1440,
+          "client": 1440
+        }
+      },
+      "box": null,
+      "data": {
+        "claim": "Switch off, no \"N hidden\" line and no hidden options in the sidebar",
+        "setting": "false",
+        "surface": "settings + sidebar",
+        "width": "1440x900",
+        "env": "TUCANO_FAKE_ENGINES=1 TUCANO_SEED=1 TUCANO_LOCALE=en-US",
+        "url": "file:///C:/git-ext/_wt/tucano-hidden-dropdown/out/renderer/index.html",
+        "row": "Hidden options available in a dropdownWhen off, hidden items stay out of the sidebar and no hidden-items line shows.",
+        "tuckedText": "",
+        "topRows": [
+          "Board",
+          "Knowledge",
+          "Operations",
+          "StoreNEW",
+          "Tucaroutes your requests"
+        ],
+        "bootUrl": "file:///C:/git-ext/_wt/tucano-hidden-dropdown/out/renderer/index.html"
+      },
+      "note": null
+    },
+    {
+      "story": "hidden-options-dropdown",
+      "script": "scripts/screens-hidden-options-dropdown.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 3,
+      "frame": "01-appearance-on-420x900.png",
+      "selector": ".key-row",
+      "props": {
+        "checked": "true",
+        "tucked": true,
+        "tuckedItems": 0,
+        "rowIndex": 7,
+        "partsIndex": 8,
+        "scroll": {
+          "width": 420,
+          "client": 420
+        }
+      },
+      "box": null,
+      "data": {
+        "claim": "New switch directly above \"In the sidebar\", on by default",
+        "setting": "unset (on)",
+        "surface": "settings",
+        "width": "420x900",
+        "env": "TUCANO_FAKE_ENGINES=1 TUCANO_SEED=1 TUCANO_LOCALE=en-US",
+        "url": "file:///C:/git-ext/_wt/tucano-hidden-dropdown/out/renderer/index.html",
+        "row": "Hidden options available in a dropdownWhen off, hidden items stay out of the sidebar and no hidden-items line shows.",
+        "tuckedText": "2 hidden",
+        "topRows": [
+          "Board",
+          "Knowledge",
+          "Operations",
+          "StoreNEW",
+          "Tucaroutes your requests"
+        ],
+        "bootUrl": "file:///C:/git-ext/_wt/tucano-hidden-dropdown/out/renderer/index.html"
+      },
+      "note": null
+    },
+    {
+      "story": "hidden-options-dropdown",
+      "script": "scripts/screens-hidden-options-dropdown.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 4,
+      "frame": "02-tucked-open-420x900.png",
+      "selector": ".tucked",
+      "props": {
+        "checked": "true",
+        "tucked": true,
+        "tuckedItems": 2,
+        "rowIndex": 7,
+        "partsIndex": 8,
+        "scroll": {
+          "width": 420,
+          "client": 420
+        }
+      },
+      "box": null,
+      "data": {
+        "claim": "Hidden-items line opens to the two taken-out options",
+        "setting": "unset (on)",
+        "surface": "sidebar",
+        "width": "420x900",
+        "env": "TUCANO_FAKE_ENGINES=1 TUCANO_SEED=1 TUCANO_LOCALE=en-US",
+        "url": "file:///C:/git-ext/_wt/tucano-hidden-dropdown/out/renderer/index.html",
+        "row": "Hidden options available in a dropdownWhen off, hidden items stay out of the sidebar and no hidden-items line shows.",
+        "tuckedText": "2 hiddenAsksput backApprovalsput back",
+        "topRows": [
+          "Board",
+          "Knowledge",
+          "Operations",
+          "StoreNEW",
+          "Tucaroutes your requests"
+        ],
+        "bootUrl": "file:///C:/git-ext/_wt/tucano-hidden-dropdown/out/renderer/index.html"
+      },
+      "note": null
+    },
+    {
+      "story": "hidden-options-dropdown",
+      "script": "scripts/screens-hidden-options-dropdown.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 5,
+      "frame": "03-appearance-off-420x900.png",
+      "selector": ".key-row",
+      "props": {
+        "checked": "false",
+        "tucked": false,
+        "tuckedItems": 0,
+        "rowIndex": 7,
+        "partsIndex": 8,
+        "scroll": {
+          "width": 420,
+          "client": 420
+        }
+      },
+      "box": null,
+      "data": {
+        "claim": "Switch off, no \"N hidden\" line and no hidden options in the sidebar",
+        "setting": "false",
+        "surface": "settings + sidebar",
+        "width": "420x900",
+        "env": "TUCANO_FAKE_ENGINES=1 TUCANO_SEED=1 TUCANO_LOCALE=en-US",
+        "url": "file:///C:/git-ext/_wt/tucano-hidden-dropdown/out/renderer/index.html",
+        "row": "Hidden options available in a dropdownWhen off, hidden items stay out of the sidebar and no hidden-items line shows.",
+        "tuckedText": "",
+        "topRows": [
+          "Board",
+          "Knowledge",
+          "Operations",
+          "StoreNEW",
+          "Tucaroutes your requests"
+        ],
+        "bootUrl": "file:///C:/git-ext/_wt/tucano-hidden-dropdown/out/renderer/index.html"
+      },
+      "note": null
+    },
+    {
+      "story": "hidden-options-dropdown",
+      "script": "scripts/screens-hidden-options-dropdown.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 6,
+      "frame": "04-sidebar-off-420x900.png",
+      "selector": ".tucked",
+      "props": {
+        "checked": "false",
+        "tucked": false,
+        "tuckedItems": 0,
+        "rowIndex": 7,
+        "partsIndex": 8,
+        "scroll": {
+          "width": 420,
+          "client": 420
+        }
+      },
+      "box": null,
+      "data": {
+        "claim": "Phone drawer: no hidden-items line with the switch off",
+        "setting": "false",
+        "surface": "sidebar drawer",
+        "width": "420x900",
+        "env": "TUCANO_FAKE_ENGINES=1 TUCANO_SEED=1 TUCANO_LOCALE=en-US",
+        "url": "file:///C:/git-ext/_wt/tucano-hidden-dropdown/out/renderer/index.html",
+        "row": "Hidden options available in a dropdownWhen off, hidden items stay out of the sidebar and no hidden-items line shows.",
+        "tuckedText": "",
+        "topRows": [
+          "Board",
+          "Knowledge",
+          "Operations",
+          "StoreNEW",
+          "Tucaroutes your requests"
+        ],
+        "bootUrl": "file:///C:/git-ext/_wt/tucano-hidden-dropdown/out/renderer/index.html"
       },
       "note": null
     }
