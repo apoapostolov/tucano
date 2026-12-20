@@ -440,7 +440,9 @@ export class ChromeBrowsers {
       // Cloudflare, idealo's 403 and google all cleared exactly as in the middle of the screen), but
       // it stays out of my way. Taking the lane over opens it in front of me instead, at a fixed place:
       // left to itself Chrome would reopen where the last window of this profile was, off the screen.
-      ...(headed ? ['--new-window', `--window-position=${offscreen ? `${OFF_SCREEN},${OFF_SCREEN}` : `${IN_VIEW},${IN_VIEW}`}`] : ['--headless=new', '--mute-audio']),
+      // Chrome 159 exits headless at once unless an automation client is announced; the blink switch
+      // above still keeps navigator.webdriver false for the sites the agent opens.
+      ...(headed ? ['--new-window', `--window-position=${offscreen ? `${OFF_SCREEN},${OFF_SCREEN}` : `${IN_VIEW},${IN_VIEW}`}`] : ['--headless=new', '--mute-audio', '--enable-automation']),
       // Never a page on this line: Chrome can drop what it's handed at startup, and a blank page is what an
       // agent then reads. A caller that names a page gets it from navigate() below, once the lane is answering.
       'about:blank'
