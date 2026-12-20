@@ -1898,7 +1898,7 @@ function AutonomyControls({ own, inherited, perAgent, readOnly, onChange }: { ow
       <p className="muted small">
         {autonomyHint(effective)}
         {effective === 'free' && guard ? ` ${L('ui.pages.withTheGuardBelowEnabled')}` : ''}
-        {perAgent && !level ? ` ${L('ui.pages.defaultFollowsSettingsAgents', { autonomyLabel: autonomyLabel(effective).toLowerCase() })}` : ''}
+        {perAgent && !level ? ` ${L('ui.pages.defaultFollowsSettingsAgents', { autonomyLabel: autonomyLabel(effective).toLocaleLowerCase(locale()) })}` : ''}
       </p>
       <div className="key-row">
         <Icon name="shield" />
@@ -1942,7 +1942,7 @@ function AutonomyRows({ own, inherited, readOnly, onChange, finerOpen, onFiner, 
           <>
             {autonomyHint(effective)}
             {effective === 'free' && guard ? ` ${L('ui.pages.withTheGuardBelowEnabled')}` : ''}
-            {!level ? ` ${L('ui.pages.defaultFollowsSettingsAgents', { autonomyLabel: autonomyLabel(effective).toLowerCase() })}` : ''}
+            {!level ? ` ${L('ui.pages.defaultFollowsSettingsAgents', { autonomyLabel: autonomyLabel(effective).toLocaleLowerCase(locale()) })}` : ''}
           </>
         }
       >
@@ -1995,7 +1995,7 @@ function ActionRulesList({ rules, fallback, readOnly, onChange }: { rules: Actio
                 <strong>{kindLabel(k)}</strong>
                 <span className="muted small">
                   {actionHint(k)}
-                  {!own ? ` · ${L('ui.pages.byTheLevel')}: ${by ? modeLabel(by).toLowerCase() : k === 'browser' || k === 'apps' ? modeLabel('ask').toLowerCase() : L('ui.pages.asksOnlyIfTheToolIsSensitive')}` : ''}
+                  {!own ? ` · ${L('ui.pages.byTheLevel')}: ${by ? modeLabel(by).toLocaleLowerCase(locale()) : k === 'browser' || k === 'apps' ? modeLabel('ask').toLocaleLowerCase(locale()) : L('ui.pages.asksOnlyIfTheToolIsSensitive')}` : ''}
                 </span>
               </div>
             </div>
@@ -4311,7 +4311,7 @@ function ClassifierNotice({ job, classifier, work }: { job: ClassifierJob; class
   if (work) return <OutsideGateway what={what} />
   return (
     <p className="hint">
-      <Icon name="shield" size={13} /> {what.charAt(0).toUpperCase() + what.slice(1)}
+      <Icon name="shield" size={13} /> {what.charAt(0).toLocaleUpperCase(locale()) + what.slice(1)}
     </p>
   )
 }

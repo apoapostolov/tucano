@@ -272,6 +272,7 @@ export interface Step {
   error?: string // why it failed, in the tool's own words
   input?: string // what the call asked, the argument that says it (the SQL, the path), as it was sent
   output?: string // what came back, in a few words ("120 rows")
+  outputFull?: string // masked tool or command output, clipped, when the summary leaves text out
   keys?: string[] // the Cofre's keys the command used, by name (src/core/vault.ts)
   tool?: string // the tool that ran, by its own name (no connector): set on tool calls since Execuções
   account?: string // the person whose own account the call ran on (a connector each person connects), or whose own profile of the agent's browser, for its label; unset: the team's
@@ -585,6 +586,7 @@ export type Role = 'owner' | 'admin' | 'member'
 
 // What everyone may know of a person: never their keys.
 export interface Person {
+  email?: string
   id: string
   name: string
   role: Role
@@ -686,6 +688,7 @@ export interface ActivityEntry {
 
 // An invite as admins see it: never its code, which only its link carries.
 export interface Invite {
+  email?: string
   id: string // the code's hash
   role: Exclude<Role, 'owner'>
   about: string
@@ -702,6 +705,7 @@ export interface Invite {
 // What an invite's page shows before anyone comes in (src/server/people.ts), only for a code that
 // still lets someone in: the team, who invited, whom for, and who and what is already there.
 export interface InviteInfo {
+  email?: string
   team?: string // the company's name (workspaceLabel)
   picture?: string // the team's picture, an inline image only
   by?: string // whoever made the invite
@@ -890,6 +894,7 @@ export interface Settings {
   holidayDecor?: boolean // Christmas: the hat, the lights, the snow and red for orange, Dec 1 to Jan 6 (shared/holiday.ts); unset: on
   language: Lang // the app's, and the language agents answer in
   clock?: '24' | '12' // times as 15:05 or 3:05 PM; unset keeps the app's own reading, by language
+  emailReminderAt?: number
   viewMode?: 'leve' | 'completo' // how the app shows itself to this person: Leve (simple, no technical parts) or Completo (everything). Unset: Completo
   openAtLogin?: boolean // so routines run without me opening the app
   menuBarOnly?: boolean // a Mac: Tucano stays in the menu bar and out of the Dock
@@ -1033,7 +1038,7 @@ export interface AddOnsInfo {
 
 // What I do on the agent's browser from the panel, when it has no window of its own
 // (Tucano as a server): x and y are fractions of the screen.
-export type BrowserInput = { kind: 'click'; x: number; y: number } | { kind: 'text'; text: string } | { kind: 'key'; key: string } | { kind: 'scroll'; dy: number }
+export type BrowserInput = { kind: 'click'; x: number; y: number } | { kind: 'text'; text: string } | { kind: 'key'; key: string } | { kind: 'scroll'; dx?: number; dy: number }
 
 export interface BrowserElement {
   ref: number // its number in the last snapshot of the page
@@ -1584,7 +1589,7 @@ export const WEBHOOK_PORT = 47_717
 
 // The services a call from outside can say it came from, by its headers; 'standard' is the Standard
 // Webhooks signature (webhook-signature or svix-signature), which many services send.
-export type HookService = 'github' | 'stripe' | 'standard'
+export type HookService = 'github' | 'stripe' | 'linear' | 'standard'
 // What a call must carry: a service's signature, or a password in the header (Authorization:
 // Bearer …) for an automation tool or a script. Until one is saved the address takes no call.
 export type HookCheck = HookService | 'bearer'

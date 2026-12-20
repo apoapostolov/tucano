@@ -4,23 +4,60 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 
 ## [Unreleased]
 
+> **Em português:**
+> - **Novo:** no Tucano em servidor que a gente cuida (Pro, Pro + IA, Empresas), você entra com o seu e-mail: chega um código e pronto, sem link novo quando troca de navegador.
+> - **Novo:** o convite em servidor pede o e-mail da pessoa, e só esse e-mail entra por ele.
+> - **Novo:** quem ainda não tem e-mail vê um aviso pra confirmar o seu, sem perder o acesso.
+> - **Novo:** em Pessoas, "Pedir e-mail" grava o e-mail com que alguém do time vai entrar e mostra uma mensagem pronta pra mandar pra ela.
+> - **Novo:** um passo da conversa mostra a saída inteira de um comando ou ferramenta num clique em "Expandir", com as senhas e as chaves do Cofre mascaradas.
+> - **Novo:** o navegador do agente rola para os lados, e o gesto do trackpad para os lados funciona quando você assume o navegador.
+> - **Novo:** no celular, o filtro "Não lidas" ao lado de "Tudo" nas conversas.
+> - **Novo:** no celular, fixar uma conversa ou canal no topo, pelo menu da conversa.
+> - **Novo:** o Tucano fala turco. Dá pra escolher o idioma na primeira tela ou em Configurações.
+> - **Novo:** no celular, a tela de Uso mostra quanto sobra do limite de 5 horas e do semanal do Claude, do Codex e do OpenCode.
+> - **Novo:** no celular, "Mídias e arquivos" no menu da conversa lista o que os agentes mandaram ali.
+> - **Novo:** no celular, salvar uma mensagem nos favoritos e voltar a ela pela lista "Mensagens favoritas" no menu da conversa.
+> - **Novo:** o Linear pode disparar uma rotina em "Quando um serviço chamar", com a assinatura própria dele. Antes toda chamada do Linear era recusada.
+> - **Novo:** no celular, a aparência "Preto OLED", com fundo preto de verdade.
+> - **Novo:** no celular, as conversas silenciadas mostram um sino cortado na lista.
+> - **Novo:** quem usa NixOS pode rodar e desenvolver o Tucano com o flake do repositório.
+> - **Melhorado:** no celular, as dicas pequenas ficaram mais legíveis nos temas claro e escuro.
+> - **Corrigido:** no celular, um agente com cor própria aparece com ela no editor, e escolher uma das cores prontas tira a cor própria.
+> - **Corrigido:** o app não sai mais sem o ditado quando o Whisper não foi preparado antes do build.
+
 ### Added
 
 - **The hidden-items dropdown in the sidebar can be turned off.** Settings > Você > Aparência puts Hidden options available in a dropdown directly above In the sidebar, on by default. Turned off, the sidebar does not show the hidden-items line or the hidden options it opens; items waiting on you still come back, and the In the sidebar checkboxes still restore what you took out.
-
 - **The Proceed button has a fixed label and a way to ask for another plan.** A finished reply that offers one action shows Proceed (Prosseguir in Portuguese) beside an outlined Propose alternative button of the same size. Proceed starts the next turn from the proposal. Propose alternative asks the agent for a different solution with one remaining next action. Both buttons close after either choice, and no prompt is added to the conversation.
-
 - **The work drawer shows inside a thread.** An open thread gets the same drawer above its composer, limited to that thread's sessions. Running, queued and finished rows stay in scope, the thread's root message can appear there, and queue changes in the thread do not reorder the parent conversation. The thread button is hidden on rows that are already inside that thread.
-
 - **Wiki findings can go to an agent you pick.** Eight finding kinds offer an agent dropdown and an Ask agent button. The agent gets the exact pages, lines and tool instructions for the job. A Wiki manager in Settings > Wiki supplies the default agent, and the finding stays on the card with Asked @handle, Reassign and Cancel until a later review sees the pages changed. Git findings stay with the person.
 - **Wiki write tools for agents.** An agent's Tools tab gets a Wiki card with No access, Read only and Read and write. An agent that may write gets `wiki_write` to create a page or add to its end or under a section, and `wiki_edit` to replace one passage that still matches. Each write is a version with the agent as author, so it can be undone from the page history. Pages held for one person stay private to that person's DM.
 - **An agent can close a finding it was handed.** The handoff gives the agent the finding id, and `wiki_finding_done` closes it only when that same agent calls it with write access. A finding with a change waiting for review stays until the change is decided.
+- **Sign in to a Tucano server with your email.** Opening a Tucano server without being signed in now goes to the Tucano account's sign-in on tucano.sh: type your email, get a 6-digit code, and you're back in, as yourself. Lost your browser or changed devices? Sign in again with the same email, no new link needed. A browser already signed in on tucano.sh goes straight back. The owner's email comes from the purchase (`TUCANO_OWNER_EMAIL`) or from `node out/main/server.js email <address>`. It's on for the servers Tucano runs (`TUCANO_ACCOUNT=on`); a server you run yourself stays as before unless you set it; the owner's token link, pair codes and the phone's QR code still work.
+- **Invites by email.** On a server, an invite asks for the person's email and works only with it: whoever opens the link signs in with that email to come in. Invites made before keep working.
+- **"Confirme seu e-mail".** Someone on a server with no email yet sees a card on the home to confirm one; "Agora não" hides it for a week. People lists show each person's email to admins and to the person, and "Sem e-mail" for whoever has none.
+- **"Pedir e-mail".** In People, whoever looks after someone writes the email they'll sign in with (admins for members, the owner for admins too; never the owner's). Their devices stay signed in, and the app hands over a message to send them. It's how someone who lost access before confirming their email gets back in, without leaving the team.
+- **Expand a step's output.** A command or tool step that summed up its output ("→ 10 lines of text") has an Expand button that shows the whole of it, masked like the rest of the step and clipped at 16,000 characters. (#940)
+- **The agent's browser scrolls sideways.** `browser_scroll` takes `left` and `right`, and a sideways trackpad gesture reaches the page when you take over the browser. (#888)
+- **Unread filter on the phone.** Chats on Android and iPhone have "Não lidas" next to "Tudo", using the same count as the unread badge. (#897)
+- **Pinned chats on the phone.** Pin a chat or channel from its menu to keep it at the top of Chats, on Android and iPhone. Pins stay on the device. (#898)
+- **Turkish.** The app speaks Turkish too: pick it on the first screen or in Settings. Text that isn't translated yet shows in English. (#943)
+- **Plan limits on the phone.** Usage on Android and iPhone shows what is left of the five-hour and weekly windows of Claude, Codex and OpenCode, from what the server already reports. (#916)
+- **Media and files on the phone.** "Mídias e arquivos" in a conversation's menu lists what agents sent there, newest first, and opens it in the usual viewers. (#907)
+- **NixOS.** A Nix flake runs and builds Tucano on x86_64 Linux with nixpkgs' Electron (see `docs/nixos.md`). Commands find `bash` on the PATH where there is no `/bin/bash`. (#936)
+- **Favorite messages on the phone.** Long-press a message on Android or iPhone to save it, and find it again under "Mensagens favoritas" in the conversation's menu. Favorites stay on the device. (#906)
+- **OLED black on the phone.** Appearance on Android and iPhone has "Preto OLED" next to System, Light and Dark: the dark palette on a true black background. (#893)
+- **Muted chats show it on the phone.** A muted chat has a crossed-out bell next to its unread count in Chats, on Android and iPhone. (#900)
+- **Linear can start a routine.** "Quando um serviço chamar" has Linear next to GitHub and Stripe: create a webhook in Linear's Settings › API with the routine's address, paste its signing secret, and each issue, comment or project change Linear sends runs the routine, shown as "Linear · Issue create". Linear signs its calls its own way (`Linear-Signature`, the body's `webhookTimestamp`), which none of the existing choices took: every call was refused, and "Outro serviço" turned its secret down when saving. (#879)
+
+### Changed
+
+- **Small hints on the phone are easier to read.** The faintest text color on Android and iPhone reaches at least 4.5:1 contrast on every surface, in light and dark. (#889)
 
 ### Fixed
 
 - **Delegated requests follow upstream's scoped implementation.** An agent only goes on with the requests open in the conversation and subject that started them, and no longer re-sends completed ones as open work. Its older open requests here are listed apart in its prompt, so a new message can cancel or answer one without the agent taking it on by itself.
 - **A request ends with its answer or with the doer's reason.** An agent that cannot do a request handed to it says why (`cant_do`), and the request comes back as Não conseguiu · reason instead of a done with nothing in it. Cancel request on the request line is the person's way to stop one; Mark done and the optional Jev completion review are gone.
-
 - **The Ask agent button and the dropdown share one height and vertical centre.** The aligned row holds at 1440 px and 420 px with the caption still visible.
 - **The handoff card shows only agents that can do the work.** Warning lines and empty notes are gone. When nobody can write, the picker and Ask agent button do not appear, and an asked finding keeps only Cancel.
 - **Dismiss sits with Reassign and Cancel.** It is on the same action row after Cancel. Findings already assigned to an agent sort below the open ones, so new problems stay on top.
@@ -28,6 +65,9 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 - **Write the page sits at the top of a wiki finding.** The button shares the finding kind's row at the card's right edge, at wide and narrow widths.
 - **The org chart icon is back in the Agents header.** It sits beside the new agent button with its hover styling, and the hanging row at the end of the agents tree is gone.
 - **The things-to-look-after count appears once.** The active Wiki tab keeps the count chip, and the duplicate chip below the tabs is gone.
+- **An agent's own color on the phone.** The editor on Android and iPhone shows the agent's custom color as its own swatch instead of the preset under it, and picking a preset clears the custom color even when it is the same base. (#890)
+- **Dictation can't go missing from a build.** Packaging stops when Whisper wasn't prepared for the target or is older than the script that prepares it, and checks the copy in the app. Local Mac and Windows builds prepare it like the releases do, the Linux ARM64 package keeps its CPU library, and the Debian package depends on `libgomp1`. (#938)
+
 ## [0.7.1] - 2026-12-17
 
 > **Em português:**
