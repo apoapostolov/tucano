@@ -1,0 +1,155 @@
+{
+  "story": "pr762-tuca",
+  "script": "scripts/screens-pr762-tuca.mjs",
+  "lib": "scripts/screens/lib.mjs",
+  "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+  "mode": "library",
+  "tag": "after",
+  "size": "1440x900",
+  "app": ".",
+  "out": "C:\\tmp\\pr762-proof\\tuca\\1440x900",
+  "head": "2414d5f762608c21cfeba9403aab9adf1cfda022",
+  "dirty": true,
+  "at": "2026-12-20T18:49:26.734Z",
+  "data": {
+    "tag": "after",
+    "target": "1440x900",
+    "size": "1440x900",
+    "steps": [
+      "opened Tuca screen",
+      "sent a request and started a second conversation",
+      "remove controls: before=1 armed=1"
+    ],
+    "pageErrors": []
+  },
+  "rows": [
+    {
+      "name": "conversation menu before",
+      "story": "pr762-tuca",
+      "script": "scripts/screens-pr762-tuca.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 0,
+      "frame": "tuca-menu-1440.png",
+      "selector": ".onb-tc__convs-pop",
+      "props": null,
+      "box": {
+        "x": 380,
+        "y": 126,
+        "w": 340,
+        "h": 86
+      },
+      "data": {
+        "width": 1440,
+        "menu": {
+          "x": 380,
+          "y": 126,
+          "w": 340,
+          "h": 86
+        },
+        "rows": [
+          {
+            "title": "New conversation",
+            "checked": "true"
+          },
+          {
+            "title": "Check the support queue",
+            "checked": "false"
+          }
+        ],
+        "removes": [
+          {
+            "armed": false,
+            "title": "Remove conversation",
+            "label": "Remove Check the support queue",
+            "box": {
+              "x": 688,
+              "y": 178,
+              "w": 20,
+              "h": 20
+            }
+          }
+        ],
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        }
+      },
+      "note": null
+    },
+    {
+      "name": "conversation menu armed",
+      "story": "pr762-tuca",
+      "script": "scripts/screens-pr762-tuca.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 1,
+      "frame": "tuca-armed-1440.png",
+      "selector": ".onb-tc__conv-remove.is-armed",
+      "props": null,
+      "box": {
+        "x": 688,
+        "y": 178,
+        "w": 20,
+        "h": 20
+      },
+      "data": {
+        "width": 1440,
+        "menu": {
+          "x": 380,
+          "y": 126,
+          "w": 340,
+          "h": 86
+        },
+        "rows": [
+          {
+            "title": "New conversation",
+            "checked": "true"
+          },
+          {
+            "title": "Check the support queue",
+            "checked": "false"
+          }
+        ],
+        "removes": [
+          {
+            "armed": true,
+            "title": "Click again to remove",
+            "label": "Click again to remove",
+            "box": {
+              "x": 688,
+              "y": 178,
+              "w": 20,
+              "h": 20
+            }
+          }
+        ],
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        }
+      },
+      "note": null
+    },
+    {
+      "name": "conversation menu after removal",
+      "story": "pr762-tuca",
+      "script": "scripts/screens-pr762-tuca.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 2,
+      "frame": "tuca-after-1440.png",
+      "selector": ".onb-tc__convs-pop",
+      "props": null,
+      "box": null,
+      "data": {
+        "width": 1440,
+        "menu": null,
+        "rows": [],
+        "removes": [],
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        }
+      },
+      "note": null
+    }
+  ]
+}

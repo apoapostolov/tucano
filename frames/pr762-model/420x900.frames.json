@@ -1,0 +1,108 @@
+{
+  "story": "pr762-model",
+  "script": "scripts/screens-pr762-model.mjs",
+  "lib": "scripts/screens/lib.mjs",
+  "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+  "mode": "library",
+  "tag": "after",
+  "size": "420x900",
+  "app": ".",
+  "out": "C:\\tmp\\pr762-proof\\model\\420x900",
+  "head": "2414d5f762608c21cfeba9403aab9adf1cfda022",
+  "dirty": true,
+  "at": "2026-12-20T18:42:55.721Z",
+  "data": {
+    "tag": "after",
+    "target": "420x900",
+    "size": "420x900",
+    "steps": [
+      "opened settings models at 420x900",
+      "dismissed feedback prompt before tooltip",
+      "tooltip: ellipsized=true visible=true/true inViewport=true"
+    ],
+    "pageErrors": [],
+    "fakeModelsFile": "C:/tmp/pr762-proof/fake-models.json",
+    "longName": "openrouter/deepseek/deepseek-r1-0528:extended-thinking"
+  },
+  "rows": [
+    {
+      "name": "exact name alignment",
+      "story": "pr762-model",
+      "script": "scripts/screens-pr762-model.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 0,
+      "frame": "other-model-420.png",
+      "selector": ".agent-models__bulk input.model-name.grow",
+      "props": {
+        "opacity": "1",
+        "visibility": "visible",
+        "display": "block",
+        "font-family": "ui-monospace, \"SF Mono\", \"JetBrains Mono\", Menlo, monospace"
+      },
+      "box": {
+        "x": 109,
+        "y": 553,
+        "w": 268,
+        "h": 36
+      },
+      "data": {
+        "width": 420,
+        "otherSelected": true,
+        "input": {
+          "y": 553,
+          "h": 36,
+          "font": "ui-monospace, \"SF Mono\", \"JetBrains Mono\", Menlo, monospace"
+        },
+        "sibling": {
+          "y": 553,
+          "h": 36
+        },
+        "aligned": true
+      },
+      "note": null
+    },
+    {
+      "name": "truncated model tooltip",
+      "story": "pr762-model",
+      "script": "scripts/screens-pr762-model.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "index": 1,
+      "frame": "tooltip-420.png",
+      "selector": ".select__tooltip",
+      "props": null,
+      "box": {
+        "x": 33,
+        "y": 597,
+        "w": 320,
+        "h": 48
+      },
+      "data": {
+        "width": 420,
+        "harness": true,
+        "listed": true,
+        "forcedWidth": null,
+        "describedBy": "select_r_4_-tip",
+        "role": "tooltip",
+        "visibleAttr": "true",
+        "visibleBox": true,
+        "text": "openrouter/deepseek/deepseek-r1-0528:extended-thinking",
+        "ellipsized": true,
+        "scrollWidth": 386,
+        "clientWidth": 299,
+        "tipBox": {
+          "x": 33,
+          "y": 597,
+          "w": 320,
+          "h": 48
+        },
+        "inViewport": true,
+        "viewport": {
+          "w": 420,
+          "h": 900
+        },
+        "tipCount": 1
+      },
+      "note": null
+    }
+  ]
+}
