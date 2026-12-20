@@ -1,5 +1,5 @@
 # Receber de fora
-> Uma rotina que um serviço da internet (GitHub, Stripe, Linear, Zapier) dispara: endereço, computador desligado, segredos e limites.
+> Uma rotina que um serviço da internet (GitHub, Stripe, Linear) dispara: endereço, computador desligado, segredos e limites.
 
 Pra GitHub, Stripe, Linear, Zapier, n8n ou outro serviço da internet disparar uma rotina:
 1. Na rotina, em **Quando roda**, escolha **Quando um serviço chamar** e, em **De onde vem a chamada?**, o serviço. Numa rotina que já existe, o cartão dela tem **Receber da internet** (no modo Leve, na página da rotina).
