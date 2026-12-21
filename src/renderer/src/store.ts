@@ -244,7 +244,7 @@ let state: State = {
   settings: {
     workspaceName: '',
     context: '',
-    engines: { claude: { installed: false, loggedIn: false }, codex: { installed: false, loggedIn: false }, opencode: { installed: false, loggedIn: false }, pi: { installed: false, loggedIn: false }, antigravity: { installed: false, loggedIn: false }, cursor: { installed: false, loggedIn: false }, grok: { installed: false, loggedIn: false }, cline: { installed: false, loggedIn: false }, hermes: { installed: false, loggedIn: false }, endpoint: { installed: false, loggedIn: false }, copilot: { installed: false, loggedIn: false } },
+    engines: { claude: { installed: false, loggedIn: false }, codex: { installed: false, loggedIn: false }, opencode: { installed: false, loggedIn: false }, pi: { installed: false, loggedIn: false }, antigravity: { installed: false, loggedIn: false }, cursor: { installed: false, loggedIn: false }, grok: { installed: false, loggedIn: false }, cline: { installed: false, loggedIn: false }, hermes: { installed: false, loggedIn: false }, endpoint: { installed: false, loggedIn: false }, copilot: { installed: false, loggedIn: false }, dsh: { installed: false, loggedIn: false } },
     routerModel: 'haiku',
     memoryModel: 'haiku',
     memoryLearning: 'approve',
@@ -1814,7 +1814,9 @@ export const setDelegation = (to: string | null, until?: number): Promise<void> 
 export const createInvite = (p: { role: 'admin' | 'member'; about?: string; name?: string; email?: string; restore?: string; access?: PersonAccess }): Promise<{ code: string; expiresAt: number }> =>
   call('createInvite', { role: p.role, ...(p.email ? { email: p.email } : {}), about: p.about ?? '', ...(p.name?.trim() ? { name: p.name.trim() } : {}), ...(p.restore ? { restore: p.restore } : {}), ...(p.access ? { access: p.access } : {}) })
 export const setPersonAccess = (id: string, access: PersonAccess): Promise<void> => call('setPersonAccess', { id, access })
+export const stepOutput = (messageId: string, stepId: string): Promise<{ text: string }> => call('stepOutput', { messageId, stepId })
 export const setPersonEmail = (id: string, email: string): Promise<void> => call('setPersonEmail', { id, email })
+export const answerMyEmail = (mine: boolean): Promise<void> => call('answerMyEmail', { mine })
 export const revokeInvite = (id: string): Promise<void> => call('revokeInvite', { id })
 // Another link for an invite not used yet: the old one stops working. Its id changes (the new code's).
 export const renewInvite = (id: string): Promise<{ id: string; code: string; expiresAt: number }> => call('renewInvite', { id })

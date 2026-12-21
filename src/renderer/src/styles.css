@@ -19598,6 +19598,9 @@ button.agent-card__now:hover {
   flex: 0 0 auto;
   margin-left: auto;
 }
+.vault-agent > p.muted {
+  margin: 0;
+}
 .vault-agent .hint {
   margin-top: 8px;
 }

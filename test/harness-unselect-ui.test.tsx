@@ -59,6 +59,7 @@ const engines = (more: Partial<Record<EngineId, EngineStatus>> = {}): Settings['
   hermes: notInstalled(),
   endpoint: notInstalled(),
   copilot: notInstalled(),
+  dsh: notInstalled(),
   ...more
 })
 const state = (harnesses: EngineId[] | undefined, status: Settings['engines']): State =>
