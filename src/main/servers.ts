@@ -4,7 +4,7 @@
 // even one taken over, can't reach this computer through it. Its own small preload
 // (src/preload/server.ts) only hands the app the notifications to show. Each server keeps its own
 // session (cookies, storage), apart from this app's and from the others'.
-import { BrowserWindow, dialog, session, shell, WebContentsView, type MenuItemConstructorOptions, type Session, type WebContents } from 'electron'
+import { BrowserWindow, app, dialog, session, shell, WebContentsView, type MenuItemConstructorOptions, type Session, type WebContents } from 'electron'
 import { randomUUID } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { hostname } from 'node:os'
@@ -193,7 +193,9 @@ export class Servers {
     let view = this.views.get(id)
     if (!view || view.webContents.isDestroyed()) {
       const made = await this.making(s)
-      if (!made) return
+      // Not made again (its access can't be opened any more) while it was the one on screen, its
+      // page crashed: back to this computer, not a window that still says a server is shown (#970).
+      if (!made) return void (this.active === id && this.showLocal())
       view = made
     }
     this.active = id
@@ -220,13 +222,13 @@ export class Servers {
     if (!win || win.isDestroyed()) return
     for (const [id, v] of this.views) if (id !== this.active) win.contentView.removeChildView(v)
     const view = this.active ? this.views.get(this.active) : undefined
-    if (!view) return void win.setTitle('Tucano')
+    if (!view) return void win.setTitle(app.getName())
     const { width, height } = win.getContentBounds()
     const top = this.owned.has(this.active!) ? 0 : BAR
     view.setBounds({ x: 0, y: top, width, height: Math.max(0, height - top) })
     win.contentView.addChildView(view)
     const s = this.list().find((x) => x.id === this.active)
-    if (s) win.setTitle(`Tucano · ${serverName(s.origin)}`)
+    if (s) win.setTitle(`${app.getName()} · ${serverName(s.origin)}`)
   }
 
   // One view per server, even when it's asked for again while the first is being made.
