@@ -28,6 +28,22 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 - **Write the page sits at the top of a wiki finding.** The button shares the finding kind's row at the card's right edge, at wide and narrow widths.
 - **The org chart icon is back in the Agents header.** It sits beside the new agent button with its hover styling, and the hanging row at the end of the agents tree is gone.
 - **The things-to-look-after count appears once.** The active Wiki tab keeps the count chip, and the duplicate chip below the tabs is gone.
+## [0.8.4] - 2026-12-22
+
+> **Em português:**
+> - **Melhorado:** numa thread, o que os agentes pedem uns aos outros vira uma linha só ("5 etapas com 3 agentes"), que mostra quem está trabalhando e abre em cada etapa, com o pedido e a resposta inteiros. Fora dela fica só o que é pra você: respostas, perguntas, aprovações e o que não terminou.
+> - **Melhorado:** o cartão da thread no canal mostra mais da resposta que fecha o trabalho e a mesma linha, no lugar da lista de pedidos, que abre com um clique.
+> - **Corrigido:** resumos de mensagens mostram o texto de um link, não o endereço.
+
+### Changed
+
+- **Work between agents is one line in a thread.** The requests agents make of each other in a person's thread, the work on them and what the asking agent says on the way read as one line that says who is at work ("Dev and QA are working") and, once it's over, how many steps it took. It opens to the steps, and each step to the whole request, the replies with their files and activity, and those notes. What needs the person stays out of it: a question, an approval, a step that failed and nobody picked up. The replies count and the unread count leave that work out too. (#1017)
+- **The thread's card says the result.** The card under a message in a channel shows more of the answer that closed the work and the same one line instead of a row per request; the requests open from it. Only what asks something of the person is in colour. (#1017)
+
+### Fixed
+
+- **One-line summaries show a link's text.** A request's row, the Board and the thread's card no longer show a Markdown link's address. (#1017)
+
 ## [0.8.3] - 2026-12-21
 
 > **Em português:**
