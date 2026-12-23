@@ -959,7 +959,8 @@ const COLUMNS: [string, string, string][] = [
   // What the agent checked before asking, and where it got that from (JSON), shown on the approval (src/core/result-card.ts).
   ['approvals', 'checked', 'TEXT'],
   ['approvals', 'sources', 'TEXT'],
-  // A drawn avatar's finish, open-bot-avatar's material: 'fluffy' or 'glass'; empty: flat (AvatarFinish).
+  // A drawn avatar's finish: 'felt', 'fluffy' or 'glass' (open-bot-avatar's materials are 'fluffy' and
+  // 'glass'); empty: flat (AvatarFinish).
   ['agents', 'avatar_finish', 'TEXT'],
   // A channel's name as it was typed; closed (1): only its people read it; pair (1): a conversation between two
   // people; archived (1): set aside by its last person (src/shared/types.ts Conversation).
