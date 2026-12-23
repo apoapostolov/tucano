@@ -344,7 +344,7 @@ export function Select(props: SelectProps): ReactNode {
   // Only a value the browser actually cuts gets a tooltip. The trigger keeps the ellipsis; the
   // tooltip carries the whole name for a pointer or a keyboard reader.
   useLayoutEffect(() => {
-    if (!tooltip) return setTruncated(false)
+    if (!tooltip) { setTruncated(false); return }
     const el = valueRef.current
     if (!el) return
     const check = (): void => setTruncated(el.scrollWidth > el.clientWidth + 1)
@@ -358,7 +358,7 @@ export function Select(props: SelectProps): ReactNode {
     }
   }, [tooltip, selectedValue, selectedValues, placeholder, options, groups])
 
-  // Fixed coordinates, clamped to the viewport: at 420 px a long model name still fits on screen.
+  // Fixed coordinates, clamped to the viewport: a long name stays on screen at 420 px.
   useLayoutEffect(() => {
     if (!tipOpen || !tooltipRef.current || !triggerRef.current) return
     const trigger = triggerRef.current.getBoundingClientRect()

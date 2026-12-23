@@ -11,7 +11,7 @@ import { nodeOf } from '../shared/node-link'
 import type { CoreEvent } from '../shared/rpc'
 import { ErrorCode, McpError, type CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import type { GrantLevel, LeaveAsk, TucaLeave, MemberMode, Participant, TeamUp } from '../shared/types'
-import { ACCESS_REQUEST, QUIET_IDLE_STOP, reservesOf, CONNECT_ACCOUNT, REQUEST_ACCOUNT, CONTINUE_IN_DM, CACHE_READ_WEIGHT, inChannel, describeSchedule, workIn, ENGINES, ERRORS_STOP, usable, modelInfo, PENDING_WAIT_MINUTES, REPEAT_STOP, REPEAT_WARN, SAME_TOOL_STOP, SAME_TOOL_WARN, SLEEPS_FREE, SLEEPS_STOP, RUN_BUDGET_PCT, AUTO_CONTINUES, RUN_STALL_MINUTES, MAX_FOLLOW_ROUNDS, IMAGE_MIMES, MAX_IMAGE_BYTES, MAX_IMAGES_PER_MESSAGE, MAX_FILE_BYTES, MAX_FILES_PER_MESSAGE, type FileUpload, type Account, type Agent, type Approval, type Artifact, type ImageUpload, type Connector, type ConnectorTool, type Conversation, type EngineId, type Message, type ReplyTarget, type Quota, type Receipt, type Person, type Question, type Routine, type Run, type RunRound, type RunStatus, type Settings, type Step, wikiAccess, MAX_PROPOSALS, proposalKey, proposalsOf, isAccessChange, onlyAccessChanges } from '../shared/types'
+import { ACCESS_REQUEST, QUIET_IDLE_STOP, reservesOf, CONNECT_ACCOUNT, REQUEST_ACCOUNT, CONTINUE_IN_DM, CACHE_READ_WEIGHT, inChannel, describeSchedule, workIn, ENGINES, ERRORS_STOP, usable, modelInfo, PENDING_WAIT_MINUTES, REPEAT_STOP, REPEAT_WARN, SAME_TOOL_STOP, SAME_TOOL_WARN, SLEEPS_FREE, SLEEPS_STOP, RUN_BUDGET_PCT, AUTO_CONTINUES, RUN_STALL_MINUTES, MAX_FOLLOW_ROUNDS, IMAGE_MIMES, MAX_IMAGE_BYTES, MAX_IMAGES_PER_MESSAGE, MAX_FILE_BYTES, MAX_FILES_PER_MESSAGE, type FileUpload, type Account, type Agent, type Approval, type Artifact, type ImageUpload, type Connector, type ConnectorTool, type Conversation, type EngineId, type Message, type ReplyTarget, type Quota, type Receipt, type Person, type Question, type Routine, type Run, type RunRound, type RunStatus, type Settings, type Step, wikiAccess, MAX_PROPOSALS, proposalKey, proposalsOf, isAccessChange, onlyAccessChanges, personScope, type Memory } from '../shared/types'
 import { SEARCH_THREADS, clock, HISTORY_LIMIT, READ_THREAD, liveContext, mentioned, NO_LIVE, snip, systemPrompt, transcript, transcriptBlocks, type GitHubAccess, type PromptOpts, type Waiting } from './context'
 import { SEARCH_MEMORIES, contextWindow, REMEMBER, searchThreads, type Memories } from './memory'
 import { WIKI_TOOL_NAMES, WIKI_FINDING_DONE_TOOL_NAMES, WIKI_WRITE_TOOL_NAMES, WIKI_TOOLS, wikiCall, wikiToolsFor, wikiWrite, type Wiki } from './wiki'
@@ -75,6 +75,8 @@ import { APP_GUIDE, CREATE_APP, EDIT_APP_DATA, editMiniAppData, makeMiniApp, MIN
 
 // How long the use an access was approved for may still go without its own card (Runner.passOnce).
 const PASS_ONCE_MS = 10 * 60_000
+// Where that use was approved: the pass only counts there (that conversation, and that thread when there is one).
+const passKey = (agentId: string, connectorId: string, conversationId: string, threadId: string | undefined): string => `${agentId}:${connectorId}:${conversationId}:${threadId ?? ''}`
 const refOf = (d: Delegation): DelegationRef => ({ id: d.id, to: d.to, conversationId: d.conversationId, rootId: d.rootId, ...(d.threadId ? { threadId: d.threadId } : {}), ...(d.private ? { private: true as const, person: d.requestedBy } : {}) })
 // The thread a request is worked in: its own, or the one it was asked inside.
 const workThread = (d: Pick<Delegation, 'rootId' | 'threadId'>): string => d.threadId ?? d.rootId
@@ -4257,7 +4259,7 @@ ${note}`,
         if (judgedNow.off) return textResult(L('core.runs.iDidntRunItKindsIsTurned', { kinds: judgedNow.kinds.map((k) => kindLabel(k).toLowerCase()).join(', ') }), true)
         // A connector given "asking before each use": every change waits for a yes, whatever the class and the
         // level say, but one allowed for good from a card, and the use its access was just approved for.
-        const askKey = `${agent.id}:${hit.connector.id}`
+        const askKey = passKey(agent.id, hit.connector.id, conv.id, msg.threadId)
         if (judgedNow.run && cls !== 'read' && !always && db.agent(agent.id)?.askFirst?.includes(hit.connector.id)) {
           const pass = this.passOnce.get(askKey)
           if (pass && pass > Date.now()) this.passOnce.delete(askKey)
@@ -4510,6 +4512,15 @@ ${note}`,
       const part = 'error' in read ? L('core.runs.attachedFileNameItsTextCouldnt', { name: a.name, error: read.error }) : fileChunk(a.name, read.text, 0, Math.min(FILE_TEXT_INLINE, room))
       room -= part.length
       withFiles[at] = `${withFiles[at]}\n\n${part}`
+    }
+    // The older memories this message is about go after its block too, and not in the live context: that
+    // one goes to a kept session again, whole, each time it changes, and this changes with every message.
+    const replyingTo = anchor ?? history.findLast((m) => m.author.kind !== 'system' && !(m.author.kind === 'agent' && m.author.id === agent.id))
+    const recallAt = replyingTo && blockOf.get(replyingTo.id)
+    const recalled = promptMemories?.searchable && recallAt !== undefined ? memory!.recall(agent, replyingTo!.text, present, conv) : []
+    if (recalled.length) {
+      const whose = (m: Memory): string => (m.scope === agent.id ? L('core.runs.yourNote') : L('core.runs.aboutTheUser', { workspaceName: named.find((p) => personScope(p.id) === m.scope)?.name ?? settings.workspaceName, hasWorkspaceName: true }))
+      withFiles[recallAt!] = `${withFiles[recallAt!]}\n\n${L('core.runs.olderMemoriesAboutThis', { me: settings.workspaceName })}\n${recalled.map((m) => `- [${m.id}] ${m.text} (${whose(m)}, ${new Date(m.confirmedAt).toLocaleDateString(locale())})`).join('\n')}`
     }
 
     // A kept session: the reply goes on from this agent's last one here (this conversation, or this
@@ -5132,7 +5143,7 @@ ${note}`,
         const asks = level === 'read_write' && !!askEach
         const askFirst = asks ? [...new Set([...(fresh.askFirst ?? []), ap.connectorId])] : (fresh.askFirst ?? []).filter((x) => x !== ap.connectorId)
         db.saveAgent({ ...fresh, grants: { ...fresh.grants, [ap.connectorId]: level }, ...(askFirst.length ? { askFirst } : { askFirst: [] }) })
-        if (asks) this.passOnce.set(`${agent.id}:${ap.connectorId}`, Date.now() + PASS_ONCE_MS)
+        if (asks) this.passOnce.set(passKey(agent.id, ap.connectorId, ap.conversationId, db.message(ap.messageId)?.threadId), Date.now() + PASS_ONCE_MS)
         emit({ type: 'agent', agent: db.agent(agent.id)! })
         ok = true
         outcome = asks ? L('core.runs.accessGrantedAskingEachUse') : L('core.runs.accessGrantedLabel', { label })

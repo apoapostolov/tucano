@@ -13179,8 +13179,8 @@ button.agent-card__now:hover {
 .select__trigger.is-disabled { opacity: 0.5; cursor: not-allowed; background: var(--bg); }
 .select__trigger.is-open { border-color: var(--accent); z-index: 40; }
 .select__trigger__value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
-/* The full name of an ellipsized model, on hover and on keyboard focus. Fixed coordinates come from
-   Select.tsx and are clamped to the viewport, so a long name stays readable at 420 px. */
+/* The full name of an ellipsized model, on hover and on keyboard focus. Select.tsx sets fixed
+   coordinates clamped to the viewport, so a long name stays readable at 420 px. */
 .select__tooltip {
   position: fixed;
   z-index: 120;

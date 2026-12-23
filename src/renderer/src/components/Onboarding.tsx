@@ -47,6 +47,7 @@ import { Composer, MessageList } from './Conversation'
 import { draftAgent, EFFORT, UseDraft } from './Tuca'
 import { describeRoutine } from './Routines'
 import { AutonomyPick } from './AutonomyPick'
+import { confirmDialog } from './Dialogs'
 import { autonomyChosen, FIRST_AUTONOMY, storedAutonomy } from '../../../shared/onboarding'
 import { ConnectorTile } from './ConnectorStore'
 import { AgentAvatar, ago, Icon, type IconName } from './ui'
@@ -480,6 +481,18 @@ export function TucaConversations({ current, onPick }: { current?: string; onPic
     }
   }, [open])
   if (list.length < 2) return null
+  // The second press asks first, as when a DM is deleted from the sidebar: there's no way to undo it.
+  const remove = (c: { id: string; title: string }): void => {
+    setOpen(false)
+    void confirmDialog({
+      title: L('ui.onboarding.deleteConversationTitle', { title: c.title }),
+      body: L('ui.sidebar.messagesAndRoutinesOfThis', { agentName: 'Tuca' }),
+      confirm: L('ui.sidebar.deleteTheConversation2'),
+      danger: true
+    }).then((ok) => {
+      if (ok) void deleteConversation(c.id)
+    })
+  }
   return (
     <span className="onb-tc__convs" ref={box}>
       <button className="btn btn--ghost btn--sm" aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen(!open)}>
@@ -494,7 +507,8 @@ export function TucaConversations({ current, onPick }: { current?: string; onPic
                 <span className="onb-tc__conv-when">{ago(c.at)}</span>
               </button>
               {/* The current conversation has no delete: the row can only take you to it. A person-to-person
-                  pair is never removed from here. The second press is the removal, as in the work drawer. */}
+                  pair is never removed from here. The first press arms the control; the second asks for
+                  confirmation before deleting, as when a DM is deleted from the sidebar. */}
               {c.removable && c.id !== current && (
                 <button
                   type="button"
@@ -506,7 +520,7 @@ export function TucaConversations({ current, onPick }: { current?: string; onPic
                   onClick={() => {
                     if (armed !== c.id) return setArmed(c.id)
                     setArmed(null)
-                    void deleteConversation(c.id).then(() => setOpen(false))
+                    remove(c)
                   }}
                 >
                   <Icon name="x" size={12} />
