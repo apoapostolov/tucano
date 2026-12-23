@@ -28,6 +28,9 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 - **Write the page sits at the top of a wiki finding.** The button shares the finding kind's row at the card's right edge, at wide and narrow widths.
 - **The org chart icon is back in the Agents header.** It sits beside the new agent button with its hover styling, and the hanging row at the end of the agents tree is gone.
 - **The things-to-look-after count appears once.** The active Wiki tab keeps the count chip, and the duplicate chip below the tabs is gone.
+- **An access approved "asking before each use" counts where it was approved.** The one change it lets go without a card now has to come from the same conversation (and thread) where the access was approved; anywhere else, the change waits for its own card. (#1021)
+- **A GitHub or Linear webhook delivery sent again fires its routine once.** (#1022)
+- **Skills from an imported team can be read.** A team file that names a skill as a title ("Release checklist") now keeps it under the name agents read it by, as a skill made in the app is. Before, the agent saw the skill in its list but reading it said there was no such skill. Skills already imported that way open too. (#988)
 ## [0.8.4] - 2026-12-22
 
 > **Em português:**
