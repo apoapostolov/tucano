@@ -6,6 +6,8 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- **Enhanced notifications can wear the selected Tucano theme.** Settings > Notifications adds Use Tucano theme above Skin, off by default. Turned on, the whole notification card follows the look chosen in Settings > You > Appearance, including asks, approvals, buttons and the stack deck, while Light, Dark or System still picks the look's light or dark side. Turned off, notifications keep the neutral OS look.
+
 - **The hidden-items dropdown in the sidebar can be turned off.** Settings > Você > Aparência puts Hidden options available in a dropdown directly above In the sidebar, on by default. Turned off, the sidebar does not show the hidden-items line or the hidden options it opens; items waiting on you still come back, and the In the sidebar checkboxes still restore what you took out.
 
 - **The Proceed button has a fixed label and a way to ask for another plan.** A finished reply that offers one action shows Proceed (Prosseguir in Portuguese) beside an outlined Propose alternative button of the same size. Proceed starts the next turn from the proposal. Propose alternative asks the agent for a different solution with one remaining next action. Both buttons close after either choice, and no prompt is added to the conversation.
