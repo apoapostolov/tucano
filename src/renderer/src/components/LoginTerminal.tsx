@@ -56,7 +56,7 @@ function LoginWindow({ first }: { first: LoginScreen }): ReactNode {
   }
 
   return (
-    <Modal title={L('ui.loginTerminal.signInToLabel', { label })} onClose={close} className="login-term">
+    <Modal usage="sign_in" title={L('ui.loginTerminal.signInToLabel', { label })} onClose={close} className="login-term">
       {s.state === 'done' ? (
         <p className="note note--ok">
           <Icon name="check" size={14} /> {L('ui.loginTerminal.doneLabelIsConnected', { label })}

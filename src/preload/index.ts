@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld('tucano', {
     setPaused: (paused: boolean, id?: string) => ipcRenderer.invoke('workspaces:pause', paused, id),
     setPicture: (id: string, picture: string) => ipcRenderer.invoke('workspaces:picture', id, picture),
     switch: (id: string) => ipcRenderer.invoke('workspaces:switch', id),
+    rename: (id: string, name: string) => ipcRenderer.invoke('workspaces:rename', id, name),
     subscribe: (cb: (list: unknown) => void) => {
       const listener = (_event: Electron.IpcRendererEvent, list: unknown): void => cb(list)
       ipcRenderer.on('workspaces', listener)

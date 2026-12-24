@@ -17,7 +17,7 @@ const importedLogins = vi.fn(async (_rows: unknown, _mine?: boolean) => ({ saved
 const answered = vi.fn(async (_a: unknown) => {})
 let logins: { id: string; origin: string; username: string; owner?: string; agents: string[]; createdAt: number; updatedAt: number }[] = []
 vi.mock('../src/renderer/src/store', () => ({
-  useStore: (select: (s: unknown) => unknown) => select(fake),
+  isLeve: () => false, useStore: (select: (s: unknown) => unknown) => select(fake),
   amAdmin: () => admin,
   teamMode: () => team,
   isTeam: (a: { archived: boolean }) => !a.archived,

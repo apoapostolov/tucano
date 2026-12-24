@@ -319,7 +319,7 @@ export class People {
     if (person.role === 'owner') return s
     // The introduction sets the Tucano up (models, agents): theirs only if they ask to see it again.
     // The wiki's folder is a path on the owner's machine.
-    const { sounds: _s, holidayDecor: _hd, stepsOpen: _so, steps: _st, stepsLatest: _sl, showThinking: _t, proceedButton: _pb, thinkingSize: _tz, replyShortcut: _r, clock: _clk, channelLayout: _c, folded: _f, sidebarHidden: _h, hiddenOptionsInDropdown: _hod, navOrder: _no, agentOrder: _ao, sectorOrder: _so2, viewMode: _vm, emailReminderAt: _reminder, onboarding: _o, wikiDir: _w, ...rest } = s
+    const { sounds: _s, looksSeen: _ls, holidayDecor: _hd, stepsOpen: _so, steps: _st, stepsLatest: _sl, showThinking: _t, proceedButton: _pb, thinkingSize: _tz, replyShortcut: _r, clock: _clk, channelLayout: _c, folded: _f, hideEmptyAsks: _hea, hideEmptyApprovals: _hea2, sidebarHidden: _h, hiddenOptionsInDropdown: _hod, navOrder: _no, agentOrder: _ao, sectorOrder: _so2, viewMode: _vm, reachOut: _ro, timeZone: _tzn, emailReminderAt: _reminder, onboarding: _o, wikiDir: _w, ...rest } = s
     // Which classifiers exist and which have a key is for those who manage them.
     const { classifiers: _cl, classifierJobs: _cj, classifierKeys: _ck, ...forMember } = rest
     return { ...(person.role === 'admin' ? rest : forMember), onboarding: { done: true }, ...this.db.prefs(person.id) }
@@ -474,6 +474,7 @@ export class People {
       case 'settings':
         return { type: 'settings', settings: this.settingsFor(person, event.settings) }
       case 'message_removed':
+      case 'messages_removed':
         return conversation(event.conversationId) ? event : undefined
       // Gone from a DM (or someone's own memory): only its person hears of it (its id is no one else's to know).
       case 'conversation_cleared':
@@ -1033,6 +1034,7 @@ export class People {
       const by = this.db.person(invite.createdBy)
       if (!back)
         this.db.setPrefs(id, {
+          looksSeen: true, // news only to who was here before the looks
           onboarding: { done: true, tour: { done: ['first'] }, guest: { ...(by ? { by: by.name, byId: by.id } : {}), ...(about ? { about } : {}), at: now } },
           ...(view === 'leve' ? { viewMode: view } : {}),
           ...(lang ? { language: lang } : {})

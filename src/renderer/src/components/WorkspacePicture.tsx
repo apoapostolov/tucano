@@ -1,6 +1,7 @@
 // The picture a workspace wears in Manage workspaces. It is kept in that workspace's own database
 // through the desktop API, so a backup carries it and another workspace never shares it. Bitmaps take
 // the connector picture's path: picked or pasted here, shrunk in the window before it is sent.
+// The workspace's own window (WorkspacePage.tsx) uses useWorkspacePictureSave below for the same path.
 import { useRef, useState, type ReactNode } from 'react'
 import { L } from '../../../shared/lang'
 import type { WorkspaceSummary } from '../../../shared/workspaces'
@@ -8,6 +9,8 @@ import { toast } from '../store'
 import { iconFromFile, iconFromAddress, imageFromClipboard } from '../connector-icon'
 import { Modal } from './Modal'
 import { Icon } from './ui'
+
+type Subject = Pick<WorkspaceSummary, 'id' | 'name' | 'picture'>
 
 const ACCEPT = 'image/png,image/jpeg,image/webp,image/gif,image/svg+xml'
 
@@ -23,6 +26,57 @@ export function WorkspacePictureButton({ workspace, onOpen, disabled = false }: 
     </button>
   )
 }
+
+// Saving a workspace's picture, however it comes: picked, pasted, dropped or by its address.
+export function useWorkspacePictureSave(workspace: Subject): {
+  picture: string
+  url: string
+  setUrl: (url: string) => void
+  busy: boolean
+  save: (value: Promise<string> | string) => Promise<boolean>
+  pasted: (file: File | null) => void
+  notice: (e: unknown) => void
+} {
+  const api = window.tucano.workspaces
+  const [picture, setPicture] = useState(workspace.picture ?? '')
+  const [url, setUrl] = useState('')
+  const [busy, setBusy] = useState(false)
+  // The connector picker says why a picture failed in a toast: the window stays open with the old
+  // picture and whatever address was typed, so nothing is lost while the person reads the reason.
+  // A main-process error arrives with Electron's `Error invoking remote method …` wrapper; the person
+  // needs the reason, not the transport it came on.
+  const notice = (e: unknown): void => {
+    const raw = e instanceof Error && e.message ? e.message : ''
+    const reason = raw.replace(/^Error invoking remote method '[^']+':\s*(?:Error:\s*)?/, '')
+    toast(reason || L('ui.workspacePicture.iCouldntUseThatImage'))
+  }
+  const save = async (value: Promise<string> | string): Promise<boolean> => {
+    if (!api?.setPicture) return false
+    setBusy(true)
+    try {
+      const next = await value
+      await api.setPicture(workspace.id, next)
+      setPicture(next)
+      if (!next.startsWith('data:')) setUrl('')
+      return true
+    } catch (e) {
+      notice(e)
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }
+  const pasted = (file: File | null): void => {
+    if (!file) return notice(L('ui.workspacePicture.thereIsNoImageOnTheClipboard'))
+    void save(iconFromFile(file))
+  }
+  return { picture, url, setUrl, busy, save, pasted, notice }
+}
+
+// The picture in a paste, when there is one.
+export const pastedImage = (e: React.ClipboardEvent): File | null => [...(e.clipboardData?.items ?? [])].find((i) => i.type.startsWith('image/'))?.getAsFile?.() ?? null
+
+export const PICTURES = ACCEPT
 
 export function WorkspacePicture({ workspace, value, onClose }: { workspace: WorkspaceSummary; value: string; onClose: () => void }): ReactNode {
   const [picture, setPicture] = useState(value)
@@ -75,7 +129,7 @@ export function WorkspacePicture({ workspace, value, onClose }: { workspace: Wor
         }
       }}
     >
-      <Modal key="picture" title={L('ui.workspacePicture.workspacePicture')} onClose={onClose} className="workspace-picture">
+      <Modal usage="workspace_picture" key="picture" title={L('ui.workspacePicture.workspacePicture')} onClose={onClose} className="workspace-picture">
         <div className="workspace-picture__body">
           <p className="muted small modal__lead">{L('ui.workspacePicture.pictureShowsBesideThisWorkspaces')}</p>
           <div className={`workspace-picture__placeholder ${picture ? 'has-picture' : ''}`}>

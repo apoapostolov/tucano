@@ -36,8 +36,8 @@ export function settingsStructure({ admin, owner, team, servers, extensions = fa
     { id: 'workspace-context', page: 'geral', label: L('ui.settingsStructure.general'), icon: 'gear', color: 'var(--c-graphite)', keys: ['workspaceLabel', 'workspaceName', 'context', 'onboarding'], scope: 'workspace', visible: admin },
     { id: 'app-sidebar', page: 'geral', label: L('ui.settingsStructure.sidebar'), icon: 'layers', color: 'var(--c-teal)', keys: ['hideEmptyAsks', 'hideEmptyApprovals'], scope: 'personal', visible: true },
     { id: 'app-account', page: 'geral', label: L('ui.settingsStructure.tucanoAccount'), icon: 'user', color: 'var(--c-indigo)', keys: [], scope: 'personal', visible: admin },
-    { id: 'app-appearance', page: 'geral', label: L('ui.settingsStructure.appearance'), icon: 'sun', color: 'var(--c-amber)', keys: ['theme', 'holidayDecor', 'language', 'viewMode', 'menuBarOnly', 'sidebarHidden', 'hiddenOptionsInDropdown'], scope: 'mixed', visible: true },
-    { id: 'app-notifications', page: 'geral', label: L('ui.settingsStructure.notifications'), icon: 'bell', color: 'var(--c-rose)', keys: ['sounds'], scope: 'personal', visible: true },
+    { id: 'app-appearance', page: 'geral', label: L('ui.settingsStructure.appearance'), icon: 'sun', color: 'var(--c-amber)', keys: ['theme', 'skin', 'holidayDecor', 'language', 'viewMode', 'menuBarOnly', 'sidebarHidden', 'hiddenOptionsInDropdown'], scope: 'mixed', visible: true },
+    { id: 'app-notifications', page: 'geral', label: L('ui.settingsStructure.notifications'), icon: 'bell', color: 'var(--c-rose)', keys: ['sounds', 'reachOut'], scope: 'personal', visible: true },
     { id: 'app-dictation', page: 'geral', label: L('ui.settingsStructure.dictation'), icon: 'mic', color: 'var(--c-sky)', keys: ['voice'], scope: 'mixed', visible: admin },
     { id: 'app-conversation', page: 'geral', label: L('ui.settingsStructure.conversations'), icon: 'thread', color: 'var(--c-indigo)', keys: ['stepsOpen', 'steps', 'stepsLatest', 'showThinking', 'thinkingSize', 'replyShortcut', 'proceedButton'], scope: 'personal', visible: true },
     { id: 'agents-permissions', page: 'agentes', label: L('ui.settingsStructure.autonomy'), icon: 'shield', color: 'var(--accent)', keys: ['autonomy', 'actionRules', 'outsideGuard'], scope: 'workspace', visible: admin },
@@ -112,7 +112,8 @@ export const settingsTabAliases: Readonly<Record<string, SettingsSectionId>> = {
   harnesses: 'harnesses-keys',
   pessoas: 'workspace-people',
   atividade: 'workspace-activity',
-  conta: 'app-account'
+  conta: 'app-account',
+  aparencia: 'app-appearance'
 }
 
 // What the search finds besides a subject's name: the controls in it, as a person would call them.
@@ -122,7 +123,7 @@ function settingsTerms(): Readonly<Record<SettingsSectionId, readonly string[]>>
     'app-sidebar': [L('ui.settingsStructure.hideEmptyAsks'), L('ui.settingsStructure.hideEmptyApprovals')],
     'app-account': [L('ui.settingsStructure.signIn2'), L('ui.settingsStructure.signOut'), L('ui.settingsStructure.email'), L('ui.settingsStructure.yourTucanos'), L('ui.settingsStructure.store'), L('ui.settingsStructure.publish')],
     'app-appearance': [L('ui.settingsStructure.lightOrDarkTheme'), L('ui.desktop.density'), L('ui.settingsStructure.christmasDecoration'), L('ui.settingsStructure.language'), L('ui.settingsStructure.timeFormat'), L('ui.settingsStructure.n24Hour'), L('ui.settingsStructure.n12Hour'), L('ui.settingsStructure.howItLooksSimpleOrComplete'), L('ui.settingsStructure.simpleMode'), L('ui.settingsStructure.menuBar'), 'Dock', L('ui.settingsStructure.inTheSidebar'), L('ui.settingsStructure.takeOutOfTheSidebar'), L('ui.settingsStructure.hiddenItems'), L('ui.pages.hiddenOptionsInDropdown')],
-    'app-notifications': [L('ui.settingsStructure.sounds'), L('ui.settingsStructure.testANotification')],
+    'app-notifications': [L('ui.settingsStructure.agentsWriteToYouFirst'), L('ui.settingsStructure.reminders'), L('ui.settingsStructure.sounds'), L('ui.settingsStructure.testANotification')],
     'app-dictation': [L('ui.settingsStructure.dictationModel'), L('ui.settingsStructure.microphone'), L('ui.settingsStructure.detectTheLanguage'), 'whisper'],
     'app-conversation': [L('ui.settingsStructure.showTheAgentsSteps'), L('ui.settingsStructure.showReasoning'), L('ui.settingsStructure.reasoning'), L('ui.settingsStructure.oneClickApprovalButton'), L('ui.settingsStructure.reasoningPanelHeight'), L('ui.settingsStructure.stepsShown'), L('ui.settingsStructure.olderSteps'), L('ui.settingsStructure.surveys'), L('ui.settingsStructure.sendFeedback'), L('ui.settingsStructure.helpImproveTucano'), L('ui.settingsStructure.usageData')],
     'agents-permissions': [L('ui.settingsStructure.approvals'), L('ui.settingsStructure.carefulNormalOrNoLocks'), L('ui.settingsStructure.adjustActionByAction'), L('ui.settingsStructure.askFirstAfterReadingSomething')],

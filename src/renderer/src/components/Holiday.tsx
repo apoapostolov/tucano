@@ -1,5 +1,5 @@
-// Christmas (shared/holiday.ts): the lights over the conversation and the snow over the whole
-// window. The hat and the red are CSS, under :root[data-holiday] (App.tsx sets it).
+// Christmas (shared/holiday.ts): the lights over the conversation and the snow over the whole window. The hat, and the red of what has no look
+// of its own (skins.css), are CSS, under :root[data-holiday] (App.tsx sets it).
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { dayKey, holidayOn, isChristmasDay, shouldSnowForCleared, shouldSnowForDay } from '../../../shared/holiday'
 import { docsWaitingCount, inboxCount, pendingApprovals, teamMode, useStore } from '../store'

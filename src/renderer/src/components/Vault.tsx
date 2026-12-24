@@ -10,7 +10,7 @@ import { L, locale } from '../../../shared/lang'
 import { keyNameError, loginOrigin, parseEnv, parseLoginCsv, protonPlaceholder, type CsvLogin, type EnvLine, type KeyRequestAnswer, type VaultKey, type VaultLogin, type VaultUse } from '../../../shared/vault'
 import type { Approval, BrowserSession, BrowserSessions } from '../../../shared/types'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { agentById, amAdmin, answerKeyRequest, browserSessions, browserSignOut, canDecide, decideApproval, importVaultKeys, importVaultLogins, isTeam, navigate, personById, personName, protonPassItems, removeVaultKey, removeVaultLogin, saveVaultKey, saveVaultLogin, setVaultKeyAgent, setVaultLoginAgent, teamMode, useStore, vaultKeys, vaultLogins, vaultUses, type Agent } from '../store'
+import { isLeve, agentById, amAdmin, answerKeyRequest, browserSessions, browserSignOut, canDecide, decideApproval, importVaultKeys, importVaultLogins, isTeam, navigate, personById, personName, protonPassItems, removeVaultKey, removeVaultLogin, saveVaultKey, saveVaultLogin, setVaultKeyAgent, setVaultLoginAgent, teamMode, useStore, vaultKeys, vaultLogins, vaultUses, type Agent } from '../store'
 import { confirmDialog } from './Dialogs'
 import { Modal } from './Modal'
 import { Field, Page, Toggle } from './Pages'
@@ -212,6 +212,7 @@ function LoginRow({ l, canChange, onEdit, onRemove }: { l: VaultLogin; canChange
 }
 
 export function LoginEditor({ l, mine, agentId, onClose, onSaved }: { l?: VaultLogin; mine: boolean; agentId?: string; onClose: () => void; onSaved: (l: VaultLogin) => void }): ReactNode {
+  const leve = useStore(isLeve)
   const agents = useStore((s) => s.agents.filter(isTeam))
   const [site, setSite] = useState(l ? host(l.origin) : '')
   const [username, setUsername] = useState('')
@@ -230,7 +231,7 @@ export function LoginEditor({ l, mine, agentId, onClose, onSaved }: { l?: VaultL
   }
   const toggle = (id: string): void => setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]))
   return (
-    <Modal title={l ? L('ui.vault.editTheLoginForHost', { host: host(l.origin) }) : mine ? L('ui.vault.newPersonalLogin2') : L('ui.vault.newLogin')} onClose={onClose}>
+    <Modal usage="vault_login" title={l ? L('ui.vault.editTheLoginForHost', { host: host(l.origin) }) : mine ? L('ui.vault.newPersonalLogin2') : L('ui.vault.newLogin')} onClose={onClose}>
       <form
         className="vault-editor"
         onSubmit={(e) => {
@@ -252,7 +253,7 @@ export function LoginEditor({ l, mine, agentId, onClose, onSaved }: { l?: VaultL
             {agents.map((a) => (
               <label key={a.id} className={`chip ${chosen.includes(a.id) ? 'is-on' : ''}`}>
                 <input type="checkbox" checked={chosen.includes(a.id)} onChange={() => toggle(a.id)} />
-                <AgentAvatar agent={a} size={16} /> {a.name}
+                <AgentAvatar agent={a} size={leve ? 16 : 28} /> {a.name}
                 {!a.browser && <span className="muted small"> · {L('ui.vault.noBrowser')}</span>}
               </label>
             ))}
@@ -319,6 +320,7 @@ function KeyRow({ k, canChange, onEdit, onRemove }: { k: VaultKey; canChange: bo
 }
 
 function KeyEditor({ k, mine, admin, onClose, onSaved }: { k?: VaultKey; mine: boolean; admin: boolean; onClose: () => void; onSaved: () => void }): ReactNode {
+  const leve = useStore(isLeve)
   const agents = useStore((s) => s.agents.filter(isTeam))
   const [name, setName] = useState(k?.name ?? '')
   const [value, setValue] = useState('')
@@ -347,7 +349,7 @@ function KeyEditor({ k, mine, admin, onClose, onSaved }: { k?: VaultKey; mine: b
   }
   const toggle = (id: string): void => setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]))
   return (
-    <Modal title={k ? L('ui.vault.editName', { name: k.name }) : mine ? L('ui.vault.newPersonalKey2') : L('ui.vault.newKey')} onClose={onClose}>
+    <Modal usage="vault_key" title={k ? L('ui.vault.editName', { name: k.name }) : mine ? L('ui.vault.newPersonalKey2') : L('ui.vault.newKey')} onClose={onClose}>
       <form
         className="vault-editor"
         onSubmit={(e) => {
@@ -381,7 +383,7 @@ function KeyEditor({ k, mine, admin, onClose, onSaved }: { k?: VaultKey; mine: b
             {agents.map((a) => (
               <label key={a.id} className={`chip ${chosen.includes(a.id) ? 'is-on' : ''}`}>
                 <input type="checkbox" checked={chosen.includes(a.id)} onChange={() => toggle(a.id)} />
-                <AgentAvatar agent={a} size={16} /> {a.name}
+                <AgentAvatar agent={a} size={leve ? 16 : 28} /> {a.name}
                 {!a.computer && <span className="muted small"> · {L('ui.vault.noComputer')}</span>}
               </label>
             ))}
@@ -437,7 +439,7 @@ function ImportEnv({ have, mine, onClose, onSaved }: { have: VaultKey[]; mine: b
       .finally(() => setBusy(false))
   }
   return (
-    <Modal title={L('ui.vault.importEnv')} onClose={onClose}>
+    <Modal usage="vault_import" title={L('ui.vault.importEnv')} onClose={onClose}>
       <p className="small modal__lead">{L('ui.vault.pasteTheFileContentsEach')}</p>
       <textarea className="vault-import__text" rows={6} spellCheck={false} autoFocus value={text} placeholder={'STRIPE_KEY=sk_live_…\nDATABASE_URL=postgres://…'} onChange={(e) => setText(e.target.value)} />
       {lines.length > 0 && (
@@ -538,7 +540,7 @@ function ImportCsv({ have, mine, onClose, onSaved }: { have: VaultLogin[]; mine:
       .finally(() => setBusy(false))
   }
   return (
-    <Modal title={L('ui.vault.importTheBrowsersLogins')} onClose={onClose}>
+    <Modal usage="vault_import" title={L('ui.vault.importTheBrowsersLogins')} onClose={onClose}>
       <p className="small modal__lead">
         {L('ui.vault.chromeSettingsPasswordsExport')}
       </p>
@@ -928,7 +930,7 @@ export function KeyRequestCard({ approval, compact }: { approval: Approval; comp
   const ready = keyName ? !!value.trim() : !!username.trim() && !!password
   const ownWords = !team ? '' : admin && forTeam ? L('ui.vault.savedWithTheTeamsItems') : approval.requestedBy && approval.requestedBy !== you ? L('ui.vault.savedWithYourItemsWhoCan', { who, requester }) : L('ui.vault.savedWithYourItemsWhoCan2', { who })
   return (
-    <div className={`approval approval--${approval.state} key-request ${compact ? 'approval--compact' : ''}`}>
+    <div className={`approval approval--${approval.state} key-request ${pending ? 'ticket' : ''} ${compact ? 'approval--compact' : ''}`}>
       <div className="approval__head">
         <span className="approval__badge">
           <Icon name={keyName ? 'key' : 'lock'} size={13} />

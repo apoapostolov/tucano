@@ -19,6 +19,7 @@ const state = { you: 'p1', people: [{ id: 'p1', name: 'You' }], settings: {} as 
 vi.mock('../src/renderer/src/store', () => ({
   useStore: (select: (s: unknown) => unknown) => select(state),
   teamMode: () => false,
+  isLeve: () => false,
   amAdmin: () => false,
   personById: (s: { people: { id: string }[] }, id?: string) => s.people.find((p) => p.id === id),
   answerDecision: (...args: unknown[]) => answer(args[0] as string, args[1] as number, args[2]),
