@@ -30,8 +30,9 @@ const ROW = `
       ${CHEVRON}
     </button>
     <button class="retry">Continue</button>
-    <button class="retry">Follow</button>
+    <button type="button" class="steps__ask-pill steps__steer-pill"><span class="steps__ask-pill__word">Follow</span></button>
     <div class="receipt"><button class="receipt__line">Sonnet · 12.4k tokens · 7s</button></div>
+    <span class="wiki-keep"><button class="link">Save to wiki</button></span>
     <div class="msg__actions">
       <button class="msg__copy" title="Copy as Markdown" aria-label="Copy as Markdown">${COPY_GLYPH}</button>
       <button class="msg__replyto" title="Reply to message" aria-label="Reply to message">${REPLY_GLYPH}</button>
@@ -91,9 +92,9 @@ for (const c of cases) {
         return { columnGap: css.columnGap, rowGap: css.rowGap }
       })
       expect(style).toEqual({ columnGap: '10px', rowGap: '6px' })
-      expect(await row.locator('.msg__meta > .thread-link + .retry + .retry + .receipt').count()).toBe(1)
+      expect(await row.locator('.msg__meta > .thread-link + .retry + .steps__steer-pill + .receipt').count()).toBe(1)
       const firstAction = await box(row.locator('.retry').nth(0))
-      const secondAction = await box(row.locator('.retry').nth(1))
+      const secondAction = await box(row.locator('.steps__steer-pill').first())
       for (const [previous, next] of [[pill, firstAction], [firstAction, secondAction]] as const) {
         if (next.top >= previous.bottom) {
           expect(Math.abs(next.left - meta.left)).toBeLessThanOrEqual(0.5)
@@ -124,6 +125,45 @@ for (const c of cases) {
       expect(glyph.top).toBeLessThan(copy.bottom)
       expect(copy.top).toBeGreaterThanOrEqual(meta.top - 0.5)
       expect(copy.bottom).toBeLessThanOrEqual(meta.bottom + 0.5)
+      // Follow, the token count and Save to wiki share one 22 px band and line up vertically.
+      const keep = await box(row.locator('.wiki-keep'))
+      const styleOf = (selector: string) =>
+        row.locator(selector).first().evaluate((el) => {
+          const style = getComputedStyle(el)
+          return { height: style.height, lineHeight: style.lineHeight, display: style.display, alignItems: style.alignItems }
+        })
+      const followStyle = await styleOf('.steps__ask-pill')
+      const receiptStyle = await styleOf('.receipt__line')
+      const keepStyle = await styleOf('.wiki-keep')
+      for (const [style, name] of [[followStyle, '.steps__ask-pill'], [receiptStyle, '.receipt__line'], [keepStyle, '.wiki-keep']] as const) {
+        expect(style.height, name).toBe('22px')
+        expect(style.lineHeight, name).toBe('22px')
+      }
+      expect(receiptStyle.display).toBe('inline-flex')
+      // A flex item blockifies inline-flex to flex; either keeps the same centered band.
+      expect(keepStyle.display).toBe('flex')
+      expect(receiptStyle.alignItems).toBe('center')
+      expect(keepStyle.alignItems).toBe('center')
+      const sameLine = (a: { top: number; bottom: number }, b: { top: number; bottom: number }): boolean => a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5
+      if (sameLine(receipt, keep)) {
+        expect(Math.abs(keep.top - receipt.top)).toBeLessThanOrEqual(0.5)
+        expect(Math.abs(keep.bottom - receipt.bottom)).toBeLessThanOrEqual(0.5)
+      }
+      const textCenter = (selector: string) =>
+        row.locator(selector).first().evaluate((el) => {
+          const style = getComputedStyle(el)
+          if (style.display === 'none' || style.visibility === 'hidden') return null
+          const range = document.createRange()
+          range.selectNodeContents(el)
+          const r = range.getBoundingClientRect()
+          return r.width || r.height ? (r.top + r.bottom) / 2 : null
+        })
+      const [followCenter, receiptCenter, keepCenter] = await Promise.all([textCenter('.steps__ask-pill__word'), textCenter('.receipt__line'), textCenter('.wiki-keep .link')])
+      const close = (a: number | null, b: number | null): boolean => a === null || b === null || Math.abs(a - b) <= 0.75
+      if (sameLine(secondAction, receipt)) expect(close(followCenter, receiptCenter)).toBe(true)
+      if (sameLine(receipt, keep)) expect(close(receiptCenter, keepCenter)).toBe(true)
+      if (sameLine(secondAction, keep)) expect(close(followCenter, keepCenter)).toBe(true)
+      expect(keep.left >= receipt.right - 0.5 || keep.top >= receipt.bottom).toBe(true)
     } finally {
       await browser.close()
     }

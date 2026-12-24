@@ -5360,6 +5360,19 @@ body.is-resizing webview {
 .msg__meta .wiki-keep {
   margin: 0;
 }
+/* Follow, the token count and Save to wiki share one 22 px line band: the same height and the same
+   line-height on the text, so a block button does not sit a few pixels lower than the pill. */
+.msg__meta .receipt__line,
+.msg__meta .wiki-keep,
+.msg__meta .steps__ask-pill {
+  height: 22px;
+  line-height: 22px;
+}
+.msg__meta .receipt__line,
+.msg__meta .wiki-keep {
+  display: inline-flex;
+  align-items: center;
+}
 /* The reply's footer line holds the action pills first, then the numbers: one row, centred, so a
    22 px pill and 12 px text share a band instead of hanging from a text baseline. */
 .msg__meta {
