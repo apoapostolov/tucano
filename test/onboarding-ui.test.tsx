@@ -518,9 +518,9 @@ describe('the sidebar and the missions', () => {
     expect(store.navigate).toHaveBeenCalledWith({ kind: 'settings' })
     await openMenu()
     expect(menuItems().join(' | ')).not.toMatch(/Conectores|Configurações/)
-    // Enviar feedback is at the foot from the start, for everyone, always in sight; not in the menu.
-    expect([...document.querySelectorAll('.sidebar__foot .sidebar__tool')].map((x) => x.textContent)).toEqual(['Enviar feedback', 'Conectores', 'Cofre'])
-    expect(menuItems()).not.toContain('Enviar feedback')
+    // Enviar feedback is in the account menu; Conectores and Cofre sit at the foot.
+    expect([...document.querySelectorAll('.sidebar__foot .sidebar__tool')].map((x) => x.textContent)).toEqual(['Conectores', 'Cofre'])
+    expect(menuItems()).toContain('Enviar feedback')
   })
 
   it('grows as missions bring parts, tagged new until opened', async () => {
@@ -528,7 +528,7 @@ describe('the sidebar and the missions', () => {
     await render(<Sidebar />)
     expect(text()).toContain('Você liberou Conectores')
     const connectors = document.querySelector('.sidebar__tool--connectors')!
-    expect(connectors.textContent).toContain('NOVO')
+    expect(connectors.textContent).toContain('Novo')
     await click(connectors)
     expect(store.updateSettings).toHaveBeenCalledWith({ onboarding: { done: true, fresh: true, seen: ['connectors'] } })
     expect(store.navigate).toHaveBeenCalledWith({ kind: 'connectors' })
@@ -540,9 +540,9 @@ describe('the sidebar and the missions', () => {
     fake = state({ agents: [lia], conversations: [geral], routines: [routine], settings: { onboarding: { done: true, fresh: true } } })
     await render(<Sidebar />)
     expect(labels()).toEqual(['Perguntas', 'Aprovações', 'Operação', 'Loja', 'geral', 'Tuca', 'Lia'])
-    expect(document.querySelector('[data-hub="operations"]')?.textContent).toContain('NOVO')
+    expect(document.querySelector('[data-hub="operations"]')?.textContent).toContain('Novo')
     await render(<Hub tab="routines">{null}</Hub>)
-    expect(tabs()).toEqual(['RotinasNOVO', 'Boletim', 'Uso e limites'])
+    expect(tabs()).toEqual(['RotinasNovo', 'Boletim', 'Uso e limites'])
     expect(document.querySelector('.hub__title')?.textContent).toBe('Operação')
     // Opened, it stops being new.
     expect(store.updateSettings).toHaveBeenCalledWith({ onboarding: { done: true, fresh: true, seen: ['routines'] } })

@@ -76,7 +76,7 @@ describe('the Asks page', () => {
   it('carries the decisions of a question that has them', () => {
     const html = page([{ ...q('q1', 'a1', 'dm1', 'Qual caminho?'), decisions: [{ question: 'Qual caminho?', kind: 'single', options: [{ label: 'Um' }, { label: 'Outro' }] }] }])
     expect(html).toContain('class="ask ask--answer')
-    expect(html).toContain('Esperando você')
+    expect(html).toContain('Lia precisa da sua resposta')
     expect(html).toContain('Um')
   })
 

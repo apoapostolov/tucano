@@ -51,7 +51,7 @@ const button = () => [...document.querySelectorAll('button')].find((b) => /Refre
 it('puts a Refresh Models button at the top without changing the other page words', () => {
   const btn = button()
   expect(btn.textContent).toBe('Refresh Models')
-  expect(btn.closest('.agent-models__top')).not.toBeNull()
+  expect(btn.closest('.agent-models__bulk-foot')).not.toBeNull()
   expect(btn.getAttribute('aria-busy')).toBe('false')
   expect(document.body.textContent).toContain('Change each agent’s model')
 })
