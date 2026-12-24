@@ -25,7 +25,6 @@ on:
         default: ''
   release:
     types: [published]
-    tags: ['dd-*']
 
 permissions:
   contents: write
@@ -36,6 +35,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'dd-')
     name: ${{ matrix.os }} ${{ matrix.arch }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
