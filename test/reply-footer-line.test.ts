@@ -169,3 +169,21 @@ for (const c of cases) {
     }
   })
 }
+
+it.skipIf(!existsSync(chromium.executablePath()))('keeps the Follow pill rounded border inside a conversation', async () => {
+  const browser = await chromium.launch({ headless: true })
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+    await page.setContent(`<style>${css}</style><div class="conversation">${CHANNEL()}</div>`)
+    const style = await page.locator('.msg__meta .steps__steer-pill').evaluate((el) => {
+      const s = getComputedStyle(el)
+      return { width: s.borderTopWidth, style: s.borderTopStyle, color: s.borderTopColor, radius: s.borderRadius }
+    })
+    expect(style.width).toBe('1px')
+    expect(style.style).toBe('solid')
+    expect(style.color).not.toBe('rgba(0, 0, 0, 0)')
+    expect(style.radius).toBe('999px')
+  } finally {
+    await browser.close()
+  }
+})

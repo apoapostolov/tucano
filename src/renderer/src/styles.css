@@ -23892,8 +23892,6 @@ input.onb-card__name:focus, input.onb-card__role:focus { border-color: var(--acc
 /* The live line: what it's doing, how long, Stop. Steering shows under the pointer. */
 /* Steer and Stop wait under the pointer: at rest the line is what it's doing and for how long. */
 .conversation :is(.steps__steer-pill, .steps__stop) {
-  border-color: transparent;
-  background: none;
   display: none;
 }
 .conversation .msg:hover :is(.steps__steer-pill, .steps__stop),

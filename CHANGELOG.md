@@ -21,6 +21,7 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 ### Fixed
 
 - **The Follow pill, token count and Save to wiki line up on one row.** The reply footer gives all three the same 22 px line band, so the token count no longer sits a few pixels lower than its neighbours.
+- **The Follow pill under a reply keeps its rounded border.** The conversation rule that hides live-line controls no longer strips the pill outline and hover fill from the footer Follow button.
 - **Delegated requests follow upstream's scoped implementation.** An agent only goes on with the requests open in the conversation and subject that started them, and no longer re-sends completed ones as open work. Its older open requests here are listed apart in its prompt, so a new message can cancel or answer one without the agent taking it on by itself.
 - **A request ends with its answer or with the doer's reason.** An agent that cannot do a request handed to it says why (`cant_do`), and the request comes back as Não conseguiu · reason instead of a done with nothing in it. Cancel request on the request line is the person's way to stop one; Mark done and the optional Jev completion review are gone.
 
