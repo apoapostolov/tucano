@@ -5600,6 +5600,16 @@ export function NoticeSettingsCard({ settings, update }: { settings: Settings; u
             <Toggle on={notice.act} onChange={(v) => set({ act: v })} />
           </div>
           <div className="key-row">
+            <Icon name="spark" />
+            <div className="grow">
+              <strong>{L('ui.pages.useTucanoTheme')}</strong>
+              <p className="muted small">
+                {L('ui.pages.useTucanoThemeHint')}
+              </p>
+            </div>
+            <Toggle on={notice.theme} onChange={(v) => set({ theme: v })} />
+          </div>
+          <div className="key-row">
             <Icon name="sun" />
             <div className="grow">
               <strong>{L('ui.pages.skin')}</strong>

@@ -3,8 +3,10 @@
 // window of its own (src/main/notice.ts), and what waits on a decision comes from the core with
 // `noticeFeed`. The rules live here so the window, the core and the tests read them the same way.
 import { L } from './lang'
+import { DEFAULT_SKIN, SKINS } from './skins'
 import { ACCESS_REQUEST } from './types'
 import type { Lang } from './lang'
+import type { Skin } from './skins'
 import type { Agent, Approval, ArtifactKind, Conversation, Inbox, Settings } from './types'
 
 export const NOTICE_SECONDS = 6 // what a card stays once it's shown, before it fades
@@ -35,6 +37,7 @@ export interface NoticeSettings {
   hover?: boolean // the pointer on the stack holds the cards there (default on)
   area?: NoticeArea // where the cards are, chosen on screen (default: the bottom right corner)
   skin?: NoticeSkin // light, dark, or whatever the system is on (default)
+  theme?: boolean // paint the whole card with the selected Tucano look (default off)
   stack?: boolean // one card at a time, the rest waiting behind it (default: the list)
 }
 
@@ -46,6 +49,8 @@ export interface NoticeRules {
   hover: boolean
   area?: NoticeArea // where the cards are; unset: the bottom right corner
   skin: NoticeSkin
+  look: Skin // the selected 0.9.0 look, carried to the cards' window
+  theme: boolean // whether the cards wear the look instead of the neutral OS skin
   stack: boolean // one card at a time, the rest behind it
 }
 
@@ -54,7 +59,7 @@ export interface NoticeRules {
 export const noticeModeOf = (s: NoticeSettings | undefined): NoticeMode =>
   s?.mode === 'native' ? 'native' : s?.mode === 'enhanced' ? 'enhanced' : s?.on === false ? 'native' : 'enhanced'
 
-export const noticeOf = (s: Pick<Settings, 'notice'>): NoticeRules => {
+export const noticeOf = (s: Pick<Settings, 'notice'> & { skin?: Settings['skin'] }): NoticeRules => {
   const mode = noticeModeOf(s.notice)
   return {
     mode,
@@ -63,6 +68,8 @@ export const noticeOf = (s: Pick<Settings, 'notice'>): NoticeRules => {
     seconds: Math.min(NOTICE_MAX_SECONDS, Math.max(NOTICE_MIN_SECONDS, Math.round(s.notice?.seconds ?? NOTICE_SECONDS))),
     hover: s.notice?.hover !== false,
     skin: s.notice?.skin === 'light' || s.notice?.skin === 'dark' ? s.notice.skin : 'system',
+    look: typeof s.skin === 'string' && (SKINS as readonly string[]).includes(s.skin) ? s.skin : DEFAULT_SKIN,
+    theme: s.notice?.theme === true,
     stack: s.notice?.stack === true,
     ...(s.notice?.area ? { area: clampArea(s.notice.area) } : {})
   }

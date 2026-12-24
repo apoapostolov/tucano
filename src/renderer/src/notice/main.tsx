@@ -5,6 +5,7 @@ import { NoticeWindow } from './Notice'
 import { startLang } from './feed'
 import '@fontsource-variable/inter/opsz.css'
 import '../styles.css' // the app's own: the palette, the type, the buttons and the agents' faces
+import '../skins.css' // the 0.9.0 looks, when the enhanced cards wear the Tucano theme
 import './notice.css'
 
 // One page, two windows: the cards over the app, and the rectangle the person draws for them

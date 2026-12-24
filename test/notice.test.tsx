@@ -46,9 +46,9 @@ afterEach(() => setLang('pt'))
 
 describe('how the cards are set', () => {
   it('is on by default, decides from the card, keeps each one six seconds, and holds it under the pointer', () => {
-    expect(noticeOf({})).toEqual({ mode: 'enhanced', on: true, act: true, seconds: NOTICE_SECONDS, hover: true, skin: 'system', stack: false })
+    expect(noticeOf({})).toEqual({ mode: 'enhanced', on: true, act: true, seconds: NOTICE_SECONDS, hover: true, skin: 'system', look: 'papel', theme: false, stack: false })
     // One choice at a time: what isn't chosen keeps its default.
-    expect(noticeOf({ notice: { hover: false } })).toEqual({ mode: 'enhanced', on: true, act: true, seconds: NOTICE_SECONDS, hover: false, skin: 'system', stack: false })
+    expect(noticeOf({ notice: { hover: false } })).toEqual({ mode: 'enhanced', on: true, act: true, seconds: NOTICE_SECONDS, hover: false, skin: 'system', look: 'papel', theme: false, stack: false })
     // A skin is only light, dark or the system's; the stack is on only when asked for.
     expect(noticeOf({ notice: { skin: 'dark', stack: true } })).toMatchObject({ skin: 'dark', stack: true })
     expect(noticeOf({ notice: { on: false } }).on).toBe(false)

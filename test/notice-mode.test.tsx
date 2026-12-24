@@ -15,7 +15,7 @@ const settings = (notice: Settings['notice']): Settings => ({ workspaceName: 'Ca
 const drawn = (notice: Settings['notice']): string => renderToStaticMarkup(<NotificationCard settings={settings(notice)} update={() => {}} />)
 
 // The words of the rows that only the cards have, in the language the page is in.
-const CARDS_ONLY = ['Where they appear', 'Decide from the notification', 'Skin', 'Time on screen', 'Stack mode', 'Stays under the pointer']
+const CARDS_ONLY = ['Where they appear', 'Decide from the notification', 'Use Tucano theme', 'Skin', 'Time on screen', 'Stack mode', 'Stays under the pointer']
 
 beforeEach(() => {
   setLang('en')
@@ -73,7 +73,7 @@ describe('Settings › Notifications: Native or Enhanced', () => {
 
   it('keeps a setting made in Enhanced when the mode is written, and takes the mode in a patch as anyone’s own', () => {
     expect(settingsPatchError({ notice: { mode: 'native' } })).toBeUndefined()
-    expect(settingsPatchError({ notice: { mode: 'enhanced', act: false, seconds: 9 } })).toBeUndefined()
+    expect(settingsPatchError({ notice: { mode: 'enhanced', act: false, seconds: 9, theme: true } })).toBeUndefined()
     expect(settingsPatchError({ notice: 'native' })).toBeDefined()
     expect(PERSONAL_SETTINGS).toContain('notice')
     // The settings the other mode reads are kept, not dropped: coming back finds them as they were.

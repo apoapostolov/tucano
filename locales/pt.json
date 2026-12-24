@@ -8581,6 +8581,8 @@
   "ui.pages.useExportEverythingInThe": "Trouxe o Tucano do seu computador? No app do computador, use Exportar tudo (Configurações › Geral) e envie o arquivo aqui: agentes, conversas, memórias, wiki e arquivos substituem os deste Tucano. Um backup diário (.db, da pasta de backups) também serve, só com o banco.",
   "ui.pages.useLightDarkOrSystemAppearance": "As cores do próprio sistema, no claro e no escuro, com o destaque do Windows, do Mac ou do Linux de agora. Sistema acompanha a troca do dia pra noite.",
   "ui.pages.useTheMicrophoneOrSpaceMac": "Fale em vez de digitar: clique no microfone do campo de mensagem, ou ⌥ Espaço no Mac e Ctrl+Espaço nos outros, e clique de novo para terminar.",
+  "ui.pages.useTucanoTheme": "Usar o tema do Tucano",
+  "ui.pages.useTucanoThemeHint": "Pinta os avisos com o visual escolhido em Aparência. A aparência dos avisos escolhe o lado claro ou escuro.",
   "ui.pages.useYourEndpointWithoutInstalling": "Onde os agentes rodam: um endpoint seu, sem instalar nada, ou um programa como você configurou (no seu plano, no gateway da empresa ou nos seus provedores). Dos programas, o Tucano nunca vê nem guarda as credenciais; a chave de um endpoint fica guardada aqui, cifrada.",
   "ui.pages.usedInMonth": "Usou {used} em {month}.",
   "ui.pages.usedOfLimitInMonth": "{used} de {limit} usados em {month}",

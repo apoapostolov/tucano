@@ -8581,6 +8581,8 @@
   "ui.pages.useExportEverythingInThe": "Use Export everything in the desktop app (Settings › General), then import the file here. It replaces this Tucano’s agents, conversations, memories, wiki and files. A daily .db backup from the backups folder restores only the database.",
   "ui.pages.useLightDarkOrSystemAppearance": "Use light, dark, or system appearance with the operating system’s accent color.",
   "ui.pages.useTheMicrophoneOrSpaceMac": "Use the microphone or ⌥ Space (Mac), Ctrl+Space elsewhere; select it again to stop.",
+  "ui.pages.useTucanoTheme": "Use Tucano theme",
+  "ui.pages.useTucanoThemeHint": "Paint the notification cards with the look chosen in Appearance. Skin picks the light or dark side.",
   "ui.pages.useYourEndpointWithoutInstalling": "Use your endpoint without installing software, or a runtime on your plan, company gateway or provider. Tucano never sees or stores runtime credentials; endpoint keys stay encrypted here.",
   "ui.pages.usedInMonth": "It used {used} in {month}.",
   "ui.pages.usedOfLimitInMonth": "{used} of {limit} used in {month}",

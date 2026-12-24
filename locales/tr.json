@@ -6470,6 +6470,8 @@
   "ui.pages.useDefault": "Varsayılanı kullan",
   "ui.pages.useExportEverythingInThe": "Masaüstü uygulamasında Her şeyi dışa aktar’ı (Ayarlar › Genel) kullan, sonra dosyayı burada içe aktar. Bu Tucano’nun ajanlarının, konuşmalarının, anılarının, wiki’sinin ve dosyalarının yerini alır. Yedekler klasöründeki günlük bir .db yedeği yalnızca veritabanını geri yükler.",
   "ui.pages.useTheMicrophoneOrSpaceMac": "Mikrofonu veya ⌥ Space (Mac), diğerlerinde Ctrl+Space kullan; durdurmak için yeniden seç.",
+  "ui.pages.useTucanoTheme": "Tucano temasını kullan",
+  "ui.pages.useTucanoThemeHint": "Bildirim kartlarını Görünüm'de seçilen temayla boyar. Aparência açık veya koyu yanı seçer.",
   "ui.pages.useYourEndpointWithoutInstalling": "Uç noktanı yazılım kurmadan kullan; ya da planındaki, şirket ağ geçidindeki veya sağlayıcıdaki bir çalışma ortamını kullan. Tucano çalışma ortamı kimlik bilgilerini hiçbir zaman görmez ve saklamaz; uç nokta anahtarları burada şifreli kalır.",
   "ui.pages.usedInMonth": "{month} ayında {used} kullandı.",
   "ui.pages.usedOfLimitInMonth": "{month} ayında {used} / {limit} kullanıldı",

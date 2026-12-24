@@ -30,6 +30,7 @@ import {
   type NoticeRules
 } from '../../../shared/notice'
 import type { Answer, Decision } from '../../../shared/questions'
+import { DEFAULT_SKIN } from '../../../shared/skins'
 import { ACCESS_REQUEST } from '../../../shared/types'
 import { call } from '../rpc'
 import { AgentAvatar, Icon } from '../components/ui'
@@ -37,7 +38,7 @@ import { AskCard } from '../components/Decisions'
 import { toolWords } from '../components/Conversation'
 import { link, startFeed } from './feed'
 
-const RULES: NoticeRules = { mode: 'enhanced', on: true, act: true, seconds: NOTICE_SECONDS, hover: true, skin: 'system', stack: false }
+const RULES: NoticeRules = { mode: 'enhanced', on: true, act: true, seconds: NOTICE_SECONDS, hover: true, skin: 'system', look: DEFAULT_SKIN, theme: false, stack: false }
 
 const KIND_LABEL: Record<NoticeCard['kind'], () => string> = {
   approval: () => L('ui.notice.notice.approval'),
@@ -247,8 +248,9 @@ export function NoticeWindow(): ReactNode {
   const [up, setUp] = useState(true) // the newest card nearest the edge the person chose
   const [system, setSystem] = useState({ dark: false, accent: '#d9581a' }) // what the system's skin is now
   const rules = feed?.rules ?? RULES
-  // The sky the cards are painted with: the system's, or the one the person pinned.
-  const skin = rules.skin === 'system' ? (system.dark ? 'dark' : 'light') : rules.skin
+  // The light or dark side, from the system's own or the one the person pinned. With the theme on,
+  // this side picks which half of the selected look light-dark() resolves to.
+  const side = rules.skin === 'system' ? (system.dark ? 'dark' : 'light') : rules.skin
   const upRef = useRef(up)
   upRef.current = up
 
@@ -324,9 +326,23 @@ export function NoticeWindow(): ReactNode {
   useEffect(() => {
     window.tucano.notice.count(cards.length)
   }, [cards.length])
+  // The neutral OS skin uses its own attribute; the look uses data-skin like the rest of the app,
+  // so they never fight over the same mark. data-theme and color-scheme keep light-dark() on the
+  // side the Skin row chose, whatever the computer is set to.
   useEffect(() => {
-    document.documentElement.dataset['skin'] = skin
-  }, [skin])
+    const root = document.documentElement
+    if (rules.theme) {
+      root.dataset['skin'] = rules.look
+      delete root.dataset['noticeSkin']
+      root.dataset['noticeTheme'] = 'true'
+    } else {
+      delete root.dataset['skin']
+      root.dataset['noticeSkin'] = side
+      delete root.dataset['noticeTheme']
+    }
+    root.dataset['theme'] = side
+    root.style.colorScheme = side
+  }, [rules.theme, rules.look, side])
   useEffect(() => {
     document.documentElement.style.setProperty('--os-accent', system.accent)
   }, [system.accent])
