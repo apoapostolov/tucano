@@ -1,0 +1,175 @@
+# Fork-only driver build. Upstream's windows.yml and linux.yml belong to the released
+# Tucano app (v<version> tags, signed/notarized Mac release); this workflow builds
+# TucanoNext from daily-driver-latest for Windows, Linux and macOS.
+#
+# Triggers: every push to daily-driver-latest, manual dispatch with an optional ref,
+# and published dd-<version> releases ("Tucano Daily Driver <version>"). Push and
+# dispatch keep the files as workflow artifacts; a published dd-* release also gets
+# the files attached to that release. No secrets are required: TUCANO_TELEMETRY_SECRET
+# is optional and an absent one just sends no usage data.
+#
+# GitHub's Mac runners have no Developer ID certificate, so macOS builds are ad-hoc
+# signed (identity "-") with hardenedRuntime and the repo's entitlements, with no
+# notarization. package.json's publish: [] keeps the driver free of an update feed,
+# so no latest*.yml files are uploaded.
+name: Driver Build
+
+on:
+  push:
+    branches: [daily-driver-latest]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Optional branch, tag or SHA to build (defaults to the selected branch)
+        required: false
+        default: ''
+  release:
+    types: [published]
+    tags: ['dd-*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: driver-build-${{ github.event_name }}-${{ github.event.release.tag_name || inputs.ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+jobs:
+  build:
+    name: ${{ matrix.os }} ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: win
+            arch: x64
+            runner: windows-latest
+            targets: nsis
+            out: dist-driver-win-x64
+            artifact: driver-win-x64
+            extra: ''
+            files: |
+              dist-driver-win-x64/tucanonext-setup-*.exe
+              dist-driver-win-x64/tucanonext-setup-*.exe.blockmap
+          - os: linux
+            arch: x64
+            runner: ubuntu-24.04
+            targets: deb AppImage
+            out: dist-driver-linux-x64
+            artifact: driver-linux-x64
+            extra: ''
+            files: |
+              dist-driver-linux-x64/tucano-linux-amd64.deb
+              dist-driver-linux-x64/tucano-linux-x86_64.AppImage
+          - os: linux
+            arch: arm64
+            runner: ubuntu-24.04-arm
+            targets: deb AppImage
+            out: dist-driver-linux-arm64
+            artifact: driver-linux-arm64
+            extra: ''
+            files: |
+              dist-driver-linux-arm64/tucano-linux-arm64.deb
+              dist-driver-linux-arm64/tucano-linux-arm64.AppImage
+          - os: mac
+            arch: arm64
+            runner: macos-15
+            targets: dmg zip
+            out: dist-driver-mac-arm64
+            artifact: driver-mac-arm64
+            extra: --config.mac.identity=- --config.artifactName='tucanonext-mac-${arch}.${ext}'
+            files: |
+              dist-driver-mac-arm64/tucanonext-mac-arm64.dmg
+              dist-driver-mac-arm64/tucanonext-mac-arm64.zip
+              dist-driver-mac-arm64/tucanonext-mac-arm64.zip.blockmap
+          - os: mac
+            arch: x64
+            runner: macos-15-intel
+            targets: dmg zip
+            out: dist-driver-mac-x64
+            artifact: driver-mac-x64
+            extra: --config.mac.identity=- --config.artifactName='tucanonext-mac-${arch}.${ext}'
+            files: |
+              dist-driver-mac-x64/tucanonext-mac-x64.dmg
+              dist-driver-mac-x64/tucanonext-mac-x64.zip
+              dist-driver-mac-x64/tucanonext-mac-x64.zip.blockmap
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.ref || github.ref }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      # electron-builder's own fpm (for the .deb) is x64 only.
+      - name: Install fpm for Linux ARM64
+        if: matrix.os == 'linux' && matrix.arch == 'arm64'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ruby ruby-dev build-essential
+          sudo gem install --no-document fpm
+      - run: npm ci
+      - name: Build the app
+        run: npm run build
+        env:
+          # The usage data's write-only key (docs/telemetry.md): without it the build sends none.
+          TUCANO_TELEMETRY_SECRET: ${{ secrets.TUCANO_TELEMETRY_SECRET }}
+      - name: Fetch or build whisper-cli
+        run: node scripts/whisper.mjs ${{ matrix.os }} ${{ matrix.arch }}
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: native/whatsapp/go.mod
+          cache-dependency-path: native/whatsapp/go.sum
+      - name: Build the WhatsApp link program
+        run: node scripts/whatsapp-link.mjs ${{ matrix.os }} ${{ matrix.arch }}
+      - name: Package the driver
+        run: |
+          npx electron-builder --${{ matrix.os }} ${{ matrix.targets }} --${{ matrix.arch }} --publish never \
+            --config.directories.output=${{ matrix.out }} ${{ matrix.extra }}
+        env:
+          USE_SYSTEM_FPM: ${{ matrix.os == 'linux' && matrix.arch == 'arm64' && 'true' || 'false' }}
+      - name: Verify the Mac .app identity
+        if: matrix.os == 'mac'
+        run: |
+          set -euo pipefail
+          APP=$(find '${{ matrix.out }}' -maxdepth 2 -type d -name 'TucanoNext.app' | head -n 1)
+          test -n "$APP"
+          ASAR="$APP/Contents/Resources/app.asar"
+          test -s "$ASAR"
+          node --input-type=module -e '
+            const { readFileSync } = await import("node:fs")
+            const { extractFile } = await import("@electron/asar")
+            const want = JSON.parse(readFileSync("package.json", "utf8"))
+            const pkg = JSON.parse(extractFile(process.argv[1], "package.json").toString("utf8"))
+            if (pkg.name !== want.name || pkg.version !== want.version) throw new Error("wrong app.asar package identity: " + JSON.stringify({ name: pkg.name, version: pkg.version }))
+            if (!readFileSync(process.argv[1], "utf8").includes("dev.tucano.next")) throw new Error("app.asar lacks dev.tucano.next")
+            console.log("driver identity ok:", pkg.name, pkg.version, "dev.tucano.next")
+          ' "$ASAR"
+          grep -Fq 'dev.tucano.next' "$APP/Contents/Info.plist"
+      - name: Check the dd-<version> tag
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          test "dd-$VERSION" = "$TAG" || { echo "Expected dd-$VERSION for package version $VERSION, got $TAG" >&2; exit 1; }
+      - name: Upload the build artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+          retention-days: 7
+      - name: Attach to the dd-* release
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" ${{ matrix.files }} --clobber
