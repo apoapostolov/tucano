@@ -20,6 +20,7 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- **Moving the old data folder no longer trips on a brief Windows file lock.** A failed folder rename retries briefly before giving up.
 - **The Follow pill, token count and Save to wiki line up on one row.** The reply footer gives all three the same 22 px line band, so the token count no longer sits a few pixels lower than its neighbours.
 - **The Follow pill under a reply keeps its rounded border.** The conversation rule that hides live-line controls no longer strips the pill outline and hover fill from the footer Follow button.
 - **Delegated requests follow upstream's scoped implementation.** An agent only goes on with the requests open in the conversation and subject that started them, and no longer re-sends completed ones as open work. Its older open requests here are listed apart in its prompt, so a new message can cancel or answer one without the agent taking it on by itself.
