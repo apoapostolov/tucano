@@ -6,6 +6,9 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- **1Password Environments in the connector store.** Runs the 1Password desktop app's MCP server on the machine running the connector, in Development. After authorizing in 1Password the agent can list Environments and secret names, never values; writes and local .env mounts start off until turned on. (#1134)
+- **Monid in the connector store.** TikTok, YouTube and Reddit data and research endpoints, in Research, signing in through the browser with OAuth. Monid is a paid gateway: some queries cost money from your prepaid Monid wallet, and the store says so before connecting. (#1133)
+
 - **Enhanced notifications can wear the selected Tucano theme.** Settings > Notifications adds Use Tucano theme above Skin, off by default. Turned on, the whole notification card follows the look chosen in Settings > You > Appearance, including asks, approvals, buttons and the stack deck, while Light, Dark or System still picks the look's light or dark side. Turned off, notifications keep the neutral OS look.
 
 - **The hidden-items dropdown in the sidebar can be turned off.** Settings > Você > Aparência puts Hidden options available in a dropdown directly above In the sidebar, on by default. Turned off, the sidebar does not show the hidden-items line or the hidden options it opens; items waiting on you still come back, and the In the sidebar checkboxes still restore what you took out.
@@ -18,8 +21,13 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 - **Wiki write tools for agents.** An agent's Tools tab gets a Wiki card with No access, Read only and Read and write. An agent that may write gets `wiki_write` to create a page or add to its end or under a section, and `wiki_edit` to replace one passage that still matches. Each write is a version with the agent as author, so it can be undone from the page history. Pages held for one person stay private to that person's DM.
 - **An agent can close a finding it was handed.** The handoff gives the agent the finding id, and `wiki_finding_done` closes it only when that same agent calls it with write access. A finding with a change waiting for review stays until the change is decided.
 
+### Changed
+
+- **Smaller calls on your own endpoint.** An agent on an endpoint no longer sends every connector tool, schema and all, with every model call. When that adds up to more than about 6k tokens, the connector tools it has not used lately wait behind a search, as they already do on Claude Code; using one costs one more call for the search, and calls still go through the same approvals. (#1123)
+
 ### Fixed
 
+- **Long tools on your own endpoint.** A tool that took more than a minute was reported to the model as failed while it was still running, so the agent could run it again. It is now waited for up to 15 minutes, and stopping the reply no longer waits for the tool to finish. (#1123)
 - **Moving the old data folder no longer trips on a brief Windows file lock.** A failed folder rename retries briefly before giving up.
 - **The Follow pill, token count and Save to wiki line up on one row.** The reply footer gives all three the same 22 px line band, so the token count no longer sits a few pixels lower than its neighbours.
 - **The Follow pill under a reply keeps its rounded border.** The conversation rule that hides live-line controls no longer strips the pill outline and hover fill from the footer Follow button.
