@@ -560,7 +560,7 @@ const doneTitle = (agent: Agent, msg: Message | undefined): string => {
 }
 
 // emptyRetried: this reply already goes on from one that ended without writing anything (see `continue`).
-type ReplyOpts = { routineCurrent?: () => boolean; study?: boolean; webhook?: boolean; askedIn?: string; depth: number; job?: string; autoContinued?: number; existing?: Message; task?: string; work?: string; routine?: boolean; routineAsk?: string; continues?: string; threadId?: string; trigger?: string; replyTo?: string; for?: string[]; outside?: boolean; whatsapp?: string; handed?: string; followUp?: string; emptyRetried?: boolean; rev?: number } // for: person id(s) it's for, read fresh when it starts (an answer back or follow-up); whatsapp: woken by messages of that WhatsApp conversation (chatKey); followUp: the instruction a finished reply goes on with; continues: the reply this one goes on from; rev: what the message it answers was when this was asked for (revision)
+type ReplyOpts = { routineCurrent?: () => boolean; study?: boolean; webhook?: boolean; askedIn?: string; depth: number; job?: string; autoContinued?: number; existing?: Message; again?: boolean; task?: string; work?: string; routine?: boolean; routineAsk?: string; continues?: string; threadId?: string; trigger?: string; replyTo?: string; for?: string[]; outside?: boolean; whatsapp?: string; handed?: string; followUp?: string; emptyRetried?: boolean; rev?: number } // again: it tries by itself after a failure that passes; followUp: the instruction a finished reply goes on with; continues: the reply this one goes on from; rev: what the message it answers was when this was asked for (revision); for: person id(s) it's for, read fresh when it starts (an answer back or follow-up); whatsapp: woken by messages of that WhatsApp conversation (chatKey)
 
 // What a person wrote into a reply that was already running (`send` with mode 'steer'): the agent
 // reads it with its next tool result, and the reply's own chain carries it, in their words, from the
@@ -621,6 +621,14 @@ export function routedHistory(db: Pick<Db, 'message'>, windowed: Message[], anch
   const alongside = windowed.filter((m) => m.id !== self && answers(m) && m.run?.status !== 'working')
   return [...before, ...since, anchor, ...alongside]
 }
+
+// What a reply did, for the model that goes on from it or tries it again.
+const stepList = (steps: Step[]): string =>
+  steps
+    .slice(-40)
+    .map((s) => ({ s, said: [...new Set([s.detail, s.input])].filter(Boolean).join(' · ').replace(/\s+/g, ' ').slice(0, 200) }))
+    .map(({ s, said }) => `- ${s.label}${said ? `: ${said}` : ''}${s.status === 'error' ? L('core.runs.failed') : s.status === 'running' ? L('core.runs.itWasUnderWayWhenItStopped') : ''}`)
+    .join('\n')
 
 // A reply whose card the person answers with a click: a question, an approval, next steps, what could come next.
 const answeredByClick = (run: Run | undefined): boolean =>
@@ -1533,7 +1541,8 @@ export class Runner {
   // not after it: asking again is an answer to what the person did, and waiting made it look lost.
   // `note`: the person's own direction for the new try. It is added to the prompt after what was
   // asked, so the reply starts steered instead of merely repeated.
-  retry(messageId: string, note?: string): void {
+  // `again`: it tries by itself (sweepRetries), so it keeps what the failed attempt already did.
+  retry(messageId: string, note?: string, again?: boolean): void {
     const { db } = this.deps
     const msg = db.message(messageId)
     if (this.paused) return // nobody starts working while paused
@@ -1543,7 +1552,7 @@ export class Runner {
     if (!agent || !conv) return
     const said = note?.trim()
     const task = said ? [msg.run.task, RETRY_NOTE(), said].filter(Boolean).join('\n\n') : undefined
-    void this.startReply(agent, conv, { depth: msg.run!.depth ?? 1, existing: msg, ...(task ? { task } : {}) }, { urgent: true, parallel: true })
+    void this.startReply(agent, conv, { depth: msg.run!.depth ?? 1, existing: msg, ...(again ? { again } : {}), ...(task ? { task } : {}) }, { urgent: true, parallel: true })
   }
 
   // A reply that was cut goes on in a new reply that knows what it did: its text is in the
@@ -1571,8 +1580,6 @@ export class Runner {
     const autoContinued = auto === 'cap' ? (msg.run.autoContinued ?? 0) + 1 : auto === 'restart' ? msg.run.autoContinued : undefined
     const steps = (msg.run.steps ?? [])
       .filter((s) => (s.status !== 'running' || cut === 'interrupted') && !isWorkless(s))
-      .slice(-40)
-      .map((s) => `- ${s.label}${s.detail ? `: ${s.detail.replace(/\s+/g, ' ').slice(0, 200)}` : ''}${s.status === 'error' ? L('core.runs.failed') : s.status === 'running' ? L('core.runs.itWasUnderWayWhenItStopped') : ''}`)
     const task = [
       msg.run.task, // what it was asked: a trigger's event is only there
       auto === 'cap'
@@ -1584,7 +1591,7 @@ export class Runner {
           : cut === 'paused'
         ? L('core.runs.youPausedYourLastReplyWhen2', { me })
         : L('core.runs.yourLastReplyWasCutCutof', { cutOf: cutOf(cut), me }),
-      steps.length ? `${L('core.runs.stepsYouTook')}:\n${steps.join('\n')}` : '',
+      steps.length ? `${L('core.runs.stepsYouTook')}:\n${stepList(steps)}` : '',
       L('core.runs.pickUpWhereYouLeftOffWithout')
     ]
       .filter(Boolean)
@@ -2344,7 +2351,8 @@ export class Runner {
     }
     // Back to thinking once a tool is done, unless another call it started beside it (engines run tool
     // calls in parallel) still runs: that one adds the row when it ends, so there's only ever one.
-    const andThink = (steps: Step[]): Step[] => (steps.some((s) => s.status === 'running') ? steps : [...steps, thinking()])
+    // A tool can end after its reply was stopped (a connector call isn't cut): nothing is thinking by then.
+    const andThink = (steps: Step[]): Step[] => (control.ctl.signal.aborted || steps.some((s) => s.status === 'running') ? steps : [...steps, thinking()])
     const followUp = opts.followUp?.trim() || undefined
     // A reply that goes on keeps what it already said and did: the new turn starts under it, never
     // instead of it. Each turn is a round with its own instruction row, toolchain, reasoning and
@@ -2371,6 +2379,12 @@ export class Runner {
     }
     // A retry starts clean; a follow-up keeps what it said until the next save.
     if (!followUp) msg.text = ''
+    // Trying again by itself, no one saw the failure to judge what is safe to redo: the steps that already
+    // ran stay on the reply, through any number of tries, and the model is told about them (an email that
+    // went out before the network dropped must not go out again).
+    const before = opts.again ? (opts.existing?.run?.steps ?? []).filter((s) => s.status !== 'running') : []
+    const ran = before.filter((s) => !isWorkless(s) && s.kind !== 'steer' && s.label !== L('core.runs.waitingToTryAgain'))
+    const carriedSteps = ran.length ? before : []
     // "Try again" passes no task: it repeats the one of the reply it's redoing. A follow-up adds the
     // instruction to it, so the turn knows both what was asked and where to go on from.
     const task = opts.task ?? (followUp ? followUpTask(opts.existing?.run?.task, followUp) : opts.existing?.run?.task)
@@ -2401,7 +2415,8 @@ export class Runner {
     const opening = thinking()
     const openingSteps = [...(instruction ? [instruction] : []), opening]
     if (rounds) rounds.push({ id: instruction?.id ?? opening.id, steps: [...openingSteps], text: '' })
-    msg.run = { status: 'working', depth: opts.depth, steps: [...pastSteps, ...openingSteps], ...again, ...(rounds ? { rounds } : {}), ...(replyTo ? { replyTo } : {}), ...(routineAskId ? { routineAsk: routineAskId } : {}), ...(continuesId ? { continues: continuesId } : {}), job: jobId, ...spanOn, ...decidedCards(opts.existing?.run) }
+    const initialSteps = [...pastSteps, ...(followUp ? [] : carriedSteps), ...openingSteps]
+    msg.run = { status: 'working', depth: opts.depth, steps: initialSteps, ...again, ...(rounds ? { rounds } : {}), ...(replyTo ? { replyTo } : {}), ...(routineAskId ? { routineAsk: routineAskId } : {}), ...(continuesId ? { continues: continuesId } : {}), job: jobId, ...spanOn, ...decidedCards(opts.existing?.run) }
     // Only a new execution replaces this reply's reasoning; tool/steering updates do not.
     let attemptStart = true
     const save = (patch: Partial<Message> = {}): void => {
@@ -2451,7 +2466,7 @@ export class Runner {
     if (used >= ceiling) {
       save({
         text: kept(L('core.runs.iStoppedIveUsedAllMyTokens')),
-        run: { status: 'limit_reached', endedAt: Date.now(), depth: opts.depth, steps: [], ...again }
+        run: { status: 'limit_reached', endedAt: Date.now(), depth: opts.depth, steps: [...pastSteps, ...(followUp ? [] : carriedSteps)], ...again }
       })
       return msg
     }
@@ -2488,7 +2503,7 @@ export class Runner {
             status: 'failed',
             endedAt: Date.now(),
             depth: opts.depth,
-            steps: [],
+            steps: [...pastSteps, ...(followUp ? [] : carriedSteps)],
             ...again,
             error: L('core.runs.iCouldntReply') + noLoginLeft(chain, { engine: engineId, label: ENGINES[engineId].label, spent: this.spent, now: Date.now() }) + '.'
           }
@@ -2507,7 +2522,7 @@ export class Runner {
           status: 'failed',
           endedAt: Date.now(),
           depth: opts.depth,
-          steps: [],
+          steps: [...pastSteps, ...(followUp ? [] : carriedSteps)],
           ...again,
           error: L('core.runs.nameLabelAccountIsntSigned', { name: account.name, label: ENGINES[engineId].label })
         }
@@ -2521,7 +2536,7 @@ export class Runner {
           status: 'failed',
           endedAt: Date.now(),
           depth: opts.depth,
-          steps: [],
+          steps: [...pastSteps, ...(followUp ? [] : carriedSteps)],
           ...again,
           error: L('core.runs.labelIsntInstalledFixItIn', { label: ENGINES[engineId].label, hasInstalled: !!status.installed })
         }
@@ -4652,7 +4667,11 @@ ${note}`,
     }
     const system = systemPrompt(promptOpts)
     const live = liveContext(promptOpts)
-    const { blocks, blockOf } = transcriptBlocks({ agent, conversation: conv, messages: history, agents: db.agents(), me: settings.workspaceName, people: named, routineOwner: scheduledBy, task, summary, images: names, thread, before: above, files: fileNames, searchable: canSeekThreads, unix: exposed.size > 0, live, ...(anchor && history.some((m) => m.id === anchor.id) ? { answering: anchor } : {}) })
+    // Not kept on the run: it is written again from the steps on each try.
+    const told = ran.length
+      ? [task, L('core.runs.yourLastTryFailedPartWay'), `${L('core.runs.stepsYouTook')}:\n${stepList(ran)}`].filter(Boolean).join('\n\n')
+      : task
+    const { blocks, blockOf } = transcriptBlocks({ agent, conversation: conv, messages: history, agents: db.agents(), me: settings.workspaceName, people: named, routineOwner: scheduledBy, task: told, summary, images: names, thread, before: above, files: fileNames, searchable: canSeekThreads, unix: exposed.size > 0, live, ...(anchor && history.some((m) => m.id === anchor.id) ? { answering: anchor } : {}) })
     const images: TurnImage[] = fresh
       .slice(-MAX_TURN_IMAGES)
       .flatMap((a) => (blockOf.has(a.messageId) ? [{ block: blockOf.get(a.messageId)!, path: join(this.deps.dataDir!, 'artifacts', a.id, a.name), mime: mimeOf(a.name) }] : []))
@@ -4690,7 +4709,7 @@ ${note}`,
     // tick, and one that comes beside another must start right away.
     const compacting = this.compacting.get(sessionKey)
     if (compacting) await compacting
-    let plan = engines[engineId].sessions && !writing ? this.sessions.begin(sessionKey, { config, shown, live, restart: !!opts.existing && !followUp, task: !!task, compacts: !!engines[engineId].compacts }) : undefined
+    let plan = engines[engineId].sessions && !writing ? this.sessions.begin(sessionKey, { config, shown, live, restart: !!opts.existing && !followUp, task: !!told, compacts: !!engines[engineId].compacts }) : undefined
 
     let lost: SessionPlan | undefined // given up on in the middle (the reserve took the reply)
     // An engine whose daemon holds the MCP connection between turns keeps the URL it was given
@@ -4709,7 +4728,7 @@ ${note}`,
     // it was refused, and it may have happened all the same (an email that was on its way out).
     const since = (p: SessionPlan): typeof whole => {
       const at = p.send.map((id) => blockOf.get(id)!)
-      if (task) at.push(blocks.length - 1)
+      if (told) at.push(blocks.length - 1)
       const lead = [...(p.live ? [live || NO_LIVE()] : []), ...(p.cut ? [L('core.runs.whenYouWereStoppedThisWasUnderWay', { steps: p.cut.map((s) => `- ${s}`).join('\n') })] : [])]
       const pos = new Map(at.map((b, i) => [b, lead.length + i]))
       const sent = [...lead, ...at.map((i) => withFiles[i]!)]
@@ -6028,7 +6047,7 @@ ${note}`,
         this.saveJob(job)
       }
       this.update(m, { run: { ...m.run!, retryAt: undefined } })
-      this.retry(m.id)
+      this.retry(m.id, undefined, true)
     }
   }
 
