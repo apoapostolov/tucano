@@ -76,6 +76,7 @@ import { canAlways } from '../shared/always'
 import { toolKey, upgradeCall } from '../shared/tool-aliases'
 import type { Job } from './jobs'
 import type { ReachRow } from './reach'
+import { isWorkplace } from '../shared/workplace'
 import { isHarnessLevel, type HarnessKey, type HarnessLevel } from '../shared/harness-keys'
 
 const JEV_KEY = 'typesafe:key' // jev.ts's JEV_SECRET: the router's key goes with the general settings
@@ -899,6 +900,9 @@ const specialtyOf = (v: unknown): Specialty | undefined => {
 // The same reserves on the harnesses' usual logins: for a workspace copied to where its accounts aren't.
 const RESERVES_NO_ACCOUNT = "CASE WHEN json_valid(more_reserves) THEN (SELECT json_group_array(json_object('modelId', json_extract(value, '$.modelId'))) FROM json_each(more_reserves)) END"
 
+// A computer's id on the servers it is lent to, as versions before node-device.ts kept it: never in a copy.
+const NO_NODE_DEVICE = "UPDATE settings SET value = json_remove(value, '$.device') WHERE key = 'node' AND json_valid(value);"
+
 const COLUMNS: [string, string, string][] = [
   ['vault_keys', 'source', 'TEXT'],
   ['vault_keys', 'proton_item', 'TEXT'],
@@ -965,6 +969,8 @@ const COLUMNS: [string, string, string][] = [
   ['agents', 'more_reserves', 'TEXT'],
   // An agent whose replies go one at a time (Agent.oneAtATime): 1; unset, as many as the app runs.
   ['agents', 'one_at_a_time', 'INTEGER'],
+  // Where an agent on a server works (Agent.workplace); unset, it picks.
+  ['agents', 'workplace', 'TEXT'],
   // What a conversation with the Tuca is about, in a few words: the person has several, one per request.
   ['conversations', 'title', 'TEXT'],
   // What became of an approved call: 'done', 'error' or 'not_run' (src/shared/types.ts).
@@ -988,6 +994,13 @@ const COLUMNS: [string, string, string][] = [
   // What the agent checked before asking, and where it got that from (JSON), shown on the approval (src/core/result-card.ts).
   ['approvals', 'checked', 'TEXT'],
   ['approvals', 'sources', 'TEXT'],
+  // The picture a connector wears: a small image as a data URL (src/renderer/src/connector-icon.ts).
+  // Empty: the store's mark, or the icon of its kind.
+  ['connectors', 'icon', 'TEXT'],
+  // A computer lent to this server (src/core/node-link.ts): the hash of the device key it last signed in with
+  // (person_keys), and when it was last on a line.
+  ['connectors', 'node_key', 'TEXT'],
+  ['connectors', 'node_seen', 'INTEGER'],
   // A drawn avatar's finish: 'felt' (plush) or 'glass'; empty: flat (finishOf reads it).
   ['agents', 'avatar_finish', 'TEXT'],
   // A channel's name as it was typed; closed (1): only its people read it; pair (1): a conversation between two
@@ -1310,6 +1323,8 @@ export class Db {
           UPDATE agents SET account = NULL, fallback_account = NULL, more_reserves = ${RESERVES_NO_ACCOUNT};
           DELETE FROM secrets WHERE key LIKE 'telegram:%' OR key LIKE 'whatsapp:%' OR key = 'github:proxy-key' OR key LIKE '%:oauth_verifier';
           DELETE FROM connector_accounts WHERE person_id <> (SELECT id FROM people WHERE role = 'owner');
+          UPDATE connectors SET node_key = NULL;
+          ${NO_NODE_DEVICE}
           DELETE FROM browser_sites;
           DELETE FROM secrets WHERE key LIKE 'connector:%:person:%' AND key NOT LIKE 'connector:%:person:' || (SELECT id FROM people WHERE role = 'owner') || ':%';
           DELETE FROM person_keys;
@@ -1496,6 +1511,7 @@ export class Db {
           DELETE FROM removed_keys;
           DELETE FROM invites;
           DELETE FROM settings WHERE key IN ('quota', 'codexQuota', 'opencodeQuota', 'accountQuotas', 'telegram', 'accounts', 'wikiDir', 'harnesses');
+          ${NO_NODE_DEVICE}
           UPDATE agents SET account = NULL, fallback_account = NULL, more_reserves = ${RESERVES_NO_ACCOUNT}, apps = '[]', folders = '[]', computer = CASE WHEN computer_kind = 'mac' THEN 0 ELSE computer END;
           UPDATE routines SET enabled = 0;
           DELETE FROM telemetry_people;
@@ -1661,6 +1677,7 @@ export class Db {
       ...(r['entry'] ? { entry: true as const } : {}),
       ...(r['proactive'] === 0 ? { proactive: false } : {}),
       ...(r['one_at_a_time'] === 1 ? { oneAtATime: true as const } : {}),
+      ...(isWorkplace(r['workplace']) ? { workplace: r['workplace'] } : {}),
       ...(r['skills_auto'] === 1 ? { skillsAuto: true as const } : {}),
       ...(awaited[str(r['id'])] ? { awaits: awaited[str(r['id'])] } : {}),
       ...(() => {
@@ -1717,6 +1734,7 @@ export class Db {
     // An agent made without one belongs to the Tucano's owner; a save that doesn't say keeps it.
     this.db.prepare('UPDATE agents SET owner = COALESCE(?, owner, (SELECT id FROM people WHERE role = ?)) WHERE id = ?').run(a.owner ?? null, 'owner', a.id)
     this.db.prepare('UPDATE agents SET skills_auto = ? WHERE id = ?').run(a.skillsAuto ? 1 : null, a.id)
+    this.db.prepare('UPDATE agents SET workplace = ? WHERE id = ?').run(isWorkplace(a.workplace) ? a.workplace : null, a.id)
     this.db.prepare('UPDATE agents SET ask_first = ? WHERE id = ?').run(a.askFirst?.length ? JSON.stringify([...new Set(a.askFirst)]) : null, a.id)
     this.db.prepare('UPDATE agents SET ask_requester = ? WHERE id = ?').run(cleanAskRequester(a.askRequester).length ? JSON.stringify(cleanAskRequester(a.askRequester)) : null, a.id)
     this.db.prepare('UPDATE agents SET reports_to = ?, sector_name = ?, sector_does = ?, entry = ?, proactive = ?, one_at_a_time = ?, avatar_finish = ?, more_reserves = ? WHERE id = ?').run(a.reportsTo || null, a.sectorName || null, a.sectorDoes || null, a.entry ? 1 : null, a.proactive === false ? 0 : null, a.oneAtATime ? 1 : null, a.avatar && a.avatarFinish && AVATAR_FINISHES.includes(a.avatarFinish) ? a.avatarFinish : null, a.fallbackModelId && a.moreReserves?.length ? JSON.stringify(cleanReserves(a.moreReserves)) : null, a.id)
@@ -2943,6 +2961,7 @@ export class Db {
       icon: r['icon'] ? str(r['icon']) : undefined,
       scope: r['scope'] === 'person' ? 'person' : 'team',
       timeoutSeconds: typeof r['timeout_seconds'] === 'number' ? r['timeout_seconds'] : undefined,
+      ...(r['node_seen'] ? { seenAt: Number(r['node_seen']) } : {}),
       tools: (this.db.prepare(`SELECT ${TOOL_COLUMNS} FROM connector_tools WHERE connector_id = ? ORDER BY rowid`).all(id) as Row[]).map((t) => this.toTool(t))
     }
   }
@@ -2950,6 +2969,19 @@ export class Db {
   // The picture a connector wears; null goes back to the store's mark (or the icon of its kind).
   setConnectorIcon(id: string, icon: string | null): void {
     this.db.prepare('UPDATE connectors SET icon = ? WHERE id = ?').run(icon, id)
+  }
+
+  // The key each lent computer last signed in with, by connector. Apart from connectors(), which the pages get.
+  nodeKeys(): Map<string, string> {
+    return new Map((this.db.prepare('SELECT id, node_key FROM connectors WHERE node_key IS NOT NULL').all() as Row[]).map((r) => [str(r['id']), str(r['node_key'])]))
+  }
+
+  setNodeKey(id: string, key: string | undefined): void {
+    this.db.prepare('UPDATE connectors SET node_key = ? WHERE id = ?').run(key ?? null, id)
+  }
+
+  sawNode(id: string, at = Date.now()): void {
+    this.db.prepare('UPDATE connectors SET node_seen = ? WHERE id = ?').run(at, id)
   }
 
   // Custom per-call timeout in seconds; null goes back to the 120 s default.
@@ -3078,7 +3110,7 @@ export class Db {
   // `floor` and `highRisk`: what the server says can't be loosened here (a node's command, its owner's mark).
   // `prune` false: a list from one person's account, which adds what it has and takes nothing away
   // (another person's account may list more).
-  syncTools(connectorId: string, listed: { name: string; description: string; inputSchema: Record<string, unknown>; cls: ToolClass; legacyCls?: ToolClass; floor?: ToolClass; highRisk?: boolean }[], prune = true): void {
+  syncTools(connectorId: string, listed: { name: string; description: string; inputSchema: Record<string, unknown>; cls: ToolClass; legacyCls?: ToolClass; floor?: ToolClass; highRisk?: boolean; on?: boolean }[], prune = true): void {
     this.tx(() => {
       const first = !(this.db.prepare('SELECT synced FROM connectors WHERE id = ?').get(connectorId) as { synced: number } | undefined)?.synced
       const stored = new Map((this.db.prepare('SELECT name, cls, cls_auto FROM connector_tools WHERE connector_id = ?').all(connectorId) as Row[]).map((r) => [str(r['name']), { cls: str(r['cls']), auto: r['cls_auto'] == null ? undefined : str(r['cls_auto']) }]))
@@ -3092,7 +3124,7 @@ export class Db {
         } else {
           this.db
             .prepare('INSERT INTO connector_tools (connector_id, name, description, input_schema, cls, cls_auto, cls_floor, remote_high_risk, enabled, high_risk, is_new) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)')
-            .run(connectorId, t.name, t.description, JSON.stringify(t.inputSchema), stricter(t.cls, t.floor), t.cls, t.floor ?? null, t.highRisk ? 1 : 0, first ? 1 : 0, first ? 0 : 1)
+            .run(connectorId, t.name, t.description, JSON.stringify(t.inputSchema), stricter(t.cls, t.floor), t.cls, t.floor ?? null, t.highRisk ? 1 : 0, first || t.on ? 1 : 0, first || t.on ? 0 : 1)
         }
       }
       const known = stored.keys()
@@ -3413,9 +3445,9 @@ export class Db {
     return (this.db.prepare('SELECT * FROM artifacts ORDER BY created_at').all() as Row[]).map((r) => this.toArtifact(r))
   }
 
-  // What one reply showed: the card over the desktop shows its pictures.
+  // What one reply showed, oldest first: the card over the desktop shows its pictures.
   artifactsOf(messageId: string): Artifact[] {
-    return (this.db.prepare('SELECT * FROM artifacts WHERE message_id = ? ORDER BY created_at').all(messageId) as Row[]).map((r) => this.toArtifact(r))
+    return (this.db.prepare('SELECT * FROM artifacts WHERE message_id = ? ORDER BY created_at, rowid').all(messageId) as Row[]).map((r) => this.toArtifact(r))
   }
 
   // What people attached in one conversation (a file of an agent's has the agent's id).
