@@ -85,20 +85,23 @@ it('shows what changes in the run while words arrive', async () => {
   expect(shown('.steps__elapsed')).not.toBe(before)
 
   // An approval it waits for, and the yes: the second one changes the approval alone, not the message.
+  // The driver's steps line says it is waiting for you instead of carrying an `is-blocked` class,
+  // and hides the elapsed time while it waits.
   const asked = { id: 'ap1', hash: 'h', agentId: 'a1', conversationId: 'dm', messageId: 'm1', connectorId: 'gh', connectorName: 'GitHub', tool: 'merge', args: {}, why: '', highRisk: false, state: 'pending', createdAt: at, expiresAt: at + 3_600_000 } as Approval
   await emit({ type: 'approval', approval: asked })
   await emit({ type: 'message', message: working({ approvalId: 'ap1' }, 'One ') })
-  expect(document.querySelector('.steps__live')!.className).toContain('is-blocked')
+  expect(shown('.steps__now')).toBe('Waiting for you')
+  expect(document.querySelector('.steps__elapsed')).toBeNull()
   await emit({ type: 'approval', approval: { ...asked, state: 'approved' } })
-  expect(document.querySelector('.steps__live')!.className).not.toContain('is-blocked')
+  expect(shown('.steps__now')).not.toBe('Waiting for you')
 
-  // The steer's field opens while it writes, and stays open.
+  // The steer's field opens while it writes, and stays open (in the driver's footer, not the steps box).
   await act(async () => void document.querySelector('.steps__steer-pill')!.dispatchEvent(new window.Event('click', { bubbles: true })))
   await emit({ type: 'delta', id: 'm1', text: 'two' })
   await pass(170)
-  expect(document.querySelector('.steps__steer textarea')).toBeTruthy()
+  expect(document.querySelector('.retry-note textarea')).toBeTruthy()
   expect(shown('.md')).toBe('One two')
 
   await emit({ type: 'message', message: working({ status: 'done' }, 'One two') })
-  expect(document.querySelector('.steps__live')).toBeNull()
+  expect(document.querySelector('.steps.is-working')).toBeNull()
 })
