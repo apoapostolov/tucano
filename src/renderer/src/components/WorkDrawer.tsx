@@ -130,7 +130,8 @@ export function WorkDrawer({
   const remember = drawerFor(threadId ? `${conversationId}::thread:${threadId}` : conversationId)
   const ids = threadId && root?.run?.status === 'working' ? [...storeIds, root.id] : storeIds
   const scoped = threadId ? (root ? [root, ...replies] : replies) : messages
-  const running = scoped.filter((m) => ids.includes(m.id))
+  // What a colleague does on a request is on the card of the work it is part of, not a reply of its own here.
+  const running = scoped.filter((m) => ids.includes(m.id) && !m.run?.handed)
   // In the order it will run in: the place a person dragged the rows into (runs.ts, `reorderQueued`),
   // and after those the order they were written in.
   const queued = scoped
@@ -230,7 +231,7 @@ export function WorkDrawer({
   // finished row here; a trash on that row hides it for good.
   const rootEnded = !!root && !!root.run && ENDED.includes(root.run.status) && !remember.hidden?.includes(root.id) && !ended.includes(root.id)
   const finishedIds = rootEnded ? [root.id, ...ended] : ended
-  const finished = finishedIds.map((id) => scoped.find((m) => m.id === id)).filter((m): m is Message => !!m?.run && ENDED.includes(m.run.status))
+  const finished = finishedIds.map((id) => scoped.find((m) => m.id === id)).filter((m): m is Message => !!m?.run && !m.run.handed && ENDED.includes(m.run.status))
   if (!running.length && !queued.length && !finished.length) return null
   const counts = [
     running.length > 0 ? L('ui.workDrawer.runningcountReplying', { runningCount: running.length }) : '',
