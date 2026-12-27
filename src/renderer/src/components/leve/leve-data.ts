@@ -4,6 +4,7 @@
 import { L, locale } from '../../../../shared/lang'
 import { hourStyle, timeOpts } from '../../../../shared/clock'
 import { personScope, type Agent, type Approval, type Inbox, type Memory, type Message, type Routine, type RunStatus, type Skill } from '../../../../shared/types'
+import { stillWaits } from '../../../../shared/run-progress'
 import { nextRun } from '../../../../shared/types'
 import type { InboxDoc } from '../../../../shared/docs'
 import type { ActionKind, ActionRules } from '../../../../shared/actions'
@@ -272,6 +273,8 @@ const doneIn = eachList<Done>(
       const failed = m.run.status === 'failed'
       if (!ok && !failed) continue
       if (ok && m.run.noNews) continue
+      // It waits for something it left running: what it did is in the reply after that.
+      if (ok && stillWaits(m.run)) continue
       // A reply that stopped to ask for an ok, or to ask a question, finished nothing: what was done is in the
       // reply after the decision or the answer.
       if (ok && (m.run.approvalId || m.run.question)) continue
