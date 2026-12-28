@@ -11612,6 +11612,7 @@ kbd {
 }
 .local-link {
   display: inline;
+  max-width: 100%;
   padding: 0;
   border: 0;
   background: none;
@@ -11625,6 +11626,7 @@ kbd {
 }
 .local-link code {
   color: inherit;
+  overflow-wrap: anywhere;
 }
 
 /* An agent's own color and picture */

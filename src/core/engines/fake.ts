@@ -85,7 +85,7 @@ export function fakeEngine(id: Engine['id'], opts: { delayMs?: number; reply?: (
         reply = JSON.stringify(fakeConsolidation(turn.prompt))
       } else if (turn.system === titleSystem()) {
         // A request's title: its own words, short (the real one is a cheap model's).
-        reply = shortTitle(turn.prompt.split('\n').filter((l) => !/^(?:demore|pergunte|delegue|me ajuda a decidir)/i.test(l.trim())).join('\n'), 40)
+        reply = shortTitle(turn.prompt.replace(/^<request>\n|\n<\/request>$/g, '').split('\n').filter((l) => !/^(?:demore|pergunte|delegue|me ajuda a decidir)/i.test(l.trim())).join('\n'), 40)
       } else if (turn.system === sessionNameSystem()) {
         // A session's name: the same words, a little shorter (2 to 5 of them).
         reply = shortTitle(turn.prompt.split('\n').filter((l) => !/^(?:demore|pergunte|delegue|me ajuda a decidir)/i.test(l.trim())).join('\n'), 36)
