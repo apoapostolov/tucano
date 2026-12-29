@@ -1019,6 +1019,8 @@ export interface Settings {
   showThinking?: boolean
   // The one-click approval button under a reply offering a single action. Unset: off.
   proceedButton?: boolean
+  // The "How it was done" row under finished replies, in thread cards and on result cards. Unset: on.
+  showHowItWasDone?: boolean
   // How much of that reasoning shows before it scrolls (Conversation.tsx, `Thought`). Unset: the
   // height the block always had.
   thinkingSize?: 'sm' | 'md' | 'lg'

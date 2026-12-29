@@ -5175,6 +5175,14 @@ export function SettingsPage(): ReactNode {
                 <Toggle on={settings.replyShortcut !== false} onChange={(v) => updateSettings({ replyShortcut: v })} />
               </div>
               <div className="key-row">
+                <Icon name="eye" />
+                <div className="grow">
+                  <strong>{L('ui.pages.showHowItWasDone')}</strong>
+                  <p className="muted small">{L('ui.pages.showsHowItWasDoneUnderFinished')}</p>
+                </div>
+                <Toggle on={settings.showHowItWasDone !== false} onChange={(v) => updateSettings({ showHowItWasDone: v })} label={L('ui.pages.showHowItWasDone')} />
+              </div>
+              <div className="key-row">
                 <Icon name="check" />
                 <div className="grow">
                   <strong>{L('ui.pages.oneClickApprovalButton')}</strong>
