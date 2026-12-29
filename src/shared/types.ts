@@ -6,8 +6,10 @@ import type { ClassifierConfig, ClassifierJob } from './classifiers'
 import type { ChannelLayout } from './channel-layout'
 import type { Answer, Decision } from './questions'
 import type { InboxDoc, InboxDocDate } from './docs'
+import type { CaptchaSeen, CaptchaVendor } from './captcha'
 import type { PageSigns } from './wall'
 import type { NoticeSettings } from './notice'
+import type { BrowserExit, ProxyWhen } from './exit'
 import type { Skin } from './skins'
 import type { Workplace } from './workplace'
 import type { ChangeSet } from './patch'
@@ -924,6 +926,7 @@ export interface Settings {
   voice?: VoiceSettings
   channelLayout?: ChannelLayout // the person's order and groups in the sidebar
   orgLayout?: Record<string, { x: number; y: number }> // the organogram's cards placed by hand (an agent's id, or 'me'); unset: laid out on its own
+  browserProxy?: { when: ProxyWhen; label?: string } // the agents' browsers' own proxy: when it is used, and (computed) its address, with no user or password
   browserJev?: boolean // Jev finds what agents click in their browsers (each click sends the page to TypeSafe)
   protonPass?: boolean // the Proton Pass Vault source is on (Settings › Agents); its token stays in the secret store
   // The extensions the agents' browser carries (core/chrome-addons.ts), one switch each: what is on is
@@ -1081,6 +1084,8 @@ export type BrowserOp =
   | 'input'
   | 'prepare_login' // fill a Vault login in the page (the lane drops its extensions for it)
   | 'headful' // the page is a bot check: the same lane, in a real window (chrome.ts)
+  | 'exit' // from now on it goes out to the internet this way ({ way }), and opens { url } again
+  | 'captcha' // looks at the page's captcha, ticks its box ({ tick }) or answers its puzzle ({ moves }): chrome-captcha.ts
   | 'forget' // signs the profile out of one site ({ site }): its cookies and what it stored go, the rest stays
 
 
@@ -1104,8 +1109,10 @@ export interface AddOnsInfo {
 }
 
 // What I do on the agent's browser from the panel, when it has no window of its own
-// (Tucano as a server): x and y are fractions of the screen.
-export type BrowserInput = { kind: 'click'; x: number; y: number } | { kind: 'text'; text: string } | { kind: 'key'; key: string } | { kind: 'scroll'; dx?: number; dy: number }
+// (Tucano as a server): x and y are fractions of the screen. A mouse sends its press, its moves and its release
+// as they happen, so a drag is a drag on the page too; `click` is both at once (the phone's tap). `at`: when it
+// was made, by the sender's clock, so a drag that arrives in bunches still plays at the pace of the hand.
+export type BrowserInput = { kind: 'click'; x: number; y: number } | { kind: 'down' | 'move' | 'up'; x: number; y: number; at?: number } | { kind: 'text'; text: string } | { kind: 'key'; key: string } | { kind: 'scroll'; dx?: number; dy: number }
 
 export interface BrowserElement {
   ref: number // its number in the last snapshot of the page
@@ -1135,6 +1142,11 @@ export interface BrowserReply {
   point?: { x: number; y: number } // where it just clicked or typed, as a fraction of the viewport
   signs?: PageSigns // what the page is when it isn't the page: a bot check, a refusal, a wall (shared/wall.ts)
   reopened?: boolean // prepare_login: the lane came back without its extensions, so the page is a new one
+  captcha?: CaptchaSeen // a captcha on the page that still wants an answer (shared/captcha.ts)
+  captchaWas?: CaptchaVendor // the one the 'captcha' op found when it started, passed since or not
+  captchaWrong?: boolean // whether it said the answer just handed in was wrong, where it says so
+  picture?: { data: string; w: number; h: number } // the one still there alone, base64 JPEG, for that op
+  exit?: BrowserExit // the way it goes out to the internet now, when it isn't the usual one (core/exits.ts)
 }
 
 // An agent's browser as the side panel shows it (spec §24): the last frame and what it did.
@@ -1152,6 +1164,7 @@ export interface BrowserView {
   doing?: { label: string; detail: string } // the action under way ("Clicando em", "Buscar")
   cursor?: { x: number; y: number; at: number } // where the agent last clicked or typed, as a fraction of the screen
   conversationId?: string // the conversation whose reply drives it now: only who sees that one sees the page
+  exit?: { way: Exclude<BrowserExit, 'direct'>; name: string } // going out through the person's computer (its name) or a proxy (its address)
   at: number
 }
 
@@ -1897,6 +1910,13 @@ export interface NodeInfo {
   apps: AgentApp[] // the apps the node lends the servers' agents
   folders: string[] // the folders it lends: the servers' file tools reach only these (absolute, real paths)
   links: UplinkStatus[] // one per server it's lent to (Settings › Servers)
+  nets?: NetLent[] // one per server that uses this computer's internet
+}
+export interface NetLent {
+  status: UplinkStatus
+  bytes: number // carried since the app opened, both ways
+  pages: string[] // the sites its agents opened through here, newest first
+  sites: { host: string; at: number; ok: boolean }[] // and every address those pages asked for, as this computer saw them
 }
 
 // One call the server made on this computer as a node, kept here for the owner to read (newest first).
