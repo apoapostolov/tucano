@@ -32,6 +32,8 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 - **Wiki write tools for agents.** An agent's Tools tab gets a Wiki card with No access, Read only and Read and write. An agent that may write gets `wiki_write` to create a page or add to its end or under a section, and `wiki_edit` to replace one passage that still matches. Each write is a version with the agent as author, so it can be undone from the page history. Pages held for one person stay private to that person's DM.
 - **An agent can close a finding it was handed.** The handoff gives the agent the finding id, and `wiki_finding_done` closes it only when that same agent calls it with write access. A finding with a change waiting for review stays until the change is decided.
 
+- **How it was done fills the reply and can be hidden.** The row under a finished reply and on a result card now spans the full reply text width instead of stopping at 560px, with a little more space above it. Settings > You > Conversations adds Show how it was done, on by default; turned off, it hides those rows while a live work card stays visible.
+
 ### Changed
 
 - **What you write halfway reaches everyone on it.** When the work was handed on in parts, the colleagues still on theirs read your message at their next step. If one ends before reading it, the agent that asked is told.
