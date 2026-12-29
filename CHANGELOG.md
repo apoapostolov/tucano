@@ -6,6 +6,7 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- **An agent can go back to someone left waiting, when something changes.** Quiet conversations are read once more to note who asked for something and was left without an answer, and what has changed since. When a change answers one of them, the conversation's agent comes back with the message ready, and you send it, ask for another text, or say not now. It is one more reason for an agent to write first, inside the limits that already apply: at most four times a day, and never when there is nothing new. Work nobody asked for gets only tools that look and asks first before anything changes, and a turn with nothing to say shows nothing.
 - **Agents get past captchas.** `browser_captcha` waits for a check to pass, ticks its box once and, when a puzzle is left (reCAPTCHA, hCaptcha, a slider), gives the agent a picture of it to answer. A puzzle asks first, site by site, on an approval card that can allow it for good; an agent with No guardrails doesn't ask. Three wrong answers hand it to the person. Presses land on the captcha or nowhere, and nothing goes to a solving service.
 - **Dragging in an agent's browser on a server.** Taken over, its picture takes a press, its moves and its release, on the web and in the phone apps: a slider can be solved by hand.
 - **A real window on a server.** Where Xvfb is installed (the Docker image has it), a site that refuses a browser with no window gets one, on a screen in memory with a password of its own.
@@ -44,6 +45,7 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- **A screen that fails to open no longer closes the app.** When a page's file did not arrive or a screen failed to draw, the whole window closed with it. It now stays open and shows a message with a Reload button.
 - **Cloudflare's check in any language.** The page of the check was recognized by its English words, so a browser in Portuguese never got the window that passes it. It now goes by the script that runs it.
 - **Long tools on your own endpoint.** A tool that took more than a minute was reported to the model as failed while it was still running, so the agent could run it again. It is now waited for up to 15 minutes, and stopping the reply no longer waits for the tool to finish. (#1123)
 - **Moving the old data folder no longer trips on a brief Windows file lock.** A failed folder rename retries briefly before giving up.
