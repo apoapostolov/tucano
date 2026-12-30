@@ -941,8 +941,8 @@ export function AgentPage({ id, draft: proposed, fromMessage }: { id?: string; d
                   )}
                 </p>
               )}
-              {/* Cursor's models carry the effort in the name (…-high, …-xhigh): no separate pick. */}
-              {engine !== 'cursor' && (
+              {/* Cursor's models carry the effort in the name (…-high, …-xhigh): no separate pick. Grok Build's don't. */}
+              {(engine !== 'cursor' || engineStatus.grokBuild) && (
                 <Row label={L('ui.pages.reasoningEffort')} sub={L('ui.pages.moreEffortMeansLongerReasoning')}>
                   <div className="segmented" role="radiogroup" aria-label={L('ui.pages.reasoningEffort')}>
                     {EFFORTS.map((ef) => (
@@ -3854,7 +3854,7 @@ function ReserveModel({ draft, patch }: { draft: Agent; patch: (p: Partial<Agent
   )
 }
 
-export function ModelSelect(p: { value: string; onChange: (v: string) => void; jev?: boolean; engines?: EngineId[]; effort?: Effort | null; onEffort?: (e: Effort | null) => void }): ReactNode {
+export function ModelSelect(p: { value: string; onChange: (v: string) => void; jev?: boolean; engines?: EngineId[]; effort?: Effort | null; onEffort?: (e: Effort | null) => void; 'data-ui'?: string }): ReactNode {
   return <ModelPicker {...p} />
 }
 

@@ -28,6 +28,7 @@ import { AgentCardLayer } from './components/AgentCard'
 import { LooksWindow } from './components/Looks'
 import { WhatsNew } from './components/Update'
 import { UsageInvite } from './components/UsageSetting'
+import { Panels } from './components/Panels'
 import { startUsage } from './usage'
 import { CoreDown, Toasts } from './components/Toast'
 import { BOOT_SLOW_MS, bootScreen } from '../../shared/boot-screen'
@@ -246,6 +247,7 @@ export function App(): ReactNode {
       <LooksWindow />
       <WhatsNew />
       <UsageInvite />
+      <Panels />
       <Lightbox />
       <ImageMenu />
       <JoinedNotice />

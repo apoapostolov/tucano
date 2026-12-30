@@ -164,7 +164,7 @@ export function EffortSelect({ value, onChange, className = '', label, placehold
 // With `onEffort`, the thinking level rides along on the same row, after the model: the harness gives
 // up width for it (its names are short, and the level's are shorter still). `keepEffort` adds Keep for
 // a picker that applies one level to agents which each have their own.
-export function ModelPicker({ value, onChange, engines, jev, effort, keepEffort, onEffort }: { value: string; onChange: (v: string) => void; engines?: EngineId[]; jev?: boolean; effort?: Effort | null; keepEffort?: boolean; onEffort?: (e: Effort | null) => void }): ReactNode {
+export function ModelPicker({ value, onChange, engines, jev, effort, keepEffort, onEffort, 'data-ui': of }: { value: string; onChange: (v: string) => void; engines?: EngineId[]; jev?: boolean; effort?: Effort | null; keepEffort?: boolean; onEffort?: (e: Effort | null) => void; 'data-ui'?: string }): ReactNode {
   const usable = useStore((s) => usableEngines(s.settings))
   const statuses = useStore((s) => s.settings.engines)
   const choices = (engines ?? usable).filter((e) => usable.includes(e))
@@ -207,10 +207,11 @@ export function ModelPicker({ value, onChange, engines, jev, effort, keepEffort,
       </p>
     )
   return (
-    <div className="model-picker">
+    <div className="model-picker" data-ui-of={of}>
       {!fixed && (
         <Select
           className="model-picker__engine"
+          data-ui={of}
           value={value === 'jev' ? 'jev' : engine}
           onChange={(v) => {
             setTyping(false)
@@ -225,6 +226,7 @@ export function ModelPicker({ value, onChange, engines, jev, effort, keepEffort,
       {value !== 'jev' && engine && (
         <>
           <Select
+            data-ui={of}
             className="grow"
             value={other ? OTHER : inList ? value : null}
             tooltip={tooltipModelName || undefined}
@@ -342,7 +344,7 @@ function HarnessRow({ engine, st, picked, toggle }: { engine: EngineId; st: Engi
         ) : found && st.route ? (
           <span className={`tag ${ROUTE()[st.route].tone}`}>{ROUTE()[st.route].label}</span>
         ) : st.installed ? (
-          <span className="tag tag--warn">{L('ui.harness.notSignedIn2')}</span>
+          <span className="tag tag--warn">{st.noModels ? L('ui.harness.noModels') : L('ui.harness.notSignedIn2')}</span>
         ) : null}
         {/* A harness that signs in to providers lists models already (OpenCode 2 its free ones, with no
             sign-in), so Entrar never shows: this adds one more, OpenCode Go or a key of the person's. */}
