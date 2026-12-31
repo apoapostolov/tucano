@@ -62,6 +62,9 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 - **Write the page sits at the top of a wiki finding.** The button shares the finding kind's row at the card's right edge, at wide and narrow widths.
 - **The org chart icon is back in the Agents header.** It sits beside the new agent button with its hover styling, and the hanging row at the end of the agents tree is gone.
 - **The things-to-look-after count appears once.** The active Wiki tab keeps the count chip, and the duplicate chip below the tabs is gone.
+- **A captcha inside a login form, on a Mac.** A Cloudflare box that refuses a browser with no window now has the page opened again in a real one, as a page that is only the check already did; many sites then show no box. On a Mac no window ever opened by itself, because it took the focus: it now starts behind the others and never comes to the front. The agent is told the page is a new one, to fill it in again.
+- **A Cloudflare box that goes away while it thinks is not taken for passed.** Refused, it comes back unticked some two seconds later.
+- **A login survives the browser being handed back.** Sessions a site ends when the browser closes were lost each time the app started Chrome again: taking over, handing back, a window for a site, closing for idling. They now go along, in memory only. Closing the agent's browser still ends them. A window a site needed stays open, out of sight, when it is handed back.
 
 ## [0.9.3] - 2026-12-30
 
