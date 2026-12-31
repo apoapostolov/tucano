@@ -32,6 +32,9 @@ describe.skipIf(!hasChrome() || !screen())('a real window, for a site that only 
   let other = ''
   const shown: string[] = []
   let chrome: ChromeBrowsers
+  // A lane of its own for each try: one that failed leaves its window open.
+  const lanes: string[] = []
+  const lane = (id: string): string => (lanes.push(`${id}${lanes.length}`), lanes.at(-1)!)
 
   beforeAll(async () => {
     server = createServer((_req, res) =>
@@ -46,8 +49,7 @@ describe.skipIf(!hasChrome() || !screen())('a real window, for a site that only 
   })
 
   afterAll(async () => {
-    await chrome.run('a', 'close').catch(() => {})
-    await chrome.run('b', 'close').catch(() => {})
+    for (const id of lanes) await chrome.run(id, 'close').catch(() => {})
     await new Promise((r) => server.close(r))
   })
 
@@ -58,6 +60,12 @@ describe.skipIf(!hasChrome() || !screen())('a real window, for a site that only 
   const where = (title: string): number => Number(/^x:(-?\d+)\|/.exec(title)?.[1] ?? '0')
   const outside = (title: string): boolean => where(title) < 0
   const offScreen = process.platform === 'win32'
+  // Where the browser has the window. On Windows a page opened once the window is there is told a screenX of its own,
+  // not the window's: the cookies of the Chrome before go in first, so that is how a page opens now.
+  const left = async (id: string): Promise<number> => {
+    const tab = chrome['tabs'].get(id)!
+    return ((await tab.send('Browser.getWindowForTarget', { targetId: tab.target })) as { bounds: { left: number } }).bounds.left
+  }
 
   // Left of the window, read from the browser itself: the one answer that is true on every system.
   // The page's screenX is not it — a window created off the screen still says x:0 on Windows — so a
@@ -76,20 +84,21 @@ describe.skipIf(!hasChrome() || !screen())('a real window, for a site that only 
 
 
   it('opens the page it is on in a window, keeps the profile, and says so', async () => {
-    const headless = await chrome.run('a', 'open', { url })
+    const a = lane('a')
+    const headless = await chrome.run(a, 'open', { url })
     expect(headless.title).toContain('c:true')
     expect(outside(headless.title)).toBe(false)
     expect(headless.headful).toBeUndefined()
 
-    const w = await chrome.run('a', 'headful')
+    const w = await chrome.run(a, 'headful')
     expect(w.headful).toBe(true)
     // The same address and the same cookie, now in a real window — off the screen on Windows, so it
     // never takes the focus from what I'm doing: the window's own bounds, not the page's screenX.
-    const inWindow = await chrome.run('a', 'frame')
-    if (offScreen) expect((await windowAt('a')) ?? 0).toBeLessThan(0)
+    const inWindow = await chrome.run(a, 'frame')
+    if (offScreen) expect((await windowAt(a)) ?? 0).toBeLessThan(-1000)
     expect(inWindow.title).toContain('c:true')
     // Every answer from that lane says it is in a window, not only the one that opened it.
-    const driving = await chrome.run('a', 'snapshot')
+    const driving = await chrome.run(a, 'snapshot')
     expect(driving.headful).toBe(true)
     expect(driving.shown).toBe(false) // nobody took it over: the agent keeps driving
 
@@ -97,31 +106,30 @@ describe.skipIf(!hasChrome() || !screen())('a real window, for a site that only 
     // is no use, and a challenge half solved on it stays half solved. (The page's screenX does not
     // follow a window moved from outside on Windows, so that it is in view is read from the browser's
     // own window bounds, which the run of 2026-11-22 read back as 60,60 after the same call.)
-    expect((await chrome.run('a', 'show')).shown).toBe(true)
-    expect(shown).toContain('a:true')
-    expect(await windowAt('a')).toBeGreaterThanOrEqual(0) // back where a person can see it
-    const took = await chrome.run('a', 'snapshot')
+    expect((await chrome.run(a, 'show')).shown).toBe(true)
+    expect(await left(a)).toBe(60)
+    expect(await windowAt(a)).toBeGreaterThanOrEqual(0) // back where a person can see it
+    expect(shown).toContain(`${a}:true`)
+    const took = await chrome.run(a, 'snapshot')
     expect(took.shown).toBe(true)
     expect(took.url).toBe(url)
     expect(took.title).toContain('c:true')
   }, 120_000)
 
-  it('goes back to headless on its own, and does not try that site a second time', async () => {
-    await chrome.run('b', 'open', { url })
-    expect((await chrome.run('b', 'headful')).headful).toBe(true)
+  it('goes out of sight when handed back, still the window that site let through', async () => {
+    const b = lane('b')
+    await chrome.run(b, 'open', { url })
+    expect((await chrome.run(b, 'headful')).headful).toBe(true)
 
-    await chrome.run('b', 'hide')
-    const back = await chrome.run('b', 'frame')
-    expect(back.headful).toBeUndefined() // headless again, same profile
-    expect(outside(back.title)).toBe(false)
+    await chrome.run(b, 'show')
+    await chrome.run(b, 'hide')
+    if (offScreen) expect(await left(b)).toBeLessThan(-1000)
+    const back = await chrome.run(b, 'snapshot')
+    expect(back).toMatchObject({ headful: true, shown: false, url })
     expect(back.title).toContain('c:true')
-    expect(shown).toContain('b:false')
-
-    // The site that was already tried is not asked about again in this lane: that retry is the loop.
-    expect((await chrome.run('b', 'headful')).headful).toBe(false)
-    // Another site is its own question: a different host, even on the same server.
-    expect((await chrome.run('b', 'open', { url: other })).url).toBe(other)
-    expect((await chrome.run('b', 'headful')).headful).toBe(true)
+    expect(shown).toContain(`${b}:false`)
+    // It goes on in that window to any other site.
+    expect(await chrome.run(b, 'open', { url: other })).toMatchObject({ url: other, headful: true })
   }, 120_000)
 
   it('refuses where there is no screen for a window', async () => {
